@@ -205,6 +205,7 @@ void iot_app_menu_item_stg_disp_acct_cb_enter(void *item)
 {
     iot_app_menu_item_t *menu_item = (iot_app_menu_item_t*)item;
     hal_nixietube_string(menu_item->text);
+
     iot_app_data_display_lux_value_flag = 0;
     iot_app_data_display_threshold_value_flag = 0;
 

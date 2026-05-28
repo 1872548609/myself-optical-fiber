@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>BOARD_APM32F051_EVAL,APM32F051 __KEIL__ ASSERT_WHILE</Define>
               <Undefine></Undefine>
-              <IncludePath>..\code\app;..\code\main;..\code\components\osal\common;..\code\components\osal\include;..\code\components\osal\mcu\apm32f0xx;..\code\components\driver\lib\apm32f0xx\inc;..\code\components\bsp\apm32f051;..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc;..\code\components\hal\common;..\code\components\hal\include;..\code\components\hal\target\apm32f051;..\code\components\hal\target\apm32f051\CMSIS;..\code\components\driver\usr\apm32f0xx</IncludePath>
+              <IncludePath>..\code\app;..\code\main;..\code\components\osal\common;..\code\components\osal\include;..\code\components\osal\mcu\apm32f0xx;..\code\components\driver\lib\apm32f0xx\inc;..\code\components\bsp\apm32f051;..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc;..\code\components\hal\common;..\code\components\hal\include;..\code\components\hal\target\apm32f051;..\code\components\hal\target\apm32f051\CMSIS;..\code\components\driver\usr\apm32f0xx;..\code\function</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -385,9 +385,9 @@
           <GroupName>app</GroupName>
           <Files>
             <File>
-              <FileName>iot_app_common_data.c</FileName>
+              <FileName>iot_app_osal.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\code\app\iot_app_common_data.c</FilePath>
+              <FilePath>..\code\app\iot_app_osal.c</FilePath>
             </File>
             <File>
               <FileName>iot_app_optical.c</FileName>
@@ -395,9 +395,19 @@
               <FilePath>..\code\app\iot_app_optical.c</FilePath>
             </File>
             <File>
-              <FileName>iot_app_osal.c</FileName>
+              <FileName>iot_app_display.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\code\app\iot_app_osal.c</FilePath>
+              <FilePath>..\code\app\iot_app_display.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>function</GroupName>
+          <Files>
+            <File>
+              <FileName>iot_app_common_data.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\code\app\iot_app_common_data.c</FilePath>
             </File>
             <File>
               <FileName>iot_app_menu_item.c</FileName>
@@ -405,9 +415,14 @@
               <FilePath>..\code\app\iot_app_menu_item.c</FilePath>
             </File>
             <File>
-              <FileName>iot_app_display.c</FileName>
+              <FileName>iot_app_menu_item_callback.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\code\app\iot_app_display.c</FilePath>
+              <FilePath>..\code\function\iot_app_menu_item_callback.c</FilePath>
+            </File>
+            <File>
+              <FileName>iot_app_menu_item_create_all_item.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\code\function\iot_app_menu_item_create_all_item.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -830,5 +845,14 @@
     <components/>
     <files/>
   </RTE>
+
+  <LayerInfo>
+    <Layers>
+      <Layer>
+        <LayName>optical_fiber</LayName>
+        <LayPrjMark>1</LayPrjMark>
+      </Layer>
+    </Layers>
+  </LayerInfo>
 
 </Project>

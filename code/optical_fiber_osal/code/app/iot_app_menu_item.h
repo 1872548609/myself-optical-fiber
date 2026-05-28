@@ -48,6 +48,9 @@ typedef struct tag_iot_app_menu_item_t
     int   level;                                            // 菜单项的等级
     //char  which_callback;                                 // 1 进入回调 2 退出回调
     uint8 mode;
+    
+    uint8 type;      /* 菜单类型：目录/模式选项/数值设置/动作项 */
+    uint8 param_id;  /* 数值类菜单绑定的参数ID，例如 ATT/STA */
 
     void (*cb_enter)(void *);                               //-- 切换进入菜单时立即执行的回调
     void (*cb_exit)(void *);                                //-- 切换退出菜单时立即执行的回调
