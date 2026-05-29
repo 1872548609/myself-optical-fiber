@@ -61,8 +61,9 @@ uint8_t iot_app_display_set_threshold_start_flag = 0;
 *                                          LOCAL VARIABLES
 **************************************************-*****************^******************************/
 uint8_t iot_app_display_hold_key_set_value_stage_index = 0;
-const uint32_t iot_app_display_hold_key_set_value_stage_speed_increments[] = {500, 50, 20, 1};  // 各阶段速度增量，每多少毫秒变化一次
-const uint32_t iot_app_display_hold_key_set_value_stage_add_increments[] = {1, 1, 1, 1};        // 各阶段增量         
+const uint32_t iot_app_display_hold_key_set_value_stage_speed_increments[] = {50, 5, 2, 1};  // 各阶段速度增量，每多少毫秒变化一次
+const uint32_t iot_app_display_hold_key_set_value_stage_add_increments[] = {1, 1, 1, 10};        // 各阶段增量         
+static uint32_t iot_app_display_set_value_acc_ms = 0;
 
 uint8_t  iot_app_display_out_mode_flash_state = 0;
 
@@ -1609,34 +1610,7 @@ void iot_app_display_timer_pwm_init_nixietube_scan(void)
     #endif
 }
 
-//void iot_app_display_poll(void)
-//{
-//    if (iot_app_display_set_threshold_start_flag)
-//    {
-//        // 更新最大最小值
-//        if (iot_app_data_optical_current_lux >= iot_app_display_auto_set_threshold_max_value)
-//        {
-//            iot_app_display_auto_set_threshold_max_value = iot_app_data_optical_current_lux;
-//        }
-//        else if (iot_app_data_optical_current_lux <= iot_app_display_auto_set_threshold_min_value)
-//        {
-//            iot_app_display_auto_set_threshold_min_value = iot_app_data_optical_current_lux;
-//        }
 
-//        if ((iot_app_display_auto_set_threshold_min_value != 0xFFFF) && ((iot_app_display_auto_set_threshold_max_value - iot_app_display_auto_set_threshold_min_value) <= 300))
-//        {
-//            iot_app_display_set_threshold_mode = 2;
-//            // 计算阈值(比当前光强值的多7%)
-//            iot_app_data_optical_lux_threshold_value = iot_app_data_optical_current_lux * 107 / 100;
-//        }
-//        else
-//        {
-//            iot_app_display_set_threshold_mode = 1;
-//            // 计算阈值（最大最小值的平均值）
-//            iot_app_data_optical_lux_threshold_value = (iot_app_display_auto_set_threshold_max_value + iot_app_display_auto_set_threshold_min_value) / 2;
-//        }
-//    }
-//}
 //== 修改一下自动设定的逻辑，避免第一次min没有被记录录用0xFFFF导致计算异常
 void iot_app_display_poll(void)
 {
