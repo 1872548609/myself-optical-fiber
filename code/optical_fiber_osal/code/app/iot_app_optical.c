@@ -534,7 +534,11 @@ IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
             //-- 这个判断必须要最先
             if (iot_app_optical_adc_data_index == 3 &&
                 iot_app_optical_adc_interrupt_count == 3 &&
-                iot_app_optical_adc_read_vdd_count == 1)
+                iot_app_optical_adc_read_vdd_count == 1/* &&
+                iot_app_timer3_interrupt_channel_1_count == 3 &&
+                iot_app_timer3_interrupt_channel_2_count == 3 &&
+                iot_app_timer3_interrupt_channel_3_count == 3 &&
+                iot_app_timer3_interrupt_channel_4_count == 3*/)
             {
                 static uint32_t  current_data = 0;
                 current_data = iot_app_data_optical_current_adc_value;
@@ -602,7 +606,7 @@ IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
                 {
                     
                     //-- 滤波过滤
-                    #if 1
+                    #if 0
                     
                    //== 一阶平均
                    
@@ -617,9 +621,9 @@ IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
                    }  
                    else
                     {
-//                        output = iot_app_data_optical_current_adc_value +
-//                                 (((int32_t)current_data - (int32_t)iot_app_data_optical_current_adc_value) >> 2);                   
-//                          output = adc_filter1(output);
+                        output = iot_app_data_optical_current_adc_value +
+                                 (((int32_t)current_data - (int32_t)iot_app_data_optical_current_adc_value) >> 2);                   
+                        output = adc_filter1(output);
                    }
                    
                    
@@ -641,7 +645,7 @@ IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
                     iot_app_data_optical_current_adc_value >>= 1;
                     #endif
                     
-                    #if 0
+                    #if 1
                     uint32_t output = (IOT_APP_OPTICAL_FIRST_ORDER_FILTER_ALPHA * current_data + (10 - IOT_APP_OPTICAL_FIRST_ORDER_FILTER_ALPHA) * iot_app_data_optical_current_adc_value)/10;
                     iot_app_data_optical_current_adc_value = output;
                     #endif
@@ -685,7 +689,7 @@ IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
                         else
                         {
                             //== 线性映射
-                            #if 0
+                            #if 1
                             //-- lux / (lux_max - lux_min) = adc_delta / (adc_max - adc_min)
                             //-- lux = adc_delta * (lux_max - lux_min) / (adc_max - adc_min)
                      
@@ -697,7 +701,7 @@ IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
                            
                             #endif
                             
-                            #if 1
+                            #if 0
                             
                             uint32_t raw_lux = Optical_ADC_To_Lux(iot_app_data_optical_delta_adc_value);
                             
@@ -808,9 +812,9 @@ IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
                                     if (!threshold_last_flag && iot_app_data_stg_disp_acct_flag)
                                     {
                                         //保持计数范围为[0,9999]
-                                        if (!(++iot_app_display_stg_disp_acct_count % 10000))
+                                        if (!(++iot_app_data_optical_stg_disp_acct_count % 10000))
                                         {
-                                            iot_app_display_stg_disp_acct_count = 1;
+                                            iot_app_data_optical_stg_disp_acct_count = 1;
                                         }
                                     }
                             
@@ -873,12 +877,12 @@ IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
                                 //当上次阈值变化的状态为false，说明上一件物品已完全通过
                                 if (!threshold_last_flag && iot_app_data_stg_disp_acct_flag)
                                 {
-                                    //保持计数范围为[0,9999]
-                                    if (!(++iot_app_display_stg_disp_acct_count % 10000))
-                                    {
-                                        iot_app_display_stg_disp_acct_count = 1;
+                                        //保持计数范围为[0,9999]
+                                        if (!(++iot_app_data_optical_stg_disp_acct_count % 10000))
+                                        {
+                                            iot_app_data_optical_stg_disp_acct_count = 1;
+                                        }
                                     }
-                                }
 
                                 if (!iot_app_data_output_mode)
                                 {
