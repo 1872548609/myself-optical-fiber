@@ -80,12 +80,12 @@ extern "C"
 #define IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_TIMEOUT                 500
 #define IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_PERIOD_START()          osal_start_reload_timer(iot_app_display_task_id,IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_EVT,IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_TIMEOUT)
 #define IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_STOP()                  osal_stop_timerEx(iot_app_display_task_id,IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_EVT)
-#define IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_IS_ACTIVE()             osal_get_timeoutEx(iot_app_display_task_id, IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_EVT)
 
 /*************************************************-*************************************************
 *                                             GLOBEL VARIBLE
 **************************************************-*****************^******************************/
 extern uint8_t iot_app_display_task_id;
+extern uint16_t iot_app_display_stg_disp_acct_count;
 extern uint8_t iot_app_display_stg_fun_dtec_flag;
 extern uint16_t iot_app_display_area_detection_high_value;
 extern uint16_t iot_app_display_area_detection_low_value;

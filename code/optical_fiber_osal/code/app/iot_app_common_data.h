@@ -105,7 +105,6 @@ extern uint8_t iot_app_data_animation;
 extern uint8_t iot_app_data_lock_key_flag;
 extern uint8_t iot_app_data_optical_mega_lock_flag;
 extern uint8_t iot_app_data_optical_current_mode_record;
-extern uint16_t iot_app_data_optical_stg_disp_acct_count;
 /*************************************************-*************************************************
 *                                             FUNCTION
 **************************************************-*****************^******************************/

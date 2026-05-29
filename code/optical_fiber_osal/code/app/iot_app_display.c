@@ -78,6 +78,7 @@ uint8_t  iot_app_display_manual_set_threshold_flash_count = 0;
 uint8_t iot_app_display_menu_current_count = 0;             // 表示当前在同一父菜单的页数
 
 uint8_t iot_app_display_stg_disp_flag = 0;                  // disp总标志
+uint16_t iot_app_display_stg_disp_acct_count = 0;           // 计数功能的计数值
 
 uint8_t iot_app_display_stg_fun_dtec_flag = 0;              // 区域检测模式标志
 
@@ -205,7 +206,6 @@ void iot_app_menu_item_stg_disp_acct_cb_enter(void *item)
 {
     iot_app_menu_item_t *menu_item = (iot_app_menu_item_t*)item;
     hal_nixietube_string(menu_item->text);
-
     iot_app_data_display_lux_value_flag = 0;
     iot_app_data_display_threshold_value_flag = 0;
 
@@ -218,7 +218,7 @@ void iot_app_menu_item_stg_disp_acct_cb_enter(void *item)
     else
     {
         hal_nixietube_string_by_area(1,0," off");
-        iot_app_data_optical_stg_disp_acct_count = 0;
+        iot_app_display_stg_disp_acct_count = 0;
         IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_STOP();
     }
 
@@ -552,7 +552,7 @@ void iot_app_menu_item_level_4_cb_click_key(void *item, uint8_t keys)
                 else
                 {
                     //清空计算值
-                    iot_app_data_optical_stg_disp_acct_count = 0;
+                    iot_app_display_stg_disp_acct_count = 0;
                     IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_STOP();
                 }
                 iot_app_data_flash_store();
@@ -1265,14 +1265,7 @@ uint8_t iot_app_display_function_area_detection_mode(uint8_t cur_keys, uint8_t c
         {
             iot_app_display_area_detection_value = iot_app_display_area_detection_low_value;
         }
-
-        // 计数功能与区域检测同时开启时，避免同时抢占设定值区域
-//        if (!iot_app_data_stg_disp_acct_flag)
-        if (!IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_IS_ACTIVE())
-        {
-            hal_nixietube_digit_left(iot_app_display_area_detection_value);
-        }
-//        hal_nixietube_digit_left(iot_app_display_area_detection_value);
+        hal_nixietube_digit_left(iot_app_display_area_detection_value);
 
         if (click_keys & (HAL_KEY_RIGHT_SUB | HAL_KEY_LEFT_ADD))
         {
@@ -1912,20 +1905,7 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
                 
                 iot_app_data_animation = 1;
 
-                if (iot_app_data_stg_disp_acct_flag)
-                {
-                    IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_PERIOD_START();
-                }
-
-                // 如果开启区域检测功能时
-                if (iot_app_display_stg_fun_dtec_flag)
-                {
-                    // 计数功能与区域检测同时开启时，避免同时抢占设定值区域
-                    if (!IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_IS_ACTIVE())
-                    {
-                        hal_nixietube_digit_left(iot_app_display_area_detection_value);
-                    }
-                }
+                IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_PERIOD_START();
             }
         }
         else
@@ -2278,7 +2258,6 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
         if (iot_app_display_event_function_state == IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_AREA_DETECTION)
         {
             iot_app_data_display_threshold_value_flag = 0;
-//            iot_app_data_display_lux_value_flag = 0;
             if (!iot_app_display_area_detection_value_target)
             {
 //                iot_app_display_area_detection_high_value = iot_app_data_area_detection_high_value;
@@ -2319,18 +2298,16 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
         return (events ^ IOT_APP_DISPLAY_EVENT_FUNCTION_EVT);
     }
 
-    // 计数功能事件
     if (events & IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_EVT)
     {
         //在主界面显示
-        if ((iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_NORMAL))
+        if ((iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_NORMAL) && iot_app_data_stg_disp_acct_flag)
         {
             iot_app_data_display_lux_value_flag = 0;
             iot_app_data_display_threshold_value_flag = 0;
             hal_nixietube_string(IOT_APP_MENU_ITEM_TEXT_STRING_DISP_ACCT);
-            hal_nixietube_digit_right(iot_app_data_optical_stg_disp_acct_count);
+            hal_nixietube_digit_right(iot_app_display_stg_disp_acct_count);
         }
-		
         return (events ^ IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_EVT);
     }
 

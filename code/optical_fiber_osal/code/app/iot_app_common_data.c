@@ -75,7 +75,6 @@ uint8_t iot_app_data_animation = 0;                                             
 
 uint8_t iot_app_data_optical_mega_lock_flag = 0;            // MEGA锁定标志
 uint8_t iot_app_data_optical_current_mode_record = 0;          // 记录当前功率模式
-uint16_t iot_app_data_optical_stg_disp_acct_count = 0;           // 计数功能的计数值
 
 /*************************************************-*************************************************
 *                                          LOCAL VARIABLES
@@ -122,7 +121,6 @@ void iot_app_data_flash_store(void)
         (uint32_t)iot_app_data_lock_key_flag,
         (uint32_t)iot_app_data_optical_mega_lock_flag,
         (uint32_t)iot_app_data_optical_current_mode_record,
-        (uint32_t)iot_app_data_optical_stg_disp_acct_count,
     };
 
     if (iot_app_data_optical_mega_lock_flag)
@@ -160,7 +158,6 @@ void iot_app_data_flash_restore(void)
             IOT_APP_DATA_DEFAULT_LOCK_KEY_FLAG,
             IOT_APP_DATA_DEFAULT_MEGA_LOCK_FLAG,
             IOT_APP_DATA_DEFAULT_CURRENT_MODE_RECORD,
-            0,
         };
 
         osal_nv_item_init(IOT_APP_DATA_NV_ID, IOT_APP_DATA_NV_LEN, (uint8_t *)data);
@@ -239,7 +236,6 @@ void iot_app_data_flash_restore(void)
     iot_app_data_lock_key_flag = (uint8_t)read_buf[14];
     iot_app_data_optical_mega_lock_flag = (uint8_t)read_buf[15];
     iot_app_data_optical_current_mode_record = (uint8_t)read_buf[16];
-    iot_app_data_optical_stg_disp_acct_count = (uint16_t)read_buf[17];
 }
 
 void iot_app_data_to_display_string(uint32 data, char *str)
