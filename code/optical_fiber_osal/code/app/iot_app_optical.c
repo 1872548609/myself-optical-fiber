@@ -295,67 +295,9 @@ uint8_t  adjust_total_count = 0;
 
 uint32_t iot_app_optical_peak_reduction_lux = 0;            // 记录iot_app_optical_peak_reduction_att下的光强值
 
-
-/*************************************************-*************************************************
-*                                             FUNCTIONS
-**************************************************-*****************^******************************/
-
-/*************************************************-*************************************************
-*                                             FUNCTIONS
-**************************************************-*****************^******************************/
-#ifdef APM32F051
-#endif
-
-IOT_APP_OPTICAL_DMA_INTERRUPT_FUNC()
-{
-    //IOT_APP_OPTICAL_TEST_IO_OFF();
-    if (IOT_APP_OPTICAL_DMA_INTERRUPT_FLAG_ACTIVE())
-    {
-        IOT_APP_OPTICAL_DMA_INTERRUPT_FLAG_CLEAR();
-    }
-}
-
-
-IOT_APP_OPTICAL_ADC_INTERRUPT_FUNC()
-{
-    iot_app_optical_adc_interrupt_count++;
-    if (IOT_APP_OPTICAL_ADC_INTERRUPT_ACTIVE())
-    {
-        IOT_APP_OPTICAL_ADC_INTERRUPT_FLAG_CLEAR();
- 
-        iot_app_optical_adc_data[iot_app_optical_adc_data_index] = IOT_APP_OPTICAL_ADC_VALUE();
-        iot_app_optical_adc_data_index++;
-        if (iot_app_optical_adc_data_index >= IOT_APP_OPTICAL_ADC_DATA_BUF_SIZE)
-        {
-            iot_app_optical_adc_data_index = 0;
-        }
-    }
-
-    IOT_APP_OPTICAL_ADC_INTERRUPT_FLAG_CLEAR_ALL();
-}
-
-IOT_APP_OPTICAL_ATT_PWM_INTERRUPT_FUNC()
-{
-    if (IOT_APP_OPTICAL_TIMER_ATT_PWM_CHANNEL_1_INTERRUPT())
-    {
-        IOT_APP_OPTICAL_TIMER_ATT_PWM_CHANNEL_1_INTERRUPT_CLEAR();
-
-        #ifdef APM32F051
-        IOT_APP_OPTICAL_ATT_HI();
-        #endif
-    }
-
-    if (IOT_APP_OPTICAL_TIMER_ATT_PWM_UPDATE_INTERRUPT())
-    {
-        IOT_APP_OPTICAL_TIMER_ATT_PWM_UPDATE_INTERRUPT_CLEAR();
-
-        #ifdef APM32F051
-        IOT_APP_OPTICAL_ATT_LOW();
-        #endif
-    }
-}
-
-
+/*************************************************
+ * 滤波+光强转换
+ *************************************************/
 uint32_t Optical_ADC_To_Lux(uint32_t adc)
 {
     uint32_t lux = 0;
@@ -415,33 +357,33 @@ uint32_t Optical_ADC_To_Lux(uint32_t adc)
     return lux;
 }
 
-static uint32_t optical_lux_stable_filter(uint32_t new_lux)
-{
-    static uint32_t last_lux = 0;
-    static uint8_t init_flag = 0;
+//static uint32_t optical_lux_stable_filter(uint32_t new_lux)
+//{
+//    static uint32_t last_lux = 0;
+//    static uint8_t init_flag = 0;
 
-    uint32_t deadband = 0;
+//    uint32_t deadband = 0;
 
-    if (!init_flag)
-    {
-        init_flag = 1;
-        last_lux = new_lux;
-        return last_lux;
-    }
-    
-    if (new_lux < 200)         deadband = 5;
-    else if (new_lux < 1000)   deadband = 10;
-    else if (new_lux < 3000)   deadband = 20;
-    else                       deadband = 30;
+//    if (!init_flag)
+//    {
+//        init_flag = 1;
+//        last_lux = new_lux;
+//        return last_lux;
+//    }
+//    
+//    if (new_lux < 200)         deadband = 5;
+//    else if (new_lux < 1000)   deadband = 10;
+//    else if (new_lux < 3000)   deadband = 20;
+//    else                       deadband = 30;
 
-    if (abs((int32_t)new_lux - (int32_t)last_lux) <= (int32_t)deadband)
-    {
-        return last_lux;
-    }
+//    if (abs((int32_t)new_lux - (int32_t)last_lux) <= (int32_t)deadband)
+//    {
+//        return last_lux;
+//    }
 
-    last_lux = (last_lux * 7 + new_lux * 3) / 10;
-    return last_lux;
-}
+//    last_lux = (last_lux * 7 + new_lux * 3) / 10;
+//    return last_lux;
+//}
 
  //= 滑动平均
 #define WINDOW_SIZE 10
@@ -510,6 +452,783 @@ uint32_t adc_filter1(uint32_t new_sample)
     return buffer1_sum / WINDOW_SIZE1;
 }
 
+
+/*************************************************
+ * TMR3 中断只投递采样帧，滤波/判断放到 poll
+ *************************************************/
+
+typedef struct
+{
+    uint16_t adc0;
+    uint16_t adc1;
+    uint16_t adc2;
+    uint16_t vdd_adc;
+} iot_app_optical_deferred_frame_t;
+
+static volatile iot_app_optical_deferred_frame_t iot_app_optical_deferred_frame;
+static volatile uint8_t iot_app_optical_deferred_ready = 0;
+static volatile uint8_t iot_app_optical_deferred_lost_count = 0;
+
+/*
+ * 中断里调用
+ */
+static void iot_app_optical_deferred_push_from_isr(void)
+{
+    if (iot_app_optical_deferred_ready)
+    {
+        if (iot_app_optical_deferred_lost_count < 255)
+        {
+            iot_app_optical_deferred_lost_count++;
+        }
+    }
+
+    iot_app_optical_deferred_frame.adc0 = (uint16_t)(iot_app_optical_adc_data[0] & 0xffff);
+    iot_app_optical_deferred_frame.adc1 = (uint16_t)(iot_app_optical_adc_data[1] & 0xffff);
+    iot_app_optical_deferred_frame.adc2 = (uint16_t)(iot_app_optical_adc_data[2] & 0xffff);
+
+
+    iot_app_optical_deferred_frame.vdd_adc = (uint16_t)iot_app_data_vdd_adc_value;
+
+    iot_app_optical_deferred_ready = 1;
+}
+
+/*
+ * 主循环 / OSAL poll 里调用
+ */
+static void iot_app_optical_deferred_process_poll(void)
+{
+    iot_app_optical_deferred_frame_t frame;
+    uint32_t primask;
+    uint32_t current_data;
+    uint32_t output;
+    
+    primask = __get_PRIMASK();
+    __disable_irq();
+
+    if (!iot_app_optical_deferred_ready)
+    {
+        __set_PRIMASK(primask);
+        return;
+    }
+
+    frame.adc0 = iot_app_optical_deferred_frame.adc0;
+    frame.adc1 = iot_app_optical_deferred_frame.adc1;
+    frame.adc2 = iot_app_optical_deferred_frame.adc2;
+    frame.vdd_adc = iot_app_optical_deferred_frame.vdd_adc;
+
+    iot_app_optical_deferred_ready = 0;
+
+    __set_PRIMASK(primask);
+
+    /*
+     * 1. 找一个合适的当前 ADC 值
+     */
+    current_data = (uint32_t)frame.adc0 + (uint32_t)frame.adc1 + (uint32_t)frame.adc2;
+    current_data /= 3;
+
+    /*
+     * 2. 一阶滤波
+     */
+     //== 一阶平均
+                   
+       output = current_data;
+       
+       if(iot_app_data_optical_current_mode != IOT_APP_OPTICAL_MODE_HIGH_SPEED)
+       {     
+           output = (IOT_APP_OPTICAL_FIRST_ORDER_FILTER_ALPHA * current_data + (10 - IOT_APP_OPTICAL_FIRST_ORDER_FILTER_ALPHA) * iot_app_data_optical_current_adc_value)/10;
+
+           //== 滑动平均
+            output = adc_filter(output);
+       }  
+       else
+        {
+            output = iot_app_data_optical_current_adc_value +
+                     (((int32_t)current_data - (int32_t)iot_app_data_optical_current_adc_value) >> 2);                   
+            output = adc_filter1(output);
+       }
+       
+       
+         //== 噪声死区
+        if (abs((int32_t)output - (int32_t)iot_app_data_optical_current_adc_value) <= 2)
+        {
+            output = iot_app_data_optical_current_adc_value;
+        }
+        
+        iot_app_data_optical_current_adc_value = output;
+
+
+    /*
+     * 3. 数据转换：ADC 差值 -> 光强 lux
+     */
+    if (frame.vdd_adc >= iot_app_data_optical_current_adc_value)
+    {
+        uint16_t current_noise_value;
+
+        iot_app_data_optical_delta_adc_value = frame.vdd_adc - iot_app_data_optical_current_adc_value;
+
+        current_noise_value = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].noise_value;
+
+        if (iot_app_data_optical_delta_adc_value >= current_noise_value)
+        {
+            iot_app_data_optical_delta_adc_value -= current_noise_value;
+        }
+        else
+        {
+            iot_app_data_optical_delta_adc_value = 0;
+        }
+
+        iot_app_data_optical_delta_voltage_mv = iot_app_data_optical_delta_adc_value;
+        iot_app_data_optical_delta_voltage_mv *= 3300;
+        iot_app_data_optical_delta_voltage_mv /= 4095;
+
+        if (iot_app_data_optical_delta_adc_value > iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].adc_max)
+        {
+            iot_app_data_optical_current_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max;
+        }
+        else if (iot_app_data_optical_delta_adc_value < iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].adc_min)
+        {
+            iot_app_data_optical_current_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min;
+        }
+        else
+        {
+            //== 线性映射
+            uint32_t raw_lux = Optical_ADC_To_Lux(iot_app_data_optical_delta_adc_value);
+            
+             //== 噪声死区
+            if (abs((int32_t)raw_lux - (int32_t)iot_app_data_optical_current_lux) >= 10)
+            {
+                iot_app_data_optical_current_lux = raw_lux;
+            }
+        }
+
+        if (iot_app_data_optical_current_lux > iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max)
+        {
+            iot_app_data_optical_current_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max;
+        }
+        else if (iot_app_data_optical_current_lux < iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min)
+        {
+            iot_app_data_optical_current_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min;
+        }
+
+        /*
+         * MEGA 模式零点偏移，沿用原逻辑。
+         */
+        if (iot_app_data_optical_current_mode == IOT_APP_OPTICAL_MODE_MEGA && IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_ZERO)
+        {
+            int32_t adjusted_lux;
+
+            adjusted_lux = (int32_t)iot_app_data_optical_current_lux - IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_ZERO;
+
+            if (adjusted_lux < iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min)
+            {
+                adjusted_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min;
+            }
+            else if (adjusted_lux > iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max)
+            {
+                adjusted_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max;
+            }
+
+            iot_app_data_optical_current_lux = (uint16_t)adjusted_lux;
+        }
+    }
+
+    /*
+     * 4. 阈值判断 + 输出控制
+     */
+    {
+        const uint8_t threshold_count = 20;
+
+        static uint8_t threshold_on_count = 0;
+        static uint8_t threshold_off_count = 0;
+        static bool threshold_last_flag = false;
+
+        if (iot_app_data_animation)
+        {
+            static uint8_t first_check_flag = 1;
+
+            if (first_check_flag)
+            {
+                first_check_flag = 0;
+
+                if (iot_app_display_stg_fun_dtec_flag)
+                {
+                    if ((iot_app_data_optical_current_lux > iot_app_display_area_detection_low_value) &&
+                        (iot_app_data_optical_current_lux < iot_app_display_area_detection_high_value))
+                    {
+                        threshold_last_flag = true;
+                    }
+                }
+                else
+                {
+                    if (iot_app_data_optical_current_lux > iot_app_data_optical_lux_threshold_value)
+                    {
+                        threshold_last_flag = true;
+                    }
+                }
+            }
+
+            if (iot_app_display_stg_fun_dtec_flag)
+            {
+                /*
+                 * 区间检测模式：在 low 和 high 之间算 ON。
+                 */
+                if ((iot_app_data_optical_current_lux > iot_app_display_area_detection_low_value) &&
+                    (iot_app_data_optical_current_lux < iot_app_display_area_detection_high_value))
+                {
+                    threshold_off_count = 0;
+
+                    if (threshold_on_count < 255)
+                    {
+                        threshold_on_count++;
+                    }
+
+                    if (threshold_on_count > threshold_count)
+                    {
+                        if (!threshold_last_flag && iot_app_data_stg_disp_acct_flag)
+                        {
+                            if (!(++iot_app_data_optical_stg_disp_acct_count % 10000))
+                            {
+                                iot_app_data_optical_stg_disp_acct_count = 1;
+                            }
+                        }
+
+                        if (!iot_app_data_output_mode)
+                        {
+                            HAL_NPN_OUT_ON();
+                            HAL_NIXIETUBE_DISPLAY_SET_RED_LED(1);
+                        }
+                        else
+                        {
+                            HAL_NPN_OUT_OFF();
+                            HAL_NIXIETUBE_DISPLAY_SET_RED_LED(0);
+                        }
+
+                        threshold_last_flag = true;
+                    }
+                }
+                else
+                {
+                    threshold_on_count = 0;
+
+                    if (threshold_off_count < 255)
+                    {
+                        threshold_off_count++;
+                    }
+
+                    if (threshold_off_count > threshold_count)
+                    {
+                        if (!iot_app_data_output_mode)
+                        {
+                            HAL_NPN_OUT_OFF();
+                            HAL_NIXIETUBE_DISPLAY_SET_RED_LED(0);
+                        }
+                        else
+                        {
+                            HAL_NPN_OUT_ON();
+                            HAL_NIXIETUBE_DISPLAY_SET_RED_LED(1);
+                        }
+
+                        threshold_last_flag = false;
+                    }
+                }
+            }
+            else
+            {
+                /*
+                 * 单阈值模式：大于设定阈值算 ON。
+                 */
+                if (iot_app_data_optical_current_lux > iot_app_data_optical_lux_threshold_value)
+                {
+                    threshold_off_count = 0;
+
+                    if (threshold_on_count < 255)
+                    {
+                        threshold_on_count++;
+                    }
+
+                    if (threshold_on_count > threshold_count)
+                    {
+                        if (!threshold_last_flag && iot_app_data_stg_disp_acct_flag)
+                        {
+                            if (!(++iot_app_data_optical_stg_disp_acct_count % 10000))
+                            {
+                                iot_app_data_optical_stg_disp_acct_count = 1;
+                            }
+                        }
+
+                        if (!iot_app_data_output_mode)
+                        {
+                            HAL_NPN_OUT_ON();
+                            HAL_NIXIETUBE_DISPLAY_SET_RED_LED(1);
+                        }
+                        else
+                        {
+                            HAL_NPN_OUT_OFF();
+                            HAL_NIXIETUBE_DISPLAY_SET_RED_LED(0);
+                        }
+
+                        threshold_last_flag = true;
+                    }
+                }
+                else
+                {
+                    threshold_on_count = 0;
+
+                    if (threshold_off_count < 255)
+                    {
+                        threshold_off_count++;
+                    }
+
+                    if (threshold_off_count > threshold_count)
+                    {
+                        if (!iot_app_data_output_mode)
+                        {
+                            HAL_NPN_OUT_OFF();
+                            HAL_NIXIETUBE_DISPLAY_SET_RED_LED(0);
+                        }
+                        else
+                        {
+                            HAL_NPN_OUT_ON();
+                            HAL_NIXIETUBE_DISPLAY_SET_RED_LED(1);
+                        }
+
+                        threshold_last_flag = false;
+                    }
+                }
+            }
+        }
+    }
+}
+
+//// 非信号期参数，调整以避免残光误差和闪烁
+//#define ANTI_INT_RESIDUAL_DELAY_MS      3       // 残光衰减等待时间 (ms)，避免关闭发射后残留光影响采样
+//#define NON_SIGNAL_SAMPLE_COUNT         32      // 非信号期采样点数，用于解算周期T和参考电平V_dc
+//#define NON_SIGNAL_SAMPLE_INTERVAL_MS   1       // 每个采样点间隔 (ms)，控制采样频率，避免总时长过长导致闪烁
+
+//// 信号修正和比对参数
+//#define IOT_APP_OPTICAL_SAMPLE_COUNT    3       // 信号期采样点数，多个电压比对
+//#define IOT_APP_OPTICAL_V_TH            2500    // 预设阈值 V_th (mV)
+//#define IOT_APP_OPTICAL_N_OFFSET        1       // 偏移周期数 N ,正整数，默认1
+
+//// 环境光结构，存储环境光参数的结构体
+//typedef struct {
+//    uint16_t period_T;       // 环境光周期 (us)
+//    uint16_t ref_level_Vdc;  // 参考电平 (mV)
+//    uint8_t  interfered;     // 是否干扰 (1=是)
+//} iot_app_optical_ambient_t;
+
+//// 状态机枚举，用于管理抗干扰检测的异步状态机
+//typedef enum {
+//    ANTI_INT_STATE_IDLE,              // 空闲状态，检测未开始
+//    ANTI_INT_STATE_WAIT_RESIDUAL,     // 等残光衰减状态，关闭发射后等待残光消失
+//    ANTI_INT_STATE_SAMPLING_NON_SIG,  // 非信号期采样状态，正在采集环境光数据
+//    ANTI_INT_STATE_FINISHED_NON_SIG,  // 非信号期完成，恢复发射状态
+//    ANTI_INT_STATE_CORRECT_SIGNAL     // 信号修正阶段
+//} anti_interference_state_t;
+
+//iot_app_optical_ambient_t ambient_info = {0};                       // 环境光信息结构体
+//uint16_t corrected_adc[IOT_APP_OPTICAL_SAMPLE_COUNT] = {0};         // 修正后信号数组，存储V_r值
+//uint8_t iot_app_data_optical_detection_result = 0;                  // 检测结果 (1=物体存在)
+//anti_interference_state_t anti_int_state = ANTI_INT_STATE_IDLE;     // 状态机初始化为空闲状态
+//int8_t saved_att_before_anti_int = 0;                               // 保存进入检测前ATT值
+//uint8_t non_sig_sample_index = 0;                                   // 非信号期采样索引
+//uint16_t non_signal_adc[NON_SIGNAL_SAMPLE_COUNT] = {0};             // 非信号期采样缓冲数组
+
+//uint8_t signal_sample_index = 0;                                    // 信号修正阶段采样索引
+
+/*************************************************-*************************************************
+*                                             FUNCTIONS
+**************************************************-*****************^******************************/
+
+/*************************************************-*************************************************
+*                                             FUNCTIONS
+**************************************************-*****************^******************************/
+#ifdef APM32F051
+//void TMR1_CC_IRQHandler(void)
+//{
+//    uint8_t channel_1_flag = 0;
+//    
+//    //-- channel 1设置的时间为channel 3前面一点，就是LED发光后的一定的时间去读取ADC的值，仅作为触发ADC，没实际控制IO
+//    if ((TMR1->STS & TMR_INT_FLAG_CH4) != 0)
+//    {
+//        TMR1->STS = ~TMR_INT_FLAG_CH4;
+//        channel_1_flag = 1;
+//        
+//        //memset((uint8_t*)&iot_app_optical_adc_data, 0xff, sizeof(iot_app_optical_adc_data));
+//        //IOT_APP_OPTICAL_TEST_IO_OFF();
+//        //IOT_APP_OPTICAL_ADC_START();
+
+//        #ifdef IOT_APP_TIMER3_INTERRUPT_CHANNEL_COUNT
+//        iot_app_timer3_interrupt_channel_1_count++;
+//        #endif
+//    }
+
+//    if ((TMR1->STS & TMR_INT_FLAG_UPDATE) != 0)
+//    {
+//        //-- channel 2和channel 3比较点输出高，周期点输出低，也就是一个周期里面前半段为低电平
+//        
+//        TMR1->STS = ~TMR_INT_FLAG_UPDATE;
+//        
+//        #ifdef IOT_APP_TIMER3_INTERRUPT_CHANNEL_COUNT
+//        iot_app_timer3_interrupt_update_count++;
+//        #endif
+//        
+//        iot_app_optical_timer3_period_count++;
+//        if (iot_app_optical_timer3_period_count == IOT_APP_OPTICAL_SHORT_PERIOD_START_COUNT)
+//        {
+//            //-- 这个判断必须要最先
+//            if (iot_app_optical_adc_data_index == 4 &&
+//                iot_app_optical_adc_interrupt_count == 4 &&
+//                iot_app_optical_adc_read_vdd_count == 1/* &&
+//                iot_app_timer3_interrupt_channel_1_count == 3 &&
+//                iot_app_timer3_interrupt_channel_2_count == 3 &&
+//                iot_app_timer3_interrupt_channel_3_count == 3 &&
+//                iot_app_timer3_interrupt_channel_4_count == 3*/)
+//            {
+//                uint32_t current_data = iot_app_data_optical_current_adc_value;
+
+//                {
+//                    //-- 找一个合适的当前值
+//                    
+//                    #if 1
+//                    current_data = IOT_APP_DATA_MIDDLE(iot_app_optical_adc_data[0]&0xffff, iot_app_optical_adc_data[1]&0xffff, iot_app_optical_adc_data[2]&0xffff);
+//                    #endif
+
+//                    #if 0
+//                    current_data = (iot_app_optical_adc_data[0]&0xffff) + (iot_app_optical_adc_data[1]&0xffff) + (iot_app_optical_adc_data[2]&0xffff);
+//                    current_data /= 3;
+//                    #endif
+
+//                    #if 0
+//                    delta_temp[0] = (iot_app_optical_adc_data[0]&0xffff) - iot_app_data_optical_current_adc_value;
+//                    delta_temp[1] = (iot_app_optical_adc_data[1]&0xffff) - iot_app_data_optical_current_adc_value;
+//                    delta_temp[2] = (iot_app_optical_adc_data[2]&0xffff) - iot_app_data_optical_current_adc_value;
+//                    delta_min = IOT_APP_DATA_MIN(delta_temp[0], delta_temp[1], delta_temp[2]);
+
+//                    iot_app_optical_adc_delta_min_data[iot_app_optical_adc_delta_min_data_index++] = delta_min;
+//                    iot_app_optical_adc_delta_min_data_index %= IOT_APP_OPTICAL_ADC_DELTA_MIN_DATA_BUF_SIZE;
+
+//                    delta_data += delta_min;
+//                    delta_data -= iot_app_optical_adc_delta_min_data[(iot_app_optical_adc_delta_min_data_index+1)%IOT_APP_OPTICAL_ADC_DELTA_MIN_DATA_BUF_SIZE];
+
+//                    delta_data /= IOT_APP_OPTICAL_ADC_DELTA_MIN_DATA_BUF_SIZE;
+//                    
+//                    current_data = iot_app_data_optical_current_adc_value + delta_data;
+//                    #endif
+
+//                    #if 0
+//                    delta_temp[0] = 4095 - (iot_app_optical_adc_data[0]&0xffff);
+//                    delta_temp[1] = 4095 - (iot_app_optical_adc_data[1]&0xffff);
+//                    delta_temp[2] = 4095 - (iot_app_optical_adc_data[2]&0xffff);
+//                    delta_min = IOT_APP_DATA_MIN(delta_temp[0], delta_temp[1], delta_temp[2]);
+
+//                    iot_app_optical_adc_delta_min_data[iot_app_optical_adc_delta_min_data_index++] = delta_min;
+//                    iot_app_optical_adc_delta_min_data_index %= IOT_APP_OPTICAL_ADC_DELTA_MIN_DATA_BUF_SIZE;
+
+//                    if (delta_min > 50)
+//                    {
+//                        delta_positive_threshold_count++;
+//                        delta_negative_threshold_count = 0;
+//                    }
+//                    else if (delta_min < 50)
+//                    {
+//                        delta_negative_threshold_count++;
+//                        delta_positive_threshold_count = 0;
+//                    }
+//                    else
+//                    {
+//                        delta_positive_threshold_count = 0;
+//                        delta_negative_threshold_count = 0;
+//                    }
+
+//                    if (delta_positive_threshold_count > 3 || delta_negative_threshold_count > 3)
+//                    {
+//                        current_data += delta_min;
+//                    }
+//                    #endif
+//                }
+
+//                {
+//                    //-- 滤波过滤
+//                    #if 0
+//                    //iot_app_data_optical_current_adc_value = current_data;
+//                    iot_app_data_optical_current_adc_value += current_data;
+//                    //iot_app_data_optical_current_adc_value += iot_app_optical_adc_data[1]&0xffff;
+//                    iot_app_data_optical_current_adc_value >>= 1;
+//                    #else
+//                    uint32_t output = (IOT_APP_OPTICAL_FIRST_ORDER_FILTER_ALPHA * current_data + (10 - IOT_APP_OPTICAL_FIRST_ORDER_FILTER_ALPHA) * iot_app_data_optical_current_adc_value)/10;
+//                    iot_app_data_optical_current_adc_value = output;
+//                    #endif
+
+//                    iot_app_data_vdd_adc_value += iot_app_optical_adc_data[3]&0xffff;
+//                    iot_app_data_vdd_adc_value >>= 1;
+//                }
+
+//                {
+//                    //-- 数据转换
+//                    if (iot_app_data_vdd_adc_value >= iot_app_data_optical_current_adc_value)
+//                    {
+//                        iot_app_data_optical_delta_adc_value = iot_app_data_vdd_adc_value - iot_app_data_optical_current_adc_value;
+
+//                        iot_app_data_optical_delta_voltage_mv = iot_app_data_optical_delta_adc_value;
+//                        iot_app_data_optical_delta_voltage_mv *= 3300;
+//                        iot_app_data_optical_delta_voltage_mv /= 4095;
+//                        
+//                        if (iot_app_data_optical_delta_adc_value > iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].adc_max)
+//                        {
+//                            iot_app_data_optical_current_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max;
+//                        }
+//                        else if (iot_app_data_optical_delta_adc_value < iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].adc_min)
+//                        {
+//                            iot_app_data_optical_current_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min;
+//                        }
+//                        else
+//                        {
+//                            //-- lux / (lux_max - lux_min) = adc_delta / (adc_max - adc_min)
+//                            //-- lux = adc_delta * (lux_max - lux_min) / (adc_max - adc_min)
+//                            iot_app_data_optical_current_lux = iot_app_data_optical_delta_adc_value;
+//                            iot_app_data_optical_current_lux *= (iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max - iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min);
+//                            iot_app_data_optical_current_lux /= (iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].adc_max - iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].adc_min);
+//                            if (iot_app_data_optical_current_lux > iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max)
+//                            {
+//                                iot_app_data_optical_current_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max;
+//                            }
+//                            else if (iot_app_data_optical_current_lux < iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min)
+//                            {
+//                                iot_app_data_optical_current_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min;
+//                            }
+//                        }
+//                    }
+//                }
+
+//                {
+//                    //-- 逻辑判断，刷新显示
+//                    const uint8_t  threshold_count = 20;
+//                    static uint8_t threshold_on_count = 0;
+//                    static uint8_t threshold_off_count = 0;
+
+//                    //记录上次阈值变化的状态
+//                    static bool threshold_last_flag = false;
+//    
+//                    if (iot_app_data_optical_current_lux > iot_app_data_optical_lux_threshold_value)
+//                    {
+//                        threshold_off_count = 0;
+//                        if (threshold_on_count < 255)
+//                        {
+//                            threshold_on_count++;
+//                        }
+//                        
+//                        if (threshold_on_count > threshold_count)
+//                        {
+
+//                            //当上次阈值变化的状态为false，说明上一件物品已完全通过
+//                            if (!threshold_last_flag && iot_app_data_stg_disp_acct_flag)
+//                            {
+//                                //保持计数范围为(0,9999]
+//                                if (!(++iot_app_data_optical_stg_disp_acct_count % 10000))
+//                                {
+//                                    iot_app_data_optical_stg_disp_acct_count = 1;
+//                                }
+//                            }
+
+//                            if (!iot_app_data_output_mode)
+//                            {
+//                                HAL_NPN_OUT_ON();
+//                                HAL_NIXIETUBE_DISPLAY_SET_RED_LED(1);
+//                            }
+//                            else    
+//                            {
+//                                HAL_NPN_OUT_OFF();
+//                                HAL_NIXIETUBE_DISPLAY_SET_RED_LED(0);
+//                            }
+
+//                            //true-计数未结束
+//                            threshold_last_flag = true;
+
+//                        }
+//                    }
+//                    else
+//                    {
+//                        threshold_on_count = 0;
+//                        if (threshold_off_count < 255)
+//                        {
+//                            threshold_off_count++;
+//                        }
+
+//                        if (threshold_off_count > threshold_count)
+//                        {
+//                            if (!iot_app_data_output_mode)
+//                            {
+//                                HAL_NPN_OUT_OFF();
+//                                HAL_NIXIETUBE_DISPLAY_SET_RED_LED(0);
+//                            }
+//                            else    
+//                            {
+//                                HAL_NPN_OUT_ON();
+//                                HAL_NIXIETUBE_DISPLAY_SET_RED_LED(1);
+//                            }
+
+//                            //false-计数已结束
+//                            threshold_last_flag = false;
+
+//                        }
+//                    }
+//                }
+
+//                //iot_app_optical_adc_data[0] = 0;
+//                //iot_app_optical_adc_data[1] = 0;
+//                //iot_app_optical_adc_data[2] = 0;
+//                //iot_app_optical_adc_data[3] = 0;
+//            }
+//            else
+//            {
+//                //-- data error, output test
+//                //if (IOT_APP_OPTICAL_TEST_IO_OUTPUT_STATE())
+//                //{
+//                //    IOT_APP_OPTICAL_TEST_IO_OFF();
+//                //}
+//                //else
+//                //{
+//                //    IOT_APP_OPTICAL_TEST_IO_ON();
+//                //}
+//            }
+
+//            TMR3->AUTORLD = iot_app_optical_timer3_period_short;
+//            iot_app_optical_timer3_period_count = 0;
+//            
+//            iot_app_optical_adc_data_index = 0;
+//            iot_app_optical_adc_read_vdd_count = 0;
+//            iot_app_optical_adc_interrupt_count = 0;
+
+//            if (!channel_1_flag)
+//            {
+//                iot_app_optical_adc_read_count = 0;
+//            }
+
+//            #ifdef IOT_APP_TIMER3_INTERRUPT_CHANNEL_COUNT
+//            iot_app_timer3_interrupt_channel_1_count = 0;
+//            iot_app_timer3_interrupt_channel_2_count = 0;
+//            iot_app_timer3_interrupt_channel_3_count = 0;
+//            iot_app_timer3_interrupt_channel_4_count = 0;
+//            iot_app_timer3_interrupt_update_count = 0;
+//            #endif
+//        }
+//        
+//        else if (iot_app_optical_timer3_period_count == IOT_APP_OPTICAL_LONG_PERIOD_START_COUNT)
+//        {
+//            TMR3->AUTORLD = iot_app_optical_timer3_period_long;
+//        }
+//    }
+
+//    if (channel_1_flag)
+//    {
+//        //if (iot_app_optical_timer3_period_count == (IOT_APP_OPTICAL_SHORT_PERIOD_START_COUNT-1))
+//        {
+//            iot_app_optical_adc_read_count = iot_app_optical_timer3_period_count;
+//        }
+//        //else
+//        //{
+//        //    iot_app_optical_adc_read_count++;
+//        //}
+//    }
+
+//    //-- PA7 channel 1 for switch ADC to connect VDD, compare to output HI
+//    if ((TMR1->STS & TMR_INT_FLAG_CH1) != 0)
+//    {
+//        TMR1->STS = ~TMR_INT_FLAG_CH1;
+//        #ifdef IOT_APP_TIMER3_INTERRUPT_CHANNEL_COUNT
+//        iot_app_timer3_interrupt_channel_2_count++;
+//        #endif
+//    }
+
+//    //-- PB0 channel 2 for open LED transmit, compare to output HI
+//    if ((TMR1->STS & TMR_INT_FLAG_CH2) != 0)
+//    {
+//        TMR1->STS = ~TMR_INT_FLAG_CH2;
+//        #ifdef IOT_APP_TIMER3_INTERRUPT_CHANNEL_COUNT
+//        iot_app_timer3_interrupt_channel_3_count++;
+//        #endif
+//    }
+
+//    //-- channel 4设置的时间为channel 3后面一点，就是当PA7控制ADC连接到VDD后一定的时间去读取VDD的ADC的值，仅作为触发ADC，没实际控制IO
+//    if ((TMR1->STS & TMR_INT_FLAG_CH3) != 0)
+//    {
+//        TMR1->STS = ~TMR_INT_FLAG_CH3;
+//        
+//        #ifdef IOT_APP_TIMER3_INTERRUPT_CHANNEL_COUNT
+//        iot_app_timer3_interrupt_channel_4_count++;
+//        #endif
+
+//        //IOT_APP_OPTICAL_TEST_IO_ON();
+//        //IOT_APP_OPTICAL_ADC_STOP();
+
+//        if (iot_app_optical_timer3_period_count == IOT_APP_OPTICAL_LONG_PERIOD_START_COUNT)
+//        {
+//            iot_app_optical_adc_read_vdd_count++;
+//            iot_app_optical_adc_read_count++;
+//            //IOT_APP_OPTICAL_TEST_IO_ON();
+//            //IOT_APP_OPTICAL_ADC_START();
+//        }
+//    }
+//}
+
+
+//void TMR1_BRK_UP_TRG_COM_IRQHandler(void)
+//{
+//    
+//}
+#endif
+
+IOT_APP_OPTICAL_DMA_INTERRUPT_FUNC()
+{
+    //IOT_APP_OPTICAL_TEST_IO_OFF();
+    if (IOT_APP_OPTICAL_DMA_INTERRUPT_FLAG_ACTIVE())
+    {
+        IOT_APP_OPTICAL_DMA_INTERRUPT_FLAG_CLEAR();
+    }
+}
+
+
+IOT_APP_OPTICAL_ADC_INTERRUPT_FUNC()
+{
+    iot_app_optical_adc_interrupt_count++;
+    if (IOT_APP_OPTICAL_ADC_INTERRUPT_ACTIVE())
+    {
+        IOT_APP_OPTICAL_ADC_INTERRUPT_FLAG_CLEAR();
+ 
+        iot_app_optical_adc_data[iot_app_optical_adc_data_index] = IOT_APP_OPTICAL_ADC_VALUE();
+        iot_app_optical_adc_data_index++;
+        if (iot_app_optical_adc_data_index >= IOT_APP_OPTICAL_ADC_DATA_BUF_SIZE)
+        {
+            iot_app_optical_adc_data_index = 0;
+        }
+    }
+
+    IOT_APP_OPTICAL_ADC_INTERRUPT_FLAG_CLEAR_ALL();
+}
+
+IOT_APP_OPTICAL_ATT_PWM_INTERRUPT_FUNC()
+{
+    if (IOT_APP_OPTICAL_TIMER_ATT_PWM_CHANNEL_1_INTERRUPT())
+    {
+        IOT_APP_OPTICAL_TIMER_ATT_PWM_CHANNEL_1_INTERRUPT_CLEAR();
+
+        #ifdef APM32F051
+        IOT_APP_OPTICAL_ATT_HI();
+        #endif
+    }
+
+    if (IOT_APP_OPTICAL_TIMER_ATT_PWM_UPDATE_INTERRUPT())
+    {
+        IOT_APP_OPTICAL_TIMER_ATT_PWM_UPDATE_INTERRUPT_CLEAR();
+
+        #ifdef APM32F051
+        IOT_APP_OPTICAL_ATT_LOW();
+        #endif
+    }
+}
+
+
 IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
 {
     //-- channel 1设置的时间为channel 3前面一点，就是LED发光后的一定的时间去读取ADC的值，仅作为触发ADC，没实际控制IO
@@ -531,418 +1250,23 @@ IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
         iot_app_optical_timer3_period_count++;
         if (iot_app_optical_timer3_period_count == IOT_APP_OPTICAL_SHORT_PERIOD_START_COUNT)
         {
-            //-- 这个判断必须要最先
             if (iot_app_optical_adc_data_index == 3 &&
                 iot_app_optical_adc_interrupt_count == 3 &&
-                iot_app_optical_adc_read_vdd_count == 1/* &&
-                iot_app_timer3_interrupt_channel_1_count == 3 &&
-                iot_app_timer3_interrupt_channel_2_count == 3 &&
-                iot_app_timer3_interrupt_channel_3_count == 3 &&
-                iot_app_timer3_interrupt_channel_4_count == 3*/)
+                iot_app_optical_adc_read_vdd_count == 1)
             {
-                static uint32_t  current_data = 0;
-                current_data = iot_app_data_optical_current_adc_value;
-
-                {
-                    //-- 找一个合适的当前值
-               
-                    #if 1
-          
-                    current_data = (iot_app_optical_adc_data[0]&0xffff) + (iot_app_optical_adc_data[1]&0xffff) + (iot_app_optical_adc_data[2]&0xffff);
-                   
-                    current_data /= 3;
-                    
-                    #endif
-
-                    #if 0
-                    delta_temp[0] = (iot_app_optical_adc_data[0]&0xffff) - iot_app_data_optical_current_adc_value;
-                    delta_temp[1] = (iot_app_optical_adc_data[1]&0xffff) - iot_app_data_optical_current_adc_value;
-                    delta_temp[2] = (iot_app_optical_adc_data[2]&0xffff) - iot_app_data_optical_current_adc_value;
-                    delta_min = IOT_APP_DATA_MIN(delta_temp[0], delta_temp[1], delta_temp[2]);
-
-                    iot_app_optical_adc_delta_min_data[iot_app_optical_adc_delta_min_data_index++] = delta_min;
-                    iot_app_optical_adc_delta_min_data_index %= IOT_APP_OPTICAL_ADC_DELTA_MIN_DATA_BUF_SIZE;
-
-                    delta_data += delta_min;
-                    delta_data -= iot_app_optical_adc_delta_min_data[(iot_app_optical_adc_delta_min_data_index+1)%IOT_APP_OPTICAL_ADC_DELTA_MIN_DATA_BUF_SIZE];
-
-                    delta_data /= IOT_APP_OPTICAL_ADC_DELTA_MIN_DATA_BUF_SIZE;
-                    
-                    current_data = iot_app_data_optical_current_adc_value + delta_data;
-                    #endif
-
-                    #if 0
-                    delta_temp[0] = 4095 - (iot_app_optical_adc_data[0]&0xffff);
-                    delta_temp[1] = 4095 - (iot_app_optical_adc_data[1]&0xffff);
-                    delta_temp[2] = 4095 - (iot_app_optical_adc_data[2]&0xffff);
-                    delta_min = IOT_APP_DATA_MIN(delta_temp[0], delta_temp[1], delta_temp[2]);
-
-                    iot_app_optical_adc_delta_min_data[iot_app_optical_adc_delta_min_data_index++] = delta_min;
-                    iot_app_optical_adc_delta_min_data_index %= IOT_APP_OPTICAL_ADC_DELTA_MIN_DATA_BUF_SIZE;
-
-                    if (delta_min > 50)
-                    {
-                        delta_positive_threshold_count++;
-                        delta_negative_threshold_count = 0;
-                    }
-                    else if (delta_min < 50)
-                    {
-                        delta_negative_threshold_count++;
-                        delta_positive_threshold_count = 0;
-                    }
-                    else
-                    {
-                        delta_positive_threshold_count = 0;
-                        delta_negative_threshold_count = 0;
-                    }
-
-                    if (delta_positive_threshold_count > 3 || delta_negative_threshold_count > 3)
-                    {
-                        current_data += delta_min;
-                    }
-                    #endif
-                }
-
-                {
-                    
-                    //-- 滤波过滤
-                    #if 0
-                    
-                   //== 一阶平均
-                   
-                   uint32_t output = current_data;
-                   
-                   if(iot_app_data_optical_current_mode != IOT_APP_OPTICAL_MODE_HIGH_SPEED)
-                   {     
-                       output = (IOT_APP_OPTICAL_FIRST_ORDER_FILTER_ALPHA * current_data + (10 - IOT_APP_OPTICAL_FIRST_ORDER_FILTER_ALPHA) * iot_app_data_optical_current_adc_value)/10;
-
-                       //== 滑动平均
-                        output = adc_filter(output);
-                   }  
-                   else
-                    {
-                        output = iot_app_data_optical_current_adc_value +
-                                 (((int32_t)current_data - (int32_t)iot_app_data_optical_current_adc_value) >> 2);                   
-                        output = adc_filter1(output);
-                   }
-                   
-                   
-                     //== 噪声死区
-                    if (abs((int32_t)output - (int32_t)iot_app_data_optical_current_adc_value) <= 2)
-                    {
-                        output = iot_app_data_optical_current_adc_value;
-                    }
-                    
-                    iot_app_data_optical_current_adc_value = output;
-                   
-                   #endif 
-
-                      
-                    #if 0
-                    //iot_app_data_optical_current_adc_value = current_data;
-                    iot_app_data_optical_current_adc_value += current_data;
-                    //iot_app_data_optical_current_adc_value += iot_app_optical_adc_data[1]&0xffff;
-                    iot_app_data_optical_current_adc_value >>= 1;
-                    #endif
-                    
-                    #if 1
-                    uint32_t output = (IOT_APP_OPTICAL_FIRST_ORDER_FILTER_ALPHA * current_data + (10 - IOT_APP_OPTICAL_FIRST_ORDER_FILTER_ALPHA) * iot_app_data_optical_current_adc_value)/10;
-                    iot_app_data_optical_current_adc_value = output;
-                    #endif
-
-                    //iot_app_data_vdd_adc_value += iot_app_optical_adc_data[3]&0xffff;
-                    //iot_app_data_vdd_adc_value >>= 1;
-                }
-
-                {
-                    //-- 数据转换
-                    if (iot_app_data_vdd_adc_value >= iot_app_data_optical_current_adc_value)
-                    {
-                        iot_app_data_optical_delta_adc_value = iot_app_data_vdd_adc_value - iot_app_data_optical_current_adc_value;
-
-                        uint16_t current_noise_value = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].noise_value;
-                        if (iot_app_data_optical_delta_adc_value >= current_noise_value)
-                        {
-                            iot_app_data_optical_delta_adc_value -= current_noise_value;
-                        }
-                        else
-                        {
-                            iot_app_data_optical_delta_adc_value = 0;
-                        }
-
-
-                        #if 0
-                        iot_app_data_optical_current_lux = iot_app_data_optical_delta_adc_value;
-                        #else
-                        iot_app_data_optical_delta_voltage_mv = iot_app_data_optical_delta_adc_value;
-                        iot_app_data_optical_delta_voltage_mv *= 3300;
-                        iot_app_data_optical_delta_voltage_mv /= 4095;
-                        
-                        if (iot_app_data_optical_delta_adc_value > iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].adc_max)
-                        {
-                            iot_app_data_optical_current_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max;
-                        }
-                        else if (iot_app_data_optical_delta_adc_value < iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].adc_min)
-                        {
-                            iot_app_data_optical_current_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min;
-                        }
-                        else
-                        {
-                            //== 线性映射
-                            #if 1
-                            //-- lux / (lux_max - lux_min) = adc_delta / (adc_max - adc_min)
-                            //-- lux = adc_delta * (lux_max - lux_min) / (adc_max - adc_min)
-                     
-                            iot_app_data_optical_current_lux = iot_app_data_optical_delta_adc_value;
-                           
-                            iot_app_data_optical_current_lux *= (iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max - iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min);
-                    
-                            iot_app_data_optical_current_lux /= (iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].adc_max - iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].adc_min);
-                           
-                            #endif
-                            
-                            #if 0
-                            
-                            uint32_t raw_lux = Optical_ADC_To_Lux(iot_app_data_optical_delta_adc_value);
-                            
-                            if(iot_app_data_optical_current_mode != IOT_APP_OPTICAL_MODE_HIGH_SPEED)
-                            {
-                                 iot_app_data_optical_current_lux = optical_lux_stable_filter(raw_lux);
-                            }
-                            else
-                            {
-                                 //== 噪声死区
-                                if (abs((int32_t)raw_lux - (int32_t)iot_app_data_optical_current_lux) >= 10)
-                                {
-                                    iot_app_data_optical_current_lux = raw_lux;
-                                }
-                            }
-                            
-                            
-                            
-                            #endif
-                            
-                            //== 光强最大值上下限
-                            if (iot_app_data_optical_current_lux > iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max)
-                            {
-                                iot_app_data_optical_current_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max;
-                            }
-                            else if (iot_app_data_optical_current_lux < iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min)
-                            {
-                                iot_app_data_optical_current_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min;
-                            }
-
-                            // 零点发生偏移
-                            if (iot_app_data_optical_current_mode == IOT_APP_OPTICAL_MODE_MEGA && IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_ZERO)
-                            {
-                                // 将原始光强值减去零点偏移值
-                                int32_t adjusted_lux = (int32_t)iot_app_data_optical_current_lux - IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_ZERO;
-                                
-                                // 确保偏移后的光强值不低于该模式下最小光强值
-                                if (adjusted_lux < iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min)
-                                {
-                                    adjusted_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_min;
-                                }
-                                // 确保偏移后的光强值不高于该模式下最大光强值
-                                else if (adjusted_lux > iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max)
-                                {
-                                    adjusted_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max;
-                                }
-                                // 更新当前光强值
-                                iot_app_data_optical_current_lux = (uint16_t)adjusted_lux;
-//                                    if (iot_app_data_optical_current_lux > 9999)
-//                                    {
-//                                        iot_app_data_optical_current_lux = 9999;
-//                                    }
-                            }
-                        }
-                        #endif
-                    }
-                    else
-                    {
-                        //-- 正常来说，iot_app_data_vdd_adc_value必须要大于等于iot_app_data_optical_current_adc_value
-                    }
-                }
-
-                {
-                    //-- 逻辑判断，刷新显示
-                    const uint8_t  threshold_count = 20;
-                    static uint8_t threshold_on_count = 0;
-                    static uint8_t threshold_off_count = 0;
-
-                    //记录上次阈值变化的状态
-                    static bool threshold_last_flag = false;   //== 记录上一次已经确认后的状态
-                    
-                    //== 上电确认
-                    
-                    if(iot_app_data_animation)
-                    {
-                        static uint8_t i=1;
-                        if(i)
-                        {
-                             i--;
-                        
-                              if (iot_app_display_stg_fun_dtec_flag)
-                            {
-                                //== 区间检测模式：在窗口内算 ON
-                                if ((iot_app_data_optical_current_lux > iot_app_display_area_detection_low_value) &&
-                                        (iot_app_data_optical_current_lux < iot_app_display_area_detection_high_value)){threshold_last_flag=true;};
-                            }
-                            else
-                            {
-                                //== 单阈值模式：大于阈值算 ON
-                                if (iot_app_data_optical_current_lux > iot_app_data_optical_lux_threshold_value){threshold_last_flag=true;};
-                            }
-                        }
-
-                        if (iot_app_display_stg_fun_dtec_flag)
-                        {
-                            if ((iot_app_data_optical_current_lux > iot_app_display_area_detection_low_value) && (iot_app_data_optical_current_lux < iot_app_display_area_detection_high_value))
-                            {
-                                threshold_off_count = 0;
-                                if (threshold_on_count < 255)
-                                {
-                                    threshold_on_count++;
-                                }
-                                
-                                if (threshold_on_count > threshold_count)
-                                {
-                            
-                                    //当上次阈值变化的状态为false，说明上一件物品已完全通过
-                                    if (!threshold_last_flag && iot_app_data_stg_disp_acct_flag)
-                                    {
-                                        //保持计数范围为[0,9999]
-                                        if (!(++iot_app_data_optical_stg_disp_acct_count % 10000))
-                                        {
-                                            iot_app_data_optical_stg_disp_acct_count = 1;
-                                        }
-                                    }
-                            
-                                    if (!iot_app_data_output_mode)
-                                    {
-                                        HAL_NPN_OUT_ON();
-                                        HAL_NIXIETUBE_DISPLAY_SET_RED_LED(1);
-                                    }
-                                    else    
-                                    {
-                                        HAL_NPN_OUT_OFF();
-                                        HAL_NIXIETUBE_DISPLAY_SET_RED_LED(0);
-                                    }
-                            
-                                    //true-计数未结束
-                                    threshold_last_flag = true;
-                            
-                                }
-                            }
-                            else
-                            {
-                                threshold_on_count = 0;
-                                if (threshold_off_count < 255)
-                                {
-                                    threshold_off_count++;
-                                }
-                            
-                                if (threshold_off_count > threshold_count)
-                                {
-                                    if (!iot_app_data_output_mode)
-                                    {
-                                        HAL_NPN_OUT_OFF();
-                                        HAL_NIXIETUBE_DISPLAY_SET_RED_LED(0);
-                                    }
-                                    else    
-                                    {
-                                        HAL_NPN_OUT_ON();
-                                        HAL_NIXIETUBE_DISPLAY_SET_RED_LED(1);
-                                    }
-                            
-                                    //false-计数已结束
-                                    threshold_last_flag = false;
-                            
-                                }
-                            }
-                        }
-                        else
-                        {
-                        if (iot_app_data_optical_current_lux > iot_app_data_optical_lux_threshold_value)
-                        {
-                            threshold_off_count = 0;
-                            if (threshold_on_count < 255)
-                            {
-                                threshold_on_count++;
-                            }
-                            
-                            if (threshold_on_count > threshold_count)
-                            {
-
-                                //当上次阈值变化的状态为false，说明上一件物品已完全通过
-                                if (!threshold_last_flag && iot_app_data_stg_disp_acct_flag)
-                                {
-                                        //保持计数范围为[0,9999]
-                                        if (!(++iot_app_data_optical_stg_disp_acct_count % 10000))
-                                        {
-                                            iot_app_data_optical_stg_disp_acct_count = 1;
-                                        }
-                                    }
-
-                                if (!iot_app_data_output_mode)
-                                {
-                                    HAL_NPN_OUT_ON();
-                                    HAL_NIXIETUBE_DISPLAY_SET_RED_LED(1);
-                                }
-                                else    
-                                {
-                                    HAL_NPN_OUT_OFF();
-                                    HAL_NIXIETUBE_DISPLAY_SET_RED_LED(0);
-                                }
-
-                                //true-计数未结束
-                                threshold_last_flag = true;
-
-                            }
-                        }
-                        else
-                        {
-                            threshold_on_count = 0;
-                            if (threshold_off_count < 255)
-                            {
-                                threshold_off_count++;
-                            }
-
-                            if (threshold_off_count > threshold_count)
-                            {
-                                if (!iot_app_data_output_mode)
-                                {
-                                    HAL_NPN_OUT_OFF();
-                                    HAL_NIXIETUBE_DISPLAY_SET_RED_LED(0);
-                                }
-                                else    
-                                {
-                                    HAL_NPN_OUT_ON();
-                                    HAL_NIXIETUBE_DISPLAY_SET_RED_LED(1);
-                                }
-
-                                //false-计数已结束
-                                threshold_last_flag = false;
-
-                            }
-                        }
-                    }
-                    }
-              }
-            }
-            else
-            {
-               
-            }
-
-            IOT_APP_OPTICAL_TIMER_ATT_PERIOD_RELOAD(iot_app_optical_timer3_period_short);
-            iot_app_optical_timer3_period_count = 0;
+                iot_app_optical_deferred_push_from_isr();
+            }  
             
+            /*
+             * 这是时序状态机的一部分，不能搬出去。
+             */
+            IOT_APP_OPTICAL_TIMER_ATT_PERIOD_RELOAD(iot_app_optical_timer3_period_short);
+
+            iot_app_optical_timer3_period_count = 0;
             iot_app_optical_adc_data_index = 0;
             iot_app_optical_adc_read_vdd_count = 0;
             iot_app_optical_adc_interrupt_count = 0;
         }
-        
         else if (iot_app_optical_timer3_period_count == IOT_APP_OPTICAL_LONG_PERIOD_START_COUNT)
         {
             IOT_APP_OPTICAL_TIMER_ATT_PERIOD_RELOAD(iot_app_optical_timer3_period_long);
@@ -974,6 +1298,107 @@ IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
 }
 
 
+
+
+//void iot_app_optical_timer1_pwm_init(void)
+//{
+//    GPIO_Config_T  GPIO_ConfigStruct;
+//    TMR_TimeBase_T TMR_TimeBaseStruct;
+//    TMR_OCConfig_T OCcongigStruct;
+//    
+//    /* Enable Clock */
+//    RCM_EnableAHBPeriphClock(RCM_AHB_PERIPH_GPIOA);
+//    RCM_EnableAHBPeriphClock(RCM_AHB_PERIPH_GPIOB);
+//    RCM_EnableAPB2PeriphClock(RCM_APB2_PERIPH_SYSCFG);
+//    RCM_EnableAPB2PeriphClock(RCM_APB2_PERIPH_TMR1);
+
+//    /* Config PA7 for timer1 channel1 output PWM for connect adc to VDD*/
+//    GPIO_ConfigPinAF(GPIOA, GPIO_PIN_SOURCE_7, GPIO_AF_PIN1);
+//    GPIO_ConfigStruct.mode    = GPIO_MODE_AF;
+//    GPIO_ConfigStruct.outtype = GPIO_OUT_TYPE_PP;
+//    GPIO_ConfigStruct.pin     = GPIO_PIN_7;
+//    GPIO_ConfigStruct.pupd    = GPIO_PUPD_NO;
+//    GPIO_ConfigStruct.speed   = GPIO_SPEED_50MHz;
+//    GPIO_Config(GPIOA, &GPIO_ConfigStruct);
+
+//    /* Config PB0 for timer1 channel2 output PWM for open LED to transmit*/
+//    GPIO_ConfigPinAF(GPIOB, GPIO_PIN_SOURCE_0, GPIO_AF_PIN2);
+//    GPIO_ConfigStruct.mode    = GPIO_MODE_AF;
+//    GPIO_ConfigStruct.outtype = GPIO_OUT_TYPE_PP;
+//    GPIO_ConfigStruct.pin     = GPIO_PIN_0;
+//    GPIO_ConfigStruct.pupd    = GPIO_PUPD_NO;
+//    GPIO_ConfigStruct.speed   = GPIO_SPEED_50MHz;
+//    GPIO_Config(GPIOB, &GPIO_ConfigStruct);
+
+//    
+
+//    /* config TMR3 */
+//    TMR_TimeBaseStruct.clockDivision = TMR_CKD_DIV1;                            /* Set clockDivision = 1 */
+//    TMR_TimeBaseStruct.counterMode = TMR_COUNTER_MODE_UP;                       /* Up-counter */
+//    TMR_TimeBaseStruct.div = 0;                                                 /* Set divider = 0, So TMR1 clock freq = 48MHZ, count 1 means 0.02us */
+//    TMR_TimeBaseStruct.period = IOT_APP_OPTICAL_ATT_PERIOD_VALUE_25US;          /* Set period 100us, 100us / (1/48) = 4800 */
+//    TMR_TimeBaseStruct.repetitionCounter = 0;                                   /* Repetition counter = 0x0 */
+//    TMR_ConfigTimeBase(TMR1, &TMR_TimeBaseStruct);
+
+//    
+//    /* Config PA7 for timer1 channel1 output PWM for connect adc to VDD*/
+//    OCcongigStruct.OC_Mode =  TMR_OC_MODE_PWM1;                     /* PWM1 mode */
+//    OCcongigStruct.OC_OutputState = TMR_OUTPUT_STATE_ENABLE;        /* Enable CH1 ouput */
+//    OCcongigStruct.OC_Polarity  = TMR_OC_POLARITY_LOW;              /* CH1 polarity is high */
+//    //OCcongigStruct.OC_NPolarity = TMR_OC_POLARITY_LOW;
+//    OCcongigStruct.Pulse = 240;                                     /* Set compare value, 240 -> 5us */
+//    TMR_OC1Config(TMR1, &OCcongigStruct);
+//    TMR_OC1PreloadConfig(TMR1, TMR_OC_PRELOAD_DISABLE);
+
+
+//    /* Config PB0 for timer1 channel2 output PWM for open LED to transmit*/
+//    OCcongigStruct.OC_Mode =  TMR_OC_MODE_PWM1;                     /* PWM1 mode */
+
+//    //OCcongigStruct.OC_OutputState = TMR_OUTPUT_STATE_ENABLE;      /* Enable CH2 ouput */
+//    //OCcongigStruct.OC_Idlestate  = TMR_OCIDLESTATE_RESET;         /* Idle State is reset */
+//    //OCcongigStruct.OC_Polarity  = TMR_OC_POLARITY_LOW;            /* CH2  polarity is low */
+
+//    OCcongigStruct.OC_OutputNState = TMR_OUTPUT_NSTATE_ENABLE;      /* Enable CH2N ouput */
+//    OCcongigStruct.OC_NIdlestate = TMR_OCNIDLESTATE_SET;            /* CH2N NIdle State is set */
+//    OCcongigStruct.OC_NPolarity = TMR_OC_NPOLARITY_HIGH;            /* CH2N polarity is low */
+//    OCcongigStruct.Pulse = 240;                                     /* Set compare value, 240 -> 5us */
+//    TMR_OC2Config(TMR1, &OCcongigStruct);
+//    TMR_OC2PreloadConfig(TMR1, TMR_OC_PRELOAD_DISABLE);
+
+
+//    /* Configure timer1 channel3 for read signal adc value*/
+//    OCcongigStruct.OC_Mode =  TMR_OC_MODE_PWM1;                     /* PWM1 mode */
+//    OCcongigStruct.OC_OutputState = TMR_OUTPUT_STATE_ENABLE;        /* Enable CH3 ouput */
+//    OCcongigStruct.OC_Polarity  = TMR_OC_POLARITY_LOW;              /* CH1  polarity is high */
+//    OCcongigStruct.Pulse = 480;                                     /* Set compare value, 120 -> 2.5us */
+//    TMR_OC3Config(TMR1, &OCcongigStruct);
+//    TMR_OC3PreloadConfig(TMR1, TMR_OC_PRELOAD_DISABLE);
+
+
+
+//    /* Configure channel4 for read VDD adc value*/
+//    OCcongigStruct.OC_Mode =  TMR_OC_MODE_PWM1;                     /* PWM1 mode */
+//    OCcongigStruct.OC_OutputState = TMR_OUTPUT_STATE_ENABLE;        /* Enable CH3 ouput */
+//    OCcongigStruct.OC_Polarity  = TMR_OC_POLARITY_LOW;              /* CH4  polarity is high */
+//    OCcongigStruct.Pulse = 20;                                     /* Set compare value, 480 -> 10us */
+//    TMR_OC4Config(TMR1, &OCcongigStruct);
+//    TMR_OC4PreloadConfig(TMR1, TMR_OC_PRELOAD_DISABLE);
+
+//    TMR_EnableMasterSlaveMode(TMR1);
+//    TMR_SelectOutputTrigger(TMR1, TMR_TRGOSOURCE_UPDATE);
+
+//    /* Enable PWM output */
+//    TMR_EnablePWMOutputs(TMR1);
+
+//    /* Timer1 Commutation Interrupt */
+//    TMR_ClearStatusFlag(TMR1, TMR_INT_UPDATE|TMR_INT_CH1|TMR_INT_CH2|TMR_INT_CH3|TMR_INT_CH4);   //清除产生更新事件的标志位
+//    TMR_EnableInterrupt(TMR1, TMR_INT_UPDATE|TMR_INT_CH1|TMR_INT_CH2|TMR_INT_CH3|TMR_INT_CH4);
+//    NVIC_EnableIRQ(TMR1_CC_IRQn);
+//    NVIC_EnableIRQRequest(TMR1_CC_IRQn, 1);                    //-- 设置中断优先级，数字越大优先级越低
+//    
+//    /* Enable TMR1 */
+//    TMR_Enable(TMR1);
+//}
 
 void iot_app_optical_timer_init_att_period(void)
 {
@@ -1065,7 +1490,7 @@ void iot_app_optical_timer_init_att_period(void)
         TMR_ClearStatusFlag(TMR3, TMR_INT_UPDATE|TMR_INT_CH1|TMR_INT_CH2|TMR_INT_CH3|TMR_INT_CH4);   //清除产生更新事件的标志位
         TMR_EnableInterrupt(TMR3, TMR_INT_UPDATE|TMR_INT_CH1|TMR_INT_CH2|TMR_INT_CH3|TMR_INT_CH4);
         NVIC_EnableIRQ(TMR3_IRQn);
-        NVIC_EnableIRQRequest(TMR3_IRQn, 1);                    //-- 设置中断优先级，数字越大优先级越低
+        NVIC_EnableIRQRequest(TMR3_IRQn, 0);                    //-- 设置中断优先级，数字越大优先级越低
         
         /* Enable TMR3 */
         TMR_Enable(TMR3);
@@ -1643,7 +2068,38 @@ uint8_t iot_app_optical_key_callback(uint8_t cur_keys, uint8_t pre_keys, uint32_
     return scan_flag;
 }
 
+//// 启动抗干扰检测过程
+//void iot_app_optical_detect_interference(void)
+//{
+//    // 检查当前状态，如果不是空闲，则返回避免重复启动
+//    if (anti_int_state != ANTI_INT_STATE_IDLE)
+//    {
+//        return;  // 正在检测中
+//    }
 
+//    saved_att_before_anti_int = iot_app_data_optical_auto_adjust_att;           // 保存原有ATT值
+//    iot_app_optical_set_att(iot_app_data_optical_current_mode, -100);           // 设置ATT为-100，关闭发射
+
+//    anti_int_state = ANTI_INT_STATE_WAIT_RESIDUAL;                              // 更新状态为等待残光衰减
+//    non_sig_sample_index = 0;                                                   // 重置采样索引
+//    memset(non_signal_adc, 0, sizeof(non_signal_adc));                          // 清空采样缓冲数组
+
+//    // 启动残光衰减延时
+//    IOT_APP_OPTICAL_EVENT_NON_SIGNAL_DELAY_START(ANTI_INT_RESIDUAL_DELAY_MS);
+//}
+
+//// 信号修正函数
+//void iot_app_optical_correct_signal(void)
+//{
+//    // 从原有ADC缓冲取值作为V
+//    for (signal_sample_index = 0; signal_sample_index < IOT_APP_OPTICAL_SAMPLE_COUNT; signal_sample_index++)
+//    {
+//        uint16_t V = iot_app_optical_adc_data[signal_sample_index];  // 当前 V (从原有缓冲取)
+
+//        // 偏移 N=1 周期采样 V'（延时 T us）
+//        IOT_APP_OPTICAL_EVENT_NON_SIGNAL_DELAY_START(ambient_info.period_T / 1000);
+//    }
+//}
 
 // 获取饱和消除目标值
 static uint16_t iot_app_optical_get_peak_reduction_target(void)
@@ -1679,6 +2135,152 @@ static uint16_t iot_app_optical_get_peak_reduction_tolerance(void)
     }
 }
 
+//// 饱和消除状态结构体
+//typedef struct
+//{
+//    uint8_t enabled;                   // 饱和消除是否启用
+//    uint16_t offset_value;          // 饱和消除偏移量
+//    uint16_t stable_lux;            // 稳定时的光强值(用于检测移动)
+//    uint16_t last_raw_lux;          // 上次原始光强值
+//    uint8_t move_count;             // 移动计数器
+//    uint16_t target_value;          // 目标值
+//    uint16_t tolerance;             // 容差范围
+//    uint8_t original_att;           // 進入飽和消除前的ATT值
+//} iot_app_optical_peak_reduction_t;
+
+//static iot_app_optical_peak_reduction_t peak_reduction =
+//{
+//    .enabled = 0,
+//    .offset_value = 0,
+//    .stable_lux = 0,
+//    .last_raw_lux = 0,
+//    .move_count = 0,
+//    .target_value = 0,
+//    .tolerance = 0,
+//    .original_att = 0
+//};
+
+//// 初始化饱和消除机制
+//void iot_app_optical_peak_reduction_init(bool enable)
+//{
+//    if (enable && !peak_reduction.enabled)
+//    {
+//        // 保存当前的ATT值
+//        peak_reduction.original_att = iot_app_data_optical_current_att;
+//        // 计算当前模式下的目标值和容差
+//        peak_reduction.target_value = iot_app_optical_get_peak_reduction_target();
+//        peak_reduction.tolerance = iot_app_optical_get_peak_reduction_tolerance();
+        
+//        // 设置偏移量，将当前光强值映射到目标值
+//        peak_reduction.offset_value = iot_app_data_optical_current_lux - peak_reduction.target_value;
+        
+//        // 记录稳定光强值(原始值)
+//        peak_reduction.stable_lux = iot_app_data_optical_current_lux;
+        
+//        // 重置移动计数器
+//        peak_reduction.move_count = 0;
+        
+//        // 启用饱和消除
+//        peak_reduction.enabled = 1;
+
+//        IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_START();
+//    } 
+//    else if (!enable && peak_reduction.enabled)
+//    {
+//        // 禁用饱和消除
+//        peak_reduction.enabled = 0;
+//        peak_reduction.offset_value = 0;
+//        iot_app_data_optical_current_att = peak_reduction.original_att;
+//        iot_app_optical_set_att(iot_app_data_optical_current_mode, iot_app_data_optical_current_att);
+//        IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();
+//    }
+    
+//    // 更新全局标志
+//    iot_app_data_peak_reduction_flag = peak_reduction.enabled;
+//}
+
+//// 检查饱和消除稳定性，判断是否需要重新校准
+//uint8_t iot_app_optical_check_peak_reduction_stability(uint16_t raw_lux)
+//{
+//    if (!peak_reduction.enabled)
+//    {
+//        return 1;
+//    }                                           
+    
+//    // 检查当前光强与稳定光强的差异
+//    int32_t diff = (int32_t)raw_lux - (int32_t)peak_reduction.stable_lux;
+//    if (diff < 0) diff = -diff; // 取绝对值
+    
+//    // 如果差异超过容差范围，增加移动计数
+//    if (diff > peak_reduction.tolerance)
+//    {
+//        peak_reduction.move_count++;
+        
+//        // 如果移动计数超过阈值，认为物体已移动，需要重新校准
+//        if (peak_reduction.move_count > 20)
+//        {
+//            // 重新计算偏移量
+//            peak_reduction.offset_value = raw_lux - peak_reduction.target_value;
+//            peak_reduction.stable_lux = raw_lux;
+//            peak_reduction.move_count = 0;
+            
+//            return 0;
+//        }
+//    } 
+//    else
+//    {
+//        // 差异在容差范围内，重置移动计数
+//        peak_reduction.move_count = 0;
+//    }
+    
+//    return 1;
+//}
+
+//// 应用饱和消除到原始光强值
+//uint16_t iot_app_optical_apply_peak_reduction(uint16_t raw_lux)
+//{
+//    if (!peak_reduction.enabled)
+//    {
+//        return raw_lux;
+//    }
+    
+//    int32_t adjusted_lux = (int32_t)raw_lux - (int32_t)peak_reduction.offset_value;
+    
+//    // 确保不会出现负值
+//    if (adjusted_lux < 0)
+//    {
+//        adjusted_lux = 0;
+//    }
+    
+//    // 检查是否需要重新校准
+//    iot_app_optical_check_peak_reduction_stability(raw_lux);
+    
+//    return (uint16_t)adjusted_lux;
+//}
+
+//// 更新饱和消除状态(定时调用)
+//void iot_app_optical_peak_reduction_update(void)
+//{
+//    if (!peak_reduction.enabled)
+//    {
+//        return;
+//    }
+    
+//    // 定期检查稳定性
+//    iot_app_optical_check_peak_reduction_stability(iot_app_data_optical_current_lux);
+//}
+
+//// 获取当前饱和消除偏移量
+//uint16_t iot_app_optical_get_peak_reduction_offset(void)
+//{
+//    return peak_reduction.offset_value;
+//}
+
+//// 检查饱和消除是否启用
+//uint8_t iot_app_optical_is_peak_reduction_enabled(void)
+//{
+//    return peak_reduction.enabled;
+//}
 
 void iot_app_optical_peak_reduction_enable(bool enable)
 {
@@ -1900,7 +2502,72 @@ void iot_app_optical_peak_reduction_adjust(void)
     }
 }
 
-  
+    //int iot_app_optical_auto_adjust_intensity(int current_intensity) 
+    //{
+    //    uint8_t  adjust_finish = 0;
+    //    uint32_t target_sta = IOT_APP_OPTICAL_AUTO_ADJUST_INTENSITY_TOLERANCE;
+
+    //    if (iot_app_data_optical_current_sta > IOT_APP_OPTICAL_AUTO_ADJUST_INTENSITY_TOLERANCE)
+    //    {
+    //        target_sta = iot_app_data_optical_current_sta - IOT_APP_OPTICAL_AUTO_ADJUST_INTENSITY_TOLERANCE;
+    //    }
+
+    //    // 调整光强
+    //    if (current_intensity < target_sta)
+    //    {
+    //        // 光强不足，增加到sta
+
+    //        if (iot_app_data_optical_auto_adjust_att == 100)
+    //        {
+    //            adjust_finish = 1;
+    //        }
+
+    //        iot_app_data_optical_auto_adjust_att += IOT_APP_OPTICAL_AUTO_ADJUST_INTENSITY_STEP;
+    //        if (iot_app_data_optical_auto_adjust_att > 100)
+    //        {
+    //            iot_app_data_optical_auto_adjust_att = 100;
+    //        }
+
+    //        iot_app_optical_set_att(iot_app_data_optical_current_mode, iot_app_data_optical_auto_adjust_att);
+    //    } 
+    //    else if (current_intensity > target_sta)
+    //    {
+    //        // 光强过大，减少到sta
+
+    //        if (iot_app_data_optical_auto_adjust_att == -100)
+    //        {
+    //            adjust_finish = 1;
+    //        }
+
+    //        iot_app_data_optical_auto_adjust_att -= IOT_APP_OPTICAL_AUTO_ADJUST_INTENSITY_STEP;
+    //        if (iot_app_data_optical_auto_adjust_att < -100)
+    //        {
+    //            iot_app_data_optical_auto_adjust_att = -100;
+    //        }
+
+    //        iot_app_optical_set_att(iot_app_data_optical_current_mode, iot_app_data_optical_auto_adjust_att);
+    //    }
+
+    //    // 检查是否在允许的误差范围内
+    //    if (abs(current_intensity - (int32)iot_app_data_optical_current_sta) <= IOT_APP_OPTICAL_AUTO_ADJUST_INTENSITY_TOLERANCE) 
+    //    {
+    //        if (++adjust_match_count > 10)
+    //        {
+    //            adjust_finish = 1;
+    //        }
+    //    }
+    //    else
+    //    {
+    //        adjust_match_count = 0;
+    //    }
+
+    //    if (++adjust_total_count >= 150)
+    //    {
+    //        adjust_finish = 1;
+    //    }
+
+    //    return adjust_finish;
+    //}
 
 uint16_t iot_app_optical_process_event(uint8_t task_id, uint16_t events)
 {
@@ -1913,16 +2580,6 @@ uint16_t iot_app_optical_process_event(uint8_t task_id, uint16_t events)
         uint8_t* msg_packet = (uint8_t *)osal_msg_receive(iot_app_optical_task_id);
         while ( msg_packet )
         {
-            // 根据消息事件类型分发处理
-            //switch ( msg_packet->hdr.event )
-            //{
-            //case KEY_CHANGE://按键事件处理
-            // //UserApp_HandleKeys( ((keyChange_t *)MSGpkt)->state, ((keyChange_t *)MSGpkt)->keys );
-            // break;
-
-            //default:
-            // break;
-            //}
 
             // 释放消息内存
             osal_msg_deallocate((uint8_t *)msg_packet);
@@ -1955,191 +2612,19 @@ uint16_t iot_app_optical_process_event(uint8_t task_id, uint16_t events)
     //        iot_app_optical_peak_reduction_update();
         return (events ^ IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_EVT);
     }
-
-//    // 处理抗光干扰
-//    if (events & IOT_APP_OPTICAL_EVENT_ANTI_INTERFERENCE_EVT)
-//    {
-//        if (anti_int_state == ANTI_INT_STATE_IDLE)  // 仅在空闲时启动检测
-//        {
-//            iot_app_optical_detect_interference();  // 启动检测
-//        }
-//        return (events ^ IOT_APP_OPTICAL_EVENT_ANTI_INTERFERENCE_EVT);
-//    }
-
-//    // 处理残光、采样、偏移事件
-//    if (events & IOT_APP_OPTICAL_EVENT_NON_SIGNAL_DELAY_EVT)
-//    {
-//        // 残光衰减后，开始非信号期采样
-//        if (anti_int_state == ANTI_INT_STATE_WAIT_RESIDUAL)
-//        {
-//            anti_int_state = ANTI_INT_STATE_SAMPLING_NON_SIG;       // 更新状态
-//            non_sig_sample_index = 0;                               // 重置索引
-
-//            // 启动第一个采样
-//            IOT_APP_OPTICAL_ADC_START();
-//            IOT_APP_OPTICAL_EVENT_NON_SIGNAL_DELAY_START(NON_SIGNAL_SAMPLE_INTERVAL_MS);
-//        }
-//        // 持续采样阶段
-//        else if (anti_int_state == ANTI_INT_STATE_SAMPLING_NON_SIG)
-//        {
-//            // 检查是否采样完成
-//            if (non_sig_sample_index < NON_SIGNAL_SAMPLE_COUNT)
-//            {
-//                non_signal_adc[non_sig_sample_index] = IOT_APP_OPTICAL_ADC_VALUE();     // 获取ADC值存入缓冲
-//                non_sig_sample_index++;                                                 // 索引递增
-
-//                // 如果未完成，继续下一个采样
-//                if (non_sig_sample_index < NON_SIGNAL_SAMPLE_COUNT)
-//                {
-//                    IOT_APP_OPTICAL_ADC_START();                                        // 启动下一次ADC
-//                    IOT_APP_OPTICAL_EVENT_NON_SIGNAL_DELAY_START(NON_SIGNAL_SAMPLE_INTERVAL_MS);
-//                }
-//                // 采样完成
-//                else
-//                {
-//                    iot_app_optical_set_att(iot_app_data_optical_current_mode, saved_att_before_anti_int);      // 恢复原有ATT
-
-//                    // 计算 V_dc (平均值)
-//                    uint32_t sum = 0;
-//                    for (uint8_t i = 0; i < NON_SIGNAL_SAMPLE_COUNT; i++)
-//                    {
-//                        sum += non_signal_adc[i];
-//                    }
-//                    ambient_info.ref_level_Vdc = sum / NON_SIGNAL_SAMPLE_COUNT;
-
-//                    // 判断干扰
-//                    ambient_info.interfered = 0;
-//                    for (uint8_t i = 0; i < NON_SIGNAL_SAMPLE_COUNT; i++)
-//                    {
-//                        // 如果超过噪声阈值，阈值调整为噪声值的3倍
-//                        if (non_signal_adc[i] > IOT_APP_OPTICAL_ADC_NOISE_VALUE * 3)
-//                        {  // 调整阈值
-//                            ambient_info.interfered = 1;            // 设置为有干扰
-//                            break;
-//                        }
-//                    }
-
-//                    // 如果干扰，解算 T ,零交叉法
-//                    // 公式：T = (总采样时间 us) / zero_cross_count
-//                    if (ambient_info.interfered)
-//                    {
-//                        uint16_t zero_cross_count = 0;
-//                        // 从第二个采样点开始检查
-//                        for (uint8_t i = 1; i < NON_SIGNAL_SAMPLE_COUNT; i++)
-//                        {
-//                            // 检查是否从低于V_dc跨越到高于V_dc
-//                            if ((non_signal_adc[i-1] < ambient_info.ref_level_Vdc) && (non_signal_adc[i] >= ambient_info.ref_level_Vdc))
-//                            {
-//                                zero_cross_count++;
-//                            }
-//                        }
-//                        // 有交叉
-//                        if (zero_cross_count > 0)
-//                        {
-//                            // 计算T（公式：T = (采样点数 * 间隔ms * 1000 us/ms) / 零交叉数）
-//                            ambient_info.period_T = (NON_SIGNAL_SAMPLE_COUNT * NON_SIGNAL_SAMPLE_INTERVAL_MS * 1000) / zero_cross_count;
-//                        }
-//                        // 无交叉
-//                        else
-//                        {
-//                            ambient_info.period_T = 10000;  // 默认10ms
-//                        }
-
-//                        // 转到修正阶段
-//                        anti_int_state = ANTI_INT_STATE_CORRECT_SIGNAL;         // 更新状态
-//                        signal_sample_index = 0;                                // 重置信号采样索引
-//                        iot_app_optical_correct_signal();                       // 开始修正
-//                    }
-//                    // 无干扰
-//                    else
-//                    {
-//                        anti_int_state = ANTI_INT_STATE_IDLE;                           // 恢复空闲
-//                        uint8_t all_above_th = 1;                                       // 假设超过阈值
-//                        // 循环检查，判断是否有值<= V_th，有的话设置为不全部超过
-//                        for (uint8_t i = 0; i < IOT_APP_OPTICAL_SAMPLE_COUNT; i++)
-//                        {
-//                            if (iot_app_optical_adc_data[i] <= IOT_APP_OPTICAL_V_TH)
-//                            {
-//                                all_above_th = 0;
-//                                break;
-//                            }
-//                        }
-//                        iot_app_data_optical_detection_result = all_above_th;           // 更新检测结果
-//                    }
-//                }
-//            }
-//        }
-//        // 信号修正阶段
-//        else if (anti_int_state == ANTI_INT_STATE_CORRECT_SIGNAL)
-//        {
-//            // 信号修正阶段：每次延时后采样 V' 并修正
-//            if (signal_sample_index < IOT_APP_OPTICAL_SAMPLE_COUNT)
-//            {
-//                uint16_t V_prime = IOT_APP_OPTICAL_ADC_VALUE();                 // 获取偏移后的V'
-//                int16_t delta = V_prime - ambient_info.ref_level_Vdc;           // 计算Δ，公式：Δ = V' - V_dc
-//                uint16_t V = iot_app_optical_adc_data[signal_sample_index];     // 当前 V
-
-//                // 判断Δ大小
-//                if (delta > 0)
-//                {
-//                    corrected_adc[signal_sample_index] = V - abs(delta);        // 修正：V_r = V - |Δ|
-//                }
-//                else
-//                {
-//                    corrected_adc[signal_sample_index] = V + abs(delta);        // 修正：V_r = V + |Δ|
-//                }
-
-//                signal_sample_index++;                                          // 索引递增
-
-//                // 如果未完成
-//                if (signal_sample_index < IOT_APP_OPTICAL_SAMPLE_COUNT)
-//                {
-//                    // 下一个偏移延时
-//                    IOT_APP_OPTICAL_ADC_START();
-//                    IOT_APP_OPTICAL_EVENT_NON_SIGNAL_DELAY_START(ambient_info.period_T / 1000);
-//                }
-//                // 修正完成
-//                else
-//                {
-//                    uint8_t all_above_th = 1;
-//                    // 循环检查，比对多个电压是否均>V_th
-//                    for (uint8_t i = 0; i < IOT_APP_OPTICAL_SAMPLE_COUNT; i++)
-//                    {
-//                        if (corrected_adc[i] <= IOT_APP_OPTICAL_V_TH)
-//                        {
-//                            all_above_th = 0;
-//                            break;
-//                        }
-//                    }
-//                    iot_app_data_optical_detection_result = all_above_th;       // 更新检测结果
-
-//                    anti_int_state = ANTI_INT_STATE_IDLE;                       // 恢复空闲状态
-//                }
-//            }
-//        }
-
-//        return (events ^ IOT_APP_OPTICAL_EVENT_NON_SIGNAL_DELAY_EVT);
-//    }
-
     // 丢弃未知事件
     return 0;
 }
 
 void iot_app_optical_poll(void)
 {
+    iot_app_optical_deferred_process_poll();
+
     if (iot_app_data_optical_current_att_backup != iot_app_data_optical_auto_adjust_att)
     {
         iot_app_data_optical_current_att_backup = iot_app_data_optical_auto_adjust_att;
         iot_app_optical_set_att(iot_app_data_optical_current_mode, iot_app_data_optical_auto_adjust_att);
     }
-    
-    iot_app_data_flash_store();
-//    if (iot_app_data_optical_current_att_backup != iot_app_data_optical_current_att)
-//    {
-//        iot_app_data_optical_current_att_backup = iot_app_data_optical_current_att;
-//        iot_app_optical_set_att(iot_app_data_optical_current_mode, iot_app_data_optical_current_att);
-//    }
-//    iot_app_optical_peak_reduction_process();
 }
 
 void iot_app_optical_init(uint8_t task_id)

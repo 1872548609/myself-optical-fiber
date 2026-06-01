@@ -62,7 +62,7 @@ uint8_t iot_app_display_set_threshold_start_flag = 0;
 **************************************************-*****************^******************************/
 uint8_t iot_app_display_hold_key_set_value_stage_index = 0;
 const uint32_t iot_app_display_hold_key_set_value_stage_speed_increments[] = {50, 5, 2, 1};  // 各阶段速度增量，每多少毫秒变化一次
-const uint32_t iot_app_display_hold_key_set_value_stage_add_increments[] = {1, 1, 1, 10};        // 各阶段增量         
+const uint32_t iot_app_display_hold_key_set_value_stage_add_increments[] = {1, 1, 1, 1};        // 各阶段增量         
 static uint32_t iot_app_display_set_value_acc_ms = 0;
 
 uint8_t  iot_app_display_out_mode_flash_state = 0;
@@ -1541,6 +1541,7 @@ uint8_t iot_app_display_key_callback(uint8_t cur_keys, uint8_t pre_keys, uint32_
     return scan_flag;
 }
 
+//== 使能数码管刷新定时器
 void iot_app_display_timer_pwm_init_nixietube_scan(void)
 {
     #ifdef APM32F051
@@ -1549,11 +1550,11 @@ void iot_app_display_timer_pwm_init_nixietube_scan(void)
         
         RCM_EnableAPB1PeriphClock(RCM_APB1_PERIPH_TMR2);
 
-        TMR_TimeBaseStruct.clockDivision = TMR_CKD_DIV2;            /* Set clockDivision = 1 so TMR2 clock freq = 24MHZ */
-        TMR_TimeBaseStruct.counterMode = TMR_COUNTER_MODE_UP;       /* Up-counter */
-        TMR_TimeBaseStruct.div = 0;                                 /* Set divider = 0, So TMR1 clock freq = 24MHZ, count 1 means 0.02us */
-        TMR_TimeBaseStruct.period = 48000;                          /* Set period 2ms, 100us / (1/24) = 2400 */
-        TMR_TimeBaseStruct.repetitionCounter = 0;                   /* Repetition counter = 0x0 */
+        TMR_TimeBaseStruct.clockDivision = TMR_CKD_DIV2;            
+        TMR_TimeBaseStruct.counterMode = TMR_COUNTER_MODE_UP;      
+        TMR_TimeBaseStruct.div = 0;                                
+        TMR_TimeBaseStruct.period = 48000;                          
+        TMR_TimeBaseStruct.repetitionCounter = 0;               
         TMR_ConfigTimeBase(TMR2, &TMR_TimeBaseStruct);
 
         /* Timer14 Commutation Interrupt */
@@ -1613,7 +1614,7 @@ void iot_app_display_timer_pwm_init_nixietube_scan(void)
 
 //== 修改一下自动设定的逻辑，避免第一次min没有被记录录用0xFFFF导致计算异常
 void iot_app_display_poll(void)
-{
+{ 
     if (iot_app_display_set_threshold_start_flag)
     {
         uint32_t current_lux = iot_app_data_optical_current_lux;
@@ -1677,6 +1678,7 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
 {
     (void)task_id; // 显式忽略未引用参数（避免编译器警告）
 
+    //== 长按设置
     if (events & IOT_APP_DISPLAY_EVENT_SET_VALUE_EVT)
     {
         static uint32_t count = 0;
@@ -1726,7 +1728,7 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
                 count = 0;
             }
 
-            hal_nixietube_digit_right(iot_app_data_optical_current_sta);
+           hal_nixietube_digit_right(iot_app_data_optical_current_sta);
         }
 
         // 阈值设置
@@ -1767,6 +1769,7 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
             {
                 count = 0;
             }
+           
         }
 
         // 区域检测限值设置
@@ -1812,7 +1815,9 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
 
         }
 
-        return (events ^ IOT_APP_DISPLAY_EVENT_SET_VALUE_EVT);
+        
+        
+       return (events ^ IOT_APP_DISPLAY_EVENT_SET_VALUE_EVT);
     }
 
     // 数码管闪烁
@@ -1824,58 +1829,6 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
 
         return (events ^ IOT_APP_DISPLAY_EVENT_NIXIETUBE_FLASH_EVT);
     }
-
-//    // 显示开机动画
-//    if (events & IOT_APP_DISPLAY_EVENT_DISPLAY_BOOT_ANIMATION_EVT)
-//    {
-//        // 旧开机动画显示
-//        // 动画状态变量
-//        static int8_t  right_index = 7; // 右侧当前要显示的字符索引（4-7）
-//        static int8_t  left_index = 3;  // 左侧当前要显示的字符索引（0-3）
-//        static uint8_t right_done = 0;  // 右侧是否显示完毕
-//        static uint8_t left_done = 0;   // 左侧是否显示完毕
-
-//        static char tempstring[sizeof(iot_app_display_boot_animation_string)] = {' ',' ',' ',' ',' ',' ',' ',' '};
-
-//        // 检查是否所有字符都已显示完毕
-//        if (right_done && left_done) 
-//        {
-//            IOT_APP_DISPLAY_EVENT_DISPLAY_BOOT_ANIMATION_STOP();
-//            iot_app_data_display_lux_value_flag = 1 ;
-
-//            iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_NORMAL;
-
-//            iot_app_data_display_threshold_value_flag = 1;
-//            IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_PERIOD_START();
-//        }
-
-//        // 更新右侧字符（如果尚未显示完毕）
-//        if (!right_done && right_index >= 4) 
-//        {
-//            tempstring[right_index] = iot_app_display_boot_animation_string[right_index];
-//            right_index--;
-//            if (right_index < 4) 
-//            {
-//                right_done = 1;
-//            }
-//        }
-
-//        // 更新左侧字符（如果尚未显示完毕）
-//        if (!left_done && left_index >= 0) 
-//        {
-//            tempstring[left_index] = iot_app_display_boot_animation_string[left_index];
-//            left_index--;
-//            if (left_index < 0) 
-//            {
-//                left_done = 1;
-//            }
-//        }
-
-//        // 显示字符
-//        hal_nixietube_string(tempstring);
-
-//        return (events ^ IOT_APP_DISPLAY_EVENT_DISPLAY_BOOT_ANIMATION_EVT);
-//    }
     // 显示开机动画
     if (events & IOT_APP_DISPLAY_EVENT_DISPLAY_BOOT_ANIMATION_EVT)
     {
@@ -1926,6 +1879,7 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
         return (events ^ IOT_APP_DISPLAY_EVENT_DISPLAY_BOOT_ANIMATION_EVT);
     }
 
+    //== 刷新光强
     if (events & IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_EVT)
     {
         // 定时器事件处理，刷新adc显示
@@ -1938,13 +1892,12 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
         return events ^ IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_EVT;
     }
 
+    //== 刷新阈值
     if(events & IOT_APP_DISPLAY_EVENT_FLASH_THRESHOLD_VALUE_EVT)
     {
         if (iot_app_data_display_threshold_value_flag) // 如果启用阈值更新
         {
-            char str[20];
-            iot_app_data_to_display_string(iot_app_data_optical_lux_threshold_value, str);
-            hal_nixietube_string_by_area(0, 0, str); // 显示阈值
+            hal_nixietube_digit_left(iot_app_data_optical_lux_threshold_value); // 显示阈值
         }   
 
         return (events ^ IOT_APP_DISPLAY_EVENT_FLASH_THRESHOLD_VALUE_EVT);
@@ -2307,6 +2260,7 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
         return (events ^ IOT_APP_DISPLAY_EVENT_FUNCTION_EVT);
     }
 
+    // 计数功能事件
     if (events & IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_EVT)
     {
         //在主界面显示
@@ -2321,6 +2275,21 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
         return (events ^ IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_EVT);
     }
 
+    
+    if(events & IOT_APP_DISPLAY_EVENT_FlASH_EVT)
+    {
+        //== 长按过程避免写flash
+        if(IOT_APP_DISPLAY_EVENT_SET_VALUE_IS_ACTIVE())
+        {
+            return (events ^ IOT_APP_DISPLAY_EVENT_FlASH_EVT);
+        }
+        
+        
+         iot_app_data_flash_store();
+        
+        return (events ^ IOT_APP_DISPLAY_EVENT_FlASH_EVT);
+    }
+    
     // 丢弃未知事件
     return 0;
 }

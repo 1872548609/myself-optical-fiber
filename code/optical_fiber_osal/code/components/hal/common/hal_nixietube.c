@@ -184,6 +184,7 @@ const unsigned char hal_nixietube_seg_special_sign_reverse[4] =
 // 定义显示缓冲区（8位，每位存储要显示的数字或字母索引）
 hal_nixietube_data_t hal_nixietube_data;
 
+
 // 闪烁控制变量
 volatile uint8_t hal_nixietube_enable = true;          	// 全局显示使能
 volatile uint8_t hal_nixietube_mode = HAL_NIXIETUBE_DISPLAY_FLASH_TYPE_NONE;   // 显示模式  0正常运行 1左闪烁 2右闪烁 3单个数码管闪烁
@@ -199,94 +200,6 @@ uint8_t hal_nixietube_green_led_enable = 0;
 /*************************************************-*************************************************
 *                                             FUNCTIONS
 **************************************************-*****************^******************************/
-
-// 清除所有数码管位显示
-//void display_clearalldig(void)
-//{
-//	GPIO_SetBit(HAL_NIXIETUBE_DIG_PORT1, HAL_NIXIETUBE_DIG_1_PIN | HAL_NIXIETUBE_DIG_2_PIN | HAL_NIXIETUBE_DIG_3_PIN | HAL_NIXIETUBE_DIG_4_PIN | HAL_NIXIETUBE_DIG_5_PIN | HAL_NIXIETUBE_DIG_6_PIN);
-//    GPIO_SetBit(HAL_NIXIETUBE_DIG_PORT2, HAL_NIXIETUBE_DIG_7_PIN | HAL_NIXIETUBE_DIG_8_PIN);
-//}
-
-// 清除所有数码管段显示
-//void display_clearallseg(void)
-//{
-//	GPIO_SetBit(HAL_NIXIETUBE_SEGMENT_PORT,HAL_NIXIETUBE_SEGMENT_A_PIN|HAL_NIXIETUBE_SEGMENT_B_PIN|HAL_NIXIETUBE_SEGMENT_C_PIN|HAL_NIXIETUBE_SEGMENT_D_PIN|HAL_NIXIETUBE_SEGMENT_E_PIN|HAL_NIXIETUBE_SEGMENT_F_PIN|HAL_NIXIETUBE_SEGMENT_G_PIN);
-//}
-
-
-// 显示函数：在指定位置显示数字 
-//void display_nixie(uint8_t num, uint8_t digit) 
-//{
-//    // 1. 关闭所有位选（防止鬼影）
-//	HAL_NIXIETUBE_DIG_ALL_PIN_OFF();
-//	HAL_NIXIETUBE_SEGMENT_ALL_PIN_OFF();
-// 
-//    // 2. 设置段选
-//    uint16_t seg_value = hal_nixietube_seg_codes[num % 10]; 
-//	
-//	uint16_t pin = 0;
-//	
-//	(seg_value & 0x01) ? pin|=HAL_NIXIETUBE_SEGMENT_A_PIN : 0;                          
-//	(seg_value & 0x02) ? pin|=HAL_NIXIETUBE_SEGMENT_B_PIN : 0;                         
-//	(seg_value & 0x04) ? pin|=HAL_NIXIETUBE_SEGMENT_C_PIN : 0;                          
-//	(seg_value & 0x08) ? pin|=HAL_NIXIETUBE_SEGMENT_D_PIN : 0;                          
-//	(seg_value & 0x10) ? pin|=HAL_NIXIETUBE_SEGMENT_E_PIN : 0;                         
-//	(seg_value & 0x20) ? pin|=HAL_NIXIETUBE_SEGMENT_F_PIN : 0;                           
-//	(seg_value & 0x40) ? pin|=HAL_NIXIETUBE_SEGMENT_G_PIN : 0;                           
-//	
-//    GPIO_ClearBit(HAL_NIXIETUBE_SEGMENT_PORT,pin);    
-
-//		
-//    // 3. 打开目标位选
-//    switch (digit) {
-//        case 0: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT1, HAL_NIXIETUBE_DIG_1_PIN); break;
-//        case 1: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT1, HAL_NIXIETUBE_DIG_2_PIN); break;
-//        case 2: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT1, HAL_NIXIETUBE_DIG_3_PIN); break;
-//        case 3: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT1, HAL_NIXIETUBE_DIG_4_PIN); break;
-//        case 4: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT1, HAL_NIXIETUBE_DIG_5_PIN); break;
-//        case 5: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT1, HAL_NIXIETUBE_DIG_6_PIN); break;
-//        case 6: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT2, HAL_NIXIETUBE_DIG_7_PIN); break;
-//        case 7: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT2, HAL_NIXIETUBE_DIG_8_PIN); break;
-//        default: break;
-//    }
-//}
-
-// 显示函数：在指定位置显示字母
-//void display_alphabet(uint8_t alphabet, uint8_t digit) 
-//{
-//    // 1. 关闭所有位选（防止鬼影）
-//	HAL_NIXIETUBE_DIG_ALL_PIN_OFF();
-//	HAL_NIXIETUBE_SEGMENT_ALL_PIN_OFF();
-// 
-//    // 2. 设置段选
-//    uint16_t seg_value = hal_nixietube_seg_table_letters_common_anode[alphabet % 26]; 
-//	
-//	uint16_t pin = 0;
-//	
-//	(seg_value & 0x01) ? pin|=HAL_NIXIETUBE_SEGMENT_A_PIN : 0;                          
-//	(seg_value & 0x02) ? pin|=HAL_NIXIETUBE_SEGMENT_B_PIN : 0;                         
-//	(seg_value & 0x04) ? pin|=HAL_NIXIETUBE_SEGMENT_C_PIN : 0;                          
-//	(seg_value & 0x08) ? pin|=HAL_NIXIETUBE_SEGMENT_D_PIN : 0;                          
-//	(seg_value & 0x10) ? pin|=HAL_NIXIETUBE_SEGMENT_E_PIN : 0;                         
-//	(seg_value & 0x20) ? pin|=HAL_NIXIETUBE_SEGMENT_F_PIN : 0;                           
-//	(seg_value & 0x40) ? pin|=HAL_NIXIETUBE_SEGMENT_G_PIN : 0;                           
-//	
-//    GPIO_ClearBit(HAL_NIXIETUBE_SEGMENT_PORT,pin);    
-
-//		
-//    // 3. 打开目标位选
-//    switch (digit) {
-//        case 0: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT1, HAL_NIXIETUBE_DIG_1_PIN); break;
-//        case 1: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT1, HAL_NIXIETUBE_DIG_2_PIN); break;
-//        case 2: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT1, HAL_NIXIETUBE_DIG_3_PIN); break;
-//        case 3: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT1, HAL_NIXIETUBE_DIG_4_PIN); break;
-//        case 4: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT1, HAL_NIXIETUBE_DIG_5_PIN); break;
-//        case 5: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT1, HAL_NIXIETUBE_DIG_6_PIN); break;
-//        case 6: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT2, HAL_NIXIETUBE_DIG_7_PIN); break;
-//        case 7: GPIO_ClearBit(HAL_NIXIETUBE_DIG_PORT2, HAL_NIXIETUBE_DIG_8_PIN); break;
-//        default: break;
-//    }
-//}
 
 
 // 显示模式设置
@@ -392,7 +305,6 @@ void hal_nixietube_digit(uint32 num)
 	if (num>99999999) 
 	{
         num = 99999999;                          //当超过四位数时显示99999999
-//	    num %= 100000000;
 	}
 	
 	uint8 temp;
@@ -783,19 +695,7 @@ void hal_nixietube_scan(uint8_t rev_flag)
 		break;	
 	} 
 
-    // 转换段码到引脚输出
-	if (hal_nixietube_data.pos == 0 && hal_nixietube_blue_led_enable)
-	{
-        HAL_NIXIETUBE_SEGMENT_LED_ON();
-	}
-	else if (hal_nixietube_data.pos == 2 && hal_nixietube_red_led_enable)
-	{
-        HAL_NIXIETUBE_SEGMENT_LED_ON();
-	}
-	else if (hal_nixietube_data.pos == 4 && hal_nixietube_green_led_enable)
-	{
-        HAL_NIXIETUBE_SEGMENT_LED_ON();
-	}
+    
 	
    if (should_display) 
    {
@@ -839,21 +739,49 @@ void hal_nixietube_scan(uint8_t rev_flag)
     // 打开当前位选
     if(rev_flag)						//开启反向显示
     {
+        // LED指示灯引脚输出
+        if (hal_nixietube_data.pos == 7 && hal_nixietube_blue_led_enable)
+        {
+            HAL_NIXIETUBE_SEGMENT_LED_ON();
+        }
+        else if (hal_nixietube_data.pos == 5 && hal_nixietube_red_led_enable)
+        {
+            HAL_NIXIETUBE_SEGMENT_LED_ON();
+        }
+        else if (hal_nixietube_data.pos == 3 && hal_nixietube_green_led_enable)
+        {
+            HAL_NIXIETUBE_SEGMENT_LED_ON();
+        }
+    
 	    switch (hal_nixietube_data.pos) 
 	    {
-	    case 0: HAL_NIXIETUBE_DIG_8_ON(); break;//blueled
+	    case 0: HAL_NIXIETUBE_DIG_8_ON(); break;
 	    case 1: HAL_NIXIETUBE_DIG_7_ON(); break;
-	    case 2: HAL_NIXIETUBE_DIG_6_ON(); break;//redled
-	    case 3: HAL_NIXIETUBE_DIG_5_ON(); break;
-	    case 4: HAL_NIXIETUBE_DIG_4_ON(); break;//greenled
-	    case 5: HAL_NIXIETUBE_DIG_3_ON(); break;
+	    case 2: HAL_NIXIETUBE_DIG_6_ON(); break;
+	    case 3: HAL_NIXIETUBE_DIG_5_ON(); break;//greenled
+	    case 4: HAL_NIXIETUBE_DIG_4_ON(); break;
+	    case 5: HAL_NIXIETUBE_DIG_3_ON(); break;//redled
 	    case 6: HAL_NIXIETUBE_DIG_2_ON(); break;
-	    case 7: HAL_NIXIETUBE_DIG_1_ON(); break;
+	    case 7: HAL_NIXIETUBE_DIG_1_ON(); break;//blueled
 	    default: break;
 	    }
     }
 	else												//正常显示
     {
+        // LED指示灯引脚输出
+        if (hal_nixietube_data.pos == 0 && hal_nixietube_blue_led_enable)
+        {
+            HAL_NIXIETUBE_SEGMENT_LED_ON();
+        }
+        else if (hal_nixietube_data.pos == 2 && hal_nixietube_red_led_enable)
+        {
+            HAL_NIXIETUBE_SEGMENT_LED_ON();
+        }
+        else if (hal_nixietube_data.pos == 4 && hal_nixietube_green_led_enable)
+        {
+            HAL_NIXIETUBE_SEGMENT_LED_ON();
+        }
+    
 	    switch (hal_nixietube_data.pos) 
 	    {
 	    case 0: HAL_NIXIETUBE_DIG_1_ON(); break;//blueled
@@ -905,22 +833,7 @@ void hal_nixietube_init(void)
     HAL_NIXIETUBE_SEGMENT_LED_OFF();
 }
 
-// 示例：显示 "HELLO123"
-void hal_nixietube_example(void) 
-{
-//    hal_nixietube_set_alphabet(0, HAL_NIXIETUBE_ALPHABET_H);
-//    hal_nixietube_set_alphabet(1, HAL_NIXIETUBE_ALPHABET_E);
-//    hal_nixietube_set_alphabet(2, HAL_NIXIETUBE_ALPHABET_L);
-//    hal_nixietube_set_alphabet(3, HAL_NIXIETUBE_ALPHABET_L);
-//    hal_nixietube_set_alphabet(4, HAL_NIXIETUBE_ALPHABET_O);
-//    hal_nixietube_set_digit(5, 1);
-//    hal_nixietube_set_digit(6, 2);
-//    hal_nixietube_set_digit(7, 3);
-//    uint8 i =123;
-//    char buf[8];
-//    sprintf(buf,"HELLO%d",i);
-//    hal_nixietube_string(buf);
-}
+
 
 #endif
 

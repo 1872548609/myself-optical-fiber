@@ -82,6 +82,13 @@ extern "C"
 #define IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_STOP()                  osal_stop_timerEx(iot_app_display_task_id,IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_EVT)
 #define IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_IS_ACTIVE()             osal_get_timeoutEx(iot_app_display_task_id, IOT_APP_DISPLAY_EVENT_ACCT_FUNCTION_EVT)
 
+
+#define IOT_APP_DISPLAY_EVENT_FlASH_EVT                             0x0200  // flash
+#define IOT_APP_DISPLAY_EVENT_FLASH_TIMEOUT                         500
+#define IOT_APP_DISPLAY_EVENT_FLASH_PERIOD_START()                  osal_start_reload_timer(iot_app_display_task_id,IOT_APP_DISPLAY_EVENT_FlASH_EVT,IOT_APP_DISPLAY_EVENT_FLASH_TIMEOUT)
+#define IOT_APP_DISPLAY_EVENT_FLASH_STOP()                          osal_stop_timerEx(iot_app_display_task_id,IOT_APP_DISPLAY_EVENT_FlASH_EVT)
+#define IOT_APP_DISPLAY_EVENT_FLASH_IS_ACTIVE()                     osal_get_timeoutEx(iot_app_display_task_id, IOT_APP_DISPLAY_EVENT_FlASH_EVT)
+
 /*************************************************-*************************************************
 *                                             GLOBEL VARIBLE
 **************************************************-*****************^******************************/
