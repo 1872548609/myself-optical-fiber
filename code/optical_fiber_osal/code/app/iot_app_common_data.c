@@ -1,0 +1,274 @@
+/**************************************************************************************************
+Filename:       iot_app_common_data.c
+Revised:        $Date: 2019-8-20 15:35
+Revision:       $Revision: V1.0.0
+
+Description:
+
+Copyright 2021 uwaycon. All rights reserved.
+                                                
+**************************************************-*****************^******************************/
+#include "main.h"
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+#ifdef _IOT_APP_COMMON_DATA_H
+/*************************************************-*************************************************
+*                                               NOTE
+**************************************************-*****************^******************************/
+//-- source insight use UTF-8 to encode, File->Reload As Encoding...->UTF-8
+//-- source insight set default encode, Option->Preferences->Files->Default encoding->UTF-8
+
+/*************************************************-*************************************************
+*                                             INCLUDES
+**************************************************-*****************^******************************/
+
+/*************************************************-*************************************************
+*                                               MACRO
+**************************************************-*****************^******************************/
+
+/*************************************************-*************************************************
+*                                          CONSTANT DEFINED
+**************************************************-*****************^******************************/
+
+/*************************************************-*************************************************
+*                                           STRUCT DEFINED
+**************************************************-*****************^******************************/
+
+/*************************************************-*************************************************
+*                                          GLOBAL VARIABLES
+**************************************************-*****************^******************************/
+uint16_t iot_app_data_optical_current_adc_value = 0;
+uint32_t iot_app_data_optical_current_lux = 0;
+uint16_t iot_app_data_optical_lux_threshold_value = 200; // adc阈值
+uint16_t iot_app_data_optical_delta_adc_value = 0;
+uint32_t iot_app_data_optical_delta_voltage_mv = 0;
+
+uint16_t iot_app_data_vdd_adc_value = 4095;
+
+uint8_t  iot_app_data_output_mode = 0 ; // 输出模式切换，0 入光 1遮光
+
+int8_t   iot_app_data_optical_current_att = 100;                                //-- 0 - 100, 需要存储到flash
+int8_t   iot_app_data_optical_current_att_backup = 100;
+int8_t   iot_app_data_optical_auto_adjust_att = 100;                            //-- 需要存储到flash
+uint8_t  iot_app_data_optical_current_mode = IOT_APP_OPTICAL_MODE_HIGH_SPEED;   //-- 需要存储到flash
+uint32_t iot_app_data_optical_current_sta = 0;                                  // 0~ 9999
+uint8_t  iot_app_data_stg_disp_acct_flag = 0;
+uint8_t  iot_app_data_stg_disp_rev_flag = 0;
+uint8_t  iot_app_data_stg_fun_dtec_flag = 0;
+uint16_t iot_app_data_area_detection_high_value = 500;
+uint16_t iot_app_data_area_detection_low_value = 250;
+uint8_t  iot_app_data_peak_reduction_flag = IOT_APP_DATA_DEFAULT_PEAK_REDUCTION_FLAG;     // 饱和消除标志
+int8_t  iot_app_data_peak_reduction_last_att = 100;                             // 进入饱和消除时的ATT值
+uint8_t  iot_app_data_peak_reduction_finish_flag = 0;                           // 饱和消除完毕标志
+uint8_t iot_app_data_lock_key_flag = IOT_APP_DATA_DEFAULT_LOCK_KEY_FLAG;                  // 记录当前是否为按键锁定状态
+
+uint8_t  iot_app_data_display_lux_value_flag = 0 ;                              // 是否刷新显示adc值
+uint8_t  iot_app_data_display_threshold_value_flag = 0;                         // 是否刷新显示阈值
+
+uint8_t  iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_NORMAL;          // 主状态 1 运行模式 2 菜单 3 出厂设置
+
+uint8_t iot_app_data_animation = 0;                                             //== 动画完成
+
+uint8_t iot_app_data_optical_mega_lock_flag = 0;            // MEGA锁定标志
+uint8_t iot_app_data_optical_current_mode_record = 0;          // 记录当前功率模式
+uint16_t iot_app_data_optical_stg_disp_acct_count = 0;           // 计数功能的计数值
+
+/*************************************************-*************************************************
+*                                          LOCAL VARIABLES
+**************************************************-*****************^******************************/
+
+/*************************************************-*************************************************
+*                                          LOCAL VARIABLES
+**************************************************-*****************^******************************/
+
+/*************************************************-*************************************************
+*                                             FUNCTIONS
+**************************************************-*****************^******************************/
+
+/*************************************************-*************************************************
+*                                             FUNCTIONS
+**************************************************-*****************^******************************/
+void iot_app_data_flash_erase(void)
+{
+	//osal_nv_delete(IOT_APP_DATA_NV_ID, IOT_APP_DATA_NV_LEN);
+    for (uint16_t pg = HAL_NV_PAGE_BEG; pg <= HAL_NV_PAGE_END; pg++)
+    {
+        HalFlashErase(pg);
+    }
+}
+
+void iot_app_data_flash_store(void)
+{
+    uint32_t data[IOT_APP_DATA_NV_LEN/4] = 
+    {
+        (uint32_t)iot_app_data_optical_current_att,
+        (uint32_t)iot_app_data_optical_lux_threshold_value,
+        (uint32_t)iot_app_data_output_mode,
+        (uint32_t)iot_app_data_optical_current_mode,
+        (uint32_t)iot_app_data_optical_current_sta,
+        (uint32_t)iot_app_data_optical_auto_adjust_att,
+        (uint32_t)iot_app_data_stg_disp_acct_flag,
+        (uint32_t)iot_app_data_stg_disp_rev_flag,
+        (uint32_t)iot_app_data_stg_fun_dtec_flag,
+        (uint32_t)iot_app_data_area_detection_high_value,
+        (uint32_t)iot_app_data_area_detection_low_value,
+        (uint32_t)iot_app_data_peak_reduction_finish_flag,
+        (uint32_t)iot_app_data_peak_reduction_flag,
+        (uint32_t)iot_app_data_peak_reduction_last_att,
+        (uint32_t)iot_app_data_lock_key_flag,
+        (uint32_t)iot_app_data_optical_mega_lock_flag,
+        (uint32_t)iot_app_data_optical_current_mode_record,
+        (uint32_t)iot_app_data_optical_stg_disp_acct_count,
+    };
+
+    if (iot_app_data_optical_mega_lock_flag)
+    {
+        data[3] = (uint32_t)iot_app_data_optical_current_mode_record;
+    }
+
+    osal_nv_write(IOT_APP_DATA_NV_ID, 0, IOT_APP_DATA_NV_LEN, (uint8_t *)data);
+} 
+
+void iot_app_data_flash_restore(void)
+{
+    uint32_t read_buf[IOT_APP_DATA_NV_LEN/4];
+
+    memset((uint8_t *)read_buf, 0, sizeof(read_buf));
+    
+    if (SUCCESS != osal_nv_read(IOT_APP_DATA_NV_ID, 0, IOT_APP_DATA_NV_LEN, (uint8_t *)read_buf))
+    {
+        uint32_t data[IOT_APP_DATA_NV_LEN/4] = 
+        {
+            IOT_APP_DATA_DEFAULT_ATT,
+            IOT_APP_DATA_DEFAULT_LUX_THRESHOLD,
+            IOT_APP_DATA_DEFAULT_OUTPUT_MODE,
+            IOT_APP_DATA_DEFAULT_OPTICAL_MODE,
+            IOT_APP_DATA_DEFAULT_STA,
+            IOT_APP_DATA_DEFAULT_AUTO_ADJUST_ATT,
+            IOT_APP_DATA_DEFAULT_STG_DISPLAY_ACCT,
+            IOT_APP_DATA_DEFAULT_STG_DISPLAY_REV,
+            IOT_APP_DATA_DEFAULT_FUN_DTEC_FLAG,
+            IOT_APP_DATA_DEFAULT_DTEC_HIGH_VALUE,
+            IOT_APP_DATA_DEFAULT_DTEC_LOW_VALUE,
+            IOT_APP_DATA_DEFAULT_PEAK_REDUCTION_FINISH_FLAG,
+            IOT_APP_DATA_DEFAULT_PEAK_REDUCTION_FLAG,
+            IOT_APP_DATA_DEFAULT_PEAK_REDUCTION_LAST_ATT,
+            IOT_APP_DATA_DEFAULT_LOCK_KEY_FLAG,
+            IOT_APP_DATA_DEFAULT_MEGA_LOCK_FLAG,
+            IOT_APP_DATA_DEFAULT_CURRENT_MODE_RECORD,
+            0,
+        };
+
+        osal_nv_item_init(IOT_APP_DATA_NV_ID, IOT_APP_DATA_NV_LEN, (uint8_t *)data);
+        //osal_nv_write(IOT_APP_DATA_NV_ID, 0, IOT_APP_DATA_NV_LEN, (uint8_t *)data);
+        osal_nv_read(IOT_APP_DATA_NV_ID, 0, IOT_APP_DATA_NV_LEN, (uint8_t *)read_buf);
+    }
+
+    iot_app_data_optical_current_att = (int8_t)read_buf[0];
+    
+    iot_app_data_optical_lux_threshold_value =  (uint32)read_buf[1];
+    
+    iot_app_data_output_mode = (uint8_t)read_buf[2];
+    
+    iot_app_data_optical_current_mode = (uint8_t)read_buf[3];
+    if (iot_app_data_optical_current_mode >= IOT_APP_OPTICAL_MODE_MAX)
+    {
+        iot_app_data_optical_current_mode = 0;
+    }
+
+    #ifdef _IOT_APP_OPTICAL_H
+    iot_app_optical_set_mode(0, iot_app_data_optical_current_mode);
+    #endif
+    
+    switch(iot_app_data_optical_current_mode)
+    {
+    case IOT_APP_OPTICAL_MODE_FINE:
+        {
+            iot_app_menu_item_setting_power->child_menu = iot_app_menu_item_mode_fine;
+        }
+        break;
+        
+    case IOT_APP_OPTICAL_MODE_HIGH_SPEED:
+        {
+            iot_app_menu_item_setting_power->child_menu = iot_app_menu_item_mode_high_speed;
+        }
+        break;
+        
+    case IOT_APP_OPTICAL_MODE_SUPER:
+        {
+            iot_app_menu_item_setting_power->child_menu = iot_app_menu_item_mode_super;
+        }
+        break;
+        
+    case IOT_APP_OPTICAL_MODE_MEGA:
+        {
+            iot_app_menu_item_setting_power->child_menu = iot_app_menu_item_mode_mega;
+        }
+        break;
+    }
+    
+    iot_app_data_optical_current_sta = (uint32_t)read_buf[4];
+
+    iot_app_data_optical_auto_adjust_att = (int8)read_buf[5];
+
+    iot_app_data_stg_disp_acct_flag = (uint8_t)read_buf[6];
+    iot_app_data_stg_disp_rev_flag = (uint8_t)read_buf[7];
+    iot_app_data_stg_fun_dtec_flag = (uint8_t)read_buf[8];
+    iot_app_data_area_detection_high_value = (uint16_t)read_buf[9];
+    iot_app_data_area_detection_low_value = (uint16_t)read_buf[10];
+    iot_app_data_peak_reduction_finish_flag = (uint8_t)read_buf[11];
+    iot_app_data_peak_reduction_flag = (uint8_t)read_buf[12];
+    iot_app_data_peak_reduction_last_att = (int8_t)read_buf[13];
+    // 避免未开启饱和消除功能时，修改ATT后重新上电导致ATT恢复为iot_app_data_peak_reduction_last_att
+    if (iot_app_data_peak_reduction_flag)
+    {
+        #ifdef _IOT_APP_OPTICAL_H
+        iot_app_optical_peak_reduction_enable(iot_app_data_peak_reduction_flag);
+        #endif
+    }
+//    if (iot_app_data_peak_reduction_flag)
+//    {
+//        #ifdef _IOT_APP_OPTICAL_H
+//        iot_app_optical_set_att(iot_app_data_optical_current_mode, iot_app_data_peak_reduction_att);
+//        #endif
+//    }
+    iot_app_data_lock_key_flag = (uint8_t)read_buf[14];
+    iot_app_data_optical_mega_lock_flag = (uint8_t)read_buf[15];
+    iot_app_data_optical_current_mode_record = (uint8_t)read_buf[16];
+    iot_app_data_optical_stg_disp_acct_count = (uint16_t)read_buf[17];
+}
+
+void iot_app_data_to_display_string(uint32 data, char *str)
+{
+    // 格式化阈值显示（根据数值大小调整显示格式）
+    if (data >= 1000 && data < 10000)
+    {
+        sprintf(str, "%d", data);
+    }
+    else if (data >= 100 && data < 1000)
+    {
+        sprintf(str, " %d", data);
+    }
+    else if (data >= 10 && data < 100)
+    {
+        sprintf(str, "  %d", data);
+    }
+    else if (data < 10)
+    {
+        sprintf(str, "   %d", data);
+    }
+}
+
+
+/*************************************************-*************************************************
+*                                                END
+**************************************************-*****************^******************************/
+#ifdef __cplusplus
+}
+#endif
+#endif 
+

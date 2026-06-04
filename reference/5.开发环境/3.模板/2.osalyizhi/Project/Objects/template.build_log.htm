@@ -1,0 +1,116 @@
+<html>
+<body>
+<pre>
+<h1>礦ision Build Log</h1>
+<h2>Tool Versions:</h2>
+IDE-Version: μVision V5.23.0.0
+Copyright (C) 2017 ARM Ltd and ARM Germany GmbH. All rights reserved.
+License Information: long long, long, LIC=65ISZ-J72RS-JJT6S-LZH1U-18VHP-RCFZN
+ 
+Tool Versions:
+Toolchain:       MDK-ARM Plus  Version: 5.23
+Toolchain Path:  D:\keil5\ARM\ARMCC\Bin
+C Compiler:      Armcc.exe V5.06 update 4 (build 422)
+Assembler:       Armasm.exe V5.06 update 4 (build 422)
+Linker/Locator:  ArmLink.exe V5.06 update 4 (build 422)
+Library Manager: ArmAr.exe V5.06 update 4 (build 422)
+Hex Converter:   FromElf.exe V5.06 update 4 (build 422)
+CPU DLL:         SARMCM3.DLL V5.23
+Dialog DLL:      DARMCM1.DLL V1.17.0.0
+Target DLL:      STLink\ST-LINKIII-KEIL_SWO.dll V2.0.18.0
+Dialog DLL:      TARMCM1.DLL V1.12.0.0
+ 
+<h2>Project:</h2>
+C:\Users\long\Desktop\2.osalyizhi\Project\template.uvprojx
+Project File Date:  08/31/2025
+
+<h2>Output:</h2>
+*** Using Compiler 'V5.06 update 4 (build 422)', folder: 'D:\keil5\ARM\ARMCC\Bin'
+Build target 'Target 1'
+compiling main.c...
+compiling User_LED_HAL.c...
+compiling OSAL_Memory.c...
+..\Components\osal\common\OSAL_Memory.c(286): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState;
+..\Components\osal\common\OSAL_Memory.c(494): warning:  #1368-D: invalid error tag
+  #pragma diag_suppress=Pe767
+..\Components\osal\common\OSAL_Memory.c(496): warning:  #767-D: conversion from pointer to smaller integer
+    
+AL_ASSERT(((halDataAlign_t)hdr % sizeof(halDataAlign_t)) == 0);
+..\Components\osal\common\OSAL_Memory.c(497): warning:  #1368-D: invalid error tag
+  #pragma diag_default=Pe767
+..\Components\osal\common\OSAL_Memory.c(326): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState;    // 中断状态保存，保存中断状态，用于临界区保护
+..\Components\osal\common\OSAL_Memory.c(528): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState;                      // 中断状态保存
+..\Components\osal\common\OSAL_Memory.c: 6 warnings, 0 errors
+compiling User_KEY_DIV.c...
+compiling User_TMR_HAL.c...
+compiling User_KEY_HAL.c...
+compiling User_LED_DIV.c...
+compiling OnBoard.c...
+..\User\Main\OnBoard.c(110): warning:  #177-D: variable "registeredKeysTaskID"  was declared but never referenced
+  static uint8 registeredKeysTaskID = NO_TASK_ID;
+..\User\Main\OnBoard.c(116): warning:  #177-D: function "ChkReset"  was declared but never referenced
+  static void ChkReset( void );
+..\User\Main\OnBoard.c: 2 warnings, 0 errors
+compiling OSAL_Timers.c...
+..\Components\osal\common\OSAL_Timers.c(258): warning:  #177-D: variable "intState"  was declared but never referenced
+      halIntState_t intState;          // 保存中断状态的变量
+..\Components\osal\common\OSAL_Timers.c(294): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState;          // 保存中断状态的变量
+..\Components\osal\common\OSAL_Timers.c(330): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState;          // 保存中断状态的变量
+..\Components\osal\common\OSAL_Timers.c(364): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState;      // 保存中断状态的变量
+..\Components\osal\common\OSAL_Timers.c(392): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState;      // 保存中断状态的变量
+..\Components\osal\common\OSAL_Timers.c(424): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState;          // 保存中断状态的变量
+..\Components\osal\common\OSAL_Timers.c: 6 warnings, 0 errors
+compiling OSAL.c...
+..\Components\osal\common\OSAL.c(580): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t   intState;// 保存中断状态（用于临界区保护）
+..\Components\osal\common\OSAL.c(660): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState;     // 保存中断状态（用于临界区保护）
+..\Components\osal\common\OSAL.c(703): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState; // 保存中断状态（用于临界区保护）
+..\Components\osal\common\OSAL.c(743): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState;    // 保存中断状态（用于临界区保护）
+..\Components\osal\common\OSAL.c(782): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState;
+..\Components\osal\common\OSAL.c(811): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState;
+..\Components\osal\common\OSAL.c(852): warning:  #177-D: variable "intState"  was declared but never referenced
+    halIntState_t intState;
+..\Components\osal\common\OSAL.c(907): warning:  #177-D: variable "intState"  was declared but never referenced
+      halIntState_t   intState;  // 定义变量用于保存中断状态
+..\Components\osal\common\OSAL.c(943): warning:  #177-D: variable "intState"  was declared but never referenced
+      halIntState_t   intState;
+..\Components\osal\common\OSAL.c(1142): warning:  #177-D: variable "intState"  was declared but never referenced
+      halIntState_t intState; // 保存中断状态（用于临界区保护）
+..\Components\osal\common\OSAL.c: 10 warnings, 0 errors
+linking...
+.\Objects\template.axf: Error: L6218E: Undefined symbol Hal_ProcessPoll (referred from osal.o).
+.\Objects\template.axf: Error: L6218E: Undefined symbol Onboard_rand (referred from osal.o).
+.\Objects\template.axf: Error: L6218E: Undefined symbol osalInitTasks (referred from osal.o).
+.\Objects\template.axf: Error: L6218E: Undefined symbol osalTimeUpdate (referred from osal.o).
+.\Objects\template.axf: Error: L6218E: Undefined symbol osal_pwrmgr_init (referred from osal.o).
+.\Objects\template.axf: Error: L6218E: Undefined symbol tasksArr (referred from osal.o).
+.\Objects\template.axf: Error: L6218E: Undefined symbol tasksCnt (referred from osal.o).
+.\Objects\template.axf: Error: L6218E: Undefined symbol tasksEvents (referred from osal.o).
+.\Objects\template.axf: Error: L6218E: Undefined symbol halAssertHandler (referred from osal_memory.o).
+Not enough information to list image symbols.
+Finished: 1 information, 0 warning and 9 error messages.
+".\Objects\template.axf" - 9 Error(s), 24 Warning(s).
+
+<h2>Collection of Component include folders:</h2>
+  .\RTE\_Target_1
+  D:\keil5\C51\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include
+
+<h2>Collection of Component Files used:</h2>
+Target not created.
+Build Time Elapsed:  00:00:01
+</pre>
+</body>
+</html>
