@@ -61,18 +61,22 @@ uint8_t  iot_app_data_stg_disp_rev_flag = 0;
 uint8_t  iot_app_data_stg_fun_dtec_flag = 0;
 uint16_t iot_app_data_area_detection_high_value = 500;
 uint16_t iot_app_data_area_detection_low_value = 250;
-uint8_t  iot_app_data_peak_reduction_flag = IOT_APP_DATA_DEFAULT_PEAK_REDUCTION_FLAG;     // 饱和消除标志
-int8_t  iot_app_data_peak_reduction_last_att = 100;                             // 进入饱和消除时的ATT值
-uint8_t  iot_app_data_peak_reduction_finish_flag = 0;                           // 饱和消除完毕标志
-uint8_t iot_app_data_lock_key_flag = IOT_APP_DATA_DEFAULT_LOCK_KEY_FLAG;                  // 记录当前是否为按键锁定状态
 
+//== 包和消除有关变量
+uint8_t  iot_app_data_peak_reduction_flag = IOT_APP_DATA_DEFAULT_PEAK_REDUCTION_FLAG;   // 饱和消除标志
+int8_t  iot_app_data_peak_reduction_last_att = 100;                                     // 进入饱和消除时的ATT值
+uint8_t  iot_app_data_peak_reduction_finish_flag = 0;                                   // 饱和消除完毕标志
+uint8_t iot_app_data_lock_key_flag = IOT_APP_DATA_DEFAULT_LOCK_KEY_FLAG;                // 记录当前是否为按键锁定状态
+
+//== 显示变量
 uint8_t  iot_app_data_display_lux_value_flag = 0 ;                              // 是否刷新显示adc值
 uint8_t  iot_app_data_display_threshold_value_flag = 0;                         // 是否刷新显示阈值
 
+//== 主状态机
 uint8_t  iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_NORMAL;          // 主状态 1 运行模式 2 菜单 3 出厂设置
 
+//== 主运行模式下各功能变量
 uint8_t iot_app_data_animation = 0;                                             //== 动画完成
-
 uint8_t iot_app_data_optical_mega_lock_flag = 0;            // MEGA锁定标志
 uint8_t iot_app_data_optical_current_mode_record = 0;          // 记录当前功率模式
 uint16_t iot_app_data_optical_stg_disp_acct_count = 0;           // 计数功能的计数值

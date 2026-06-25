@@ -1230,10 +1230,12 @@ uint8_t iot_app_display_function_peak_reduction(uint8_t cur_keys, uint8_t hold_k
             if (iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION)
             {
                 iot_app_data_peak_reduction_flag = !iot_app_data_peak_reduction_flag;
+                
                 #ifdef _IOT_APP_OPTICAL_H
                 iot_app_optical_peak_reduction_enable(iot_app_data_peak_reduction_flag);
                 #endif
                 iot_app_data_flash_store();
+                
                 // 触发显示效果
                 iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION;
                 iot_app_display_event_function_state = IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_PEAK_REDUCTION;
@@ -2276,6 +2278,7 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
     }
 
     
+    //== 定期存flash
     if(events & IOT_APP_DISPLAY_EVENT_FlASH_EVT)
     {
         //== 长按过程避免写flash
