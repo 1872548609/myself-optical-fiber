@@ -2413,6 +2413,7 @@ static void iot_app_optical_peak_apply_att(int8_t att)
  *
  * 饱和区域的数据不参与最优点评价。
  * 就是看这个光强下误差是不是比上个更小，更小就认为更接近，此处是最优点
+ * 也就是不管操作到哪里始终记录着当前距离最小的那个点
  */
 static void iot_app_optical_peak_update_best(uint16_t fast_lux)
 {
@@ -2443,7 +2444,7 @@ static void iot_app_optical_peak_update_best(uint16_t fast_lux)
  * 完成饱和消除。
  *
  * 不恢复进入前 ATT。
- * 始终锁定 best_att。
+ * 始终锁定 best_att
  */
 static void iot_app_optical_peak_finish(void)
 {
@@ -2623,7 +2624,7 @@ static uint8_t iot_app_optical_peak_predict_att(int8_t *next_att)
 
 
 /*
- * 对当前 ATT 的稳定快速光强进行一次决策。
+ * 对当前 ATT 的稳定快速光强进行一次决策核心。
  */
 static void iot_app_optical_peak_decide(uint16_t fast_lux)
 {
@@ -2814,7 +2815,7 @@ static void iot_app_optical_peak_decide(uint16_t fast_lux)
         {
             next_att = predict_att;
         }
-        else                   //== 失败就单步调
+        else                 //== 失败就单步调
         {
             /*
              * 曲线局部不单调或采样异常时，
