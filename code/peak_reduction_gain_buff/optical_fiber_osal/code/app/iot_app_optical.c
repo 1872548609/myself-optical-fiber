@@ -345,11 +345,14 @@ static uint16_t optical_apply_peak_gain(uint16_t lux);
 #define IOT_APP_OPTICAL_PEAK_ATT_MIN                  (-40)
 #define IOT_APP_OPTICAL_PEAK_ATT_MAX                  100
 
-/* 饱和消除事件周期为 10ms；每次改 ATT 后等待约 20ms。 */
-#define IOT_APP_OPTICAL_PEAK_SETTLE_TICK              2U
+/* 饱和消除事件周期为 10ms；每次改 ATT 后等待约 40ms。 */
+#define IOT_APP_OPTICAL_PEAK_SETTLE_TICK              4U
 
 /* 每个 ATT 点读取 3 次快速光强，取中值。 */
 #define IOT_APP_OPTICAL_PEAK_LUX_SAMPLE_COUNT         3U
+
+/* 同一 ATT 下，三次快速光强的最大允许跨度。*/
+#define IOT_APP_OPTICAL_PEAK_SAMPLE_STABLE_SPAN_MAX   80U
 
 /* 连续两轮落入容差，才真正完成。 */
 #define IOT_APP_OPTICAL_PEAK_MATCH_CONFIRM_COUNT      2U
@@ -2622,6 +2625,44 @@ static uint16_t iot_app_optical_peak_median3(uint16_t a,
 
 
 /*
+ * 返回三次样本的最大值 - 最小值。
+ *
+ * 用来判断当前 ATT 下的快速光强是否已经稳定。
+ */
+static uint16_t iot_app_optical_peak_span3(uint16_t a,
+                                            uint16_t b,
+                                            uint16_t c)
+{
+    uint16_t min_value;
+    uint16_t max_value;
+
+    min_value = a;
+    max_value = a;
+
+    if (b < min_value)
+    {
+        min_value = b;
+    }
+
+    if (b > max_value)
+    {
+        max_value = b;
+    }
+
+    if (c < min_value)
+    {
+        min_value = c;
+    }
+
+    if (c > max_value)
+    {
+        max_value = c;
+    }
+
+    return max_value - min_value;
+}
+
+/*
  * 统一 ATT 写入入口。
  */
 static void iot_app_optical_peak_apply_att(int8_t att)
@@ -3255,16 +3296,52 @@ static void iot_app_optical_peak_reduction_process(void)
             return;
         }
 
-        //== 采样完成处理求中值
+//        //== 采样完成处理求中值
+//        fast_lux = iot_app_optical_peak_median3(
+//            iot_app_optical_peak_ctrl.sample[0],
+//            iot_app_optical_peak_ctrl.sample[1],
+//            iot_app_optical_peak_ctrl.sample[2]);
+
+//        //== 处理结果
+//        iot_app_optical_peak_decide(fast_lux);
+//        return;
+
+        uint16_t sample_span;
+
         fast_lux = iot_app_optical_peak_median3(
             iot_app_optical_peak_ctrl.sample[0],
             iot_app_optical_peak_ctrl.sample[1],
             iot_app_optical_peak_ctrl.sample[2]);
 
-        //== 处理结果
+        /*
+         * 三次样本波动过大，说明当前 ATT 改动后的 ADC 链路
+         * 还没有稳定。
+         */
+        sample_span = iot_app_optical_peak_span3(
+            iot_app_optical_peak_ctrl.sample[0],
+            iot_app_optical_peak_ctrl.sample[1],
+            iot_app_optical_peak_ctrl.sample[2]);
+
+        if (sample_span > IOT_APP_OPTICAL_PEAK_SAMPLE_STABLE_SPAN_MAX)
+        {
+            /*
+             * ATT 不变，只重新等待后再采样。
+             *
+             * 不调用 decide()，
+             * 因而不会污染 best_lux、best_att、high_lux、low_lux。
+             */
+            iot_app_optical_peak_ctrl.sample_count = 0U;
+            iot_app_optical_peak_ctrl.settle_tick = 0U;
+            iot_app_optical_peak_ctrl.state = IOT_APP_OPTICAL_PEAK_STATE_WAIT_SETTLE;
+
+            return;
+        }
+
+        /*
+         * 三点稳定后，才允许进入 best/high/low 更新与 ATT 决策。
+         */
         iot_app_optical_peak_decide(fast_lux);
         return;
-
     default:
         iot_app_optical_peak_cancel();      //== 未知情况取消包和消除
         return;
