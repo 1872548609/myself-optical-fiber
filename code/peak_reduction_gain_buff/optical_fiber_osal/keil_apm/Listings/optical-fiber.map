@@ -1308,6 +1308,7 @@ Removing Unused input sections from the image.
     Removing iot_app_optical.o(.rev16_text), (4 bytes).
     Removing iot_app_optical.o(.revsh_text), (4 bytes).
     Removing iot_app_optical.o(i.iot_app_optical_adc_dma_init), (80 bytes).
+    Removing iot_app_optical.o(i.iot_app_optical_att_to_display), (22 bytes).
     Removing iot_app_osal.o(.rev16_text), (4 bytes).
     Removing iot_app_osal.o(.revsh_text), (4 bytes).
     Removing iot_app_menu_item.o(.rev16_text), (4 bytes).
@@ -2172,7 +2173,7 @@ Removing Unused input sections from the image.
     Removing system_apm32f0xx.o(.revsh_text), (4 bytes).
     Removing system_apm32f0xx.o(i.SystemCoreClockUpdate), (184 bytes).
 
-868 unused section(s) (total 45214 bytes) removed from the image.
+869 unused section(s) (total 45236 bytes) removed from the image.
 
 ==============================================================================
 
@@ -2183,85 +2184,85 @@ Image Symbol Table
     Symbol Name                              Value     Ov Type        Size  Object(Section)
 
     ../clib/../cmprslib/zerorunl2.c          0x00000000   Number         0  __dczerorl2.o ABSOLUTE
-    ../clib/angel/boardlib.s                 0x00000000   Number         0  boardinit1.o ABSOLUTE
-    ../clib/angel/boardlib.s                 0x00000000   Number         0  boardinit3.o ABSOLUTE
-    ../clib/angel/boardlib.s                 0x00000000   Number         0  boardinit2.o ABSOLUTE
     ../clib/angel/boardlib.s                 0x00000000   Number         0  boardshut.o ABSOLUTE
+    ../clib/angel/boardlib.s                 0x00000000   Number         0  boardinit1.o ABSOLUTE
+    ../clib/angel/boardlib.s                 0x00000000   Number         0  boardinit2.o ABSOLUTE
+    ../clib/angel/boardlib.s                 0x00000000   Number         0  boardinit3.o ABSOLUTE
     ../clib/angel/handlers.s                 0x00000000   Number         0  __scatter_zi.o ABSOLUTE
-    ../clib/angel/kernel.s                   0x00000000   Number         0  rtexit.o ABSOLUTE
-    ../clib/angel/kernel.s                   0x00000000   Number         0  __rtentry4.o ABSOLUTE
     ../clib/angel/kernel.s                   0x00000000   Number         0  rtexit2.o ABSOLUTE
     ../clib/angel/kernel.s                   0x00000000   Number         0  __rtentry2.o ABSOLUTE
     ../clib/angel/kernel.s                   0x00000000   Number         0  __rtentry.o ABSOLUTE
+    ../clib/angel/kernel.s                   0x00000000   Number         0  rtexit.o ABSOLUTE
+    ../clib/angel/kernel.s                   0x00000000   Number         0  __rtentry4.o ABSOLUTE
     ../clib/angel/rt.s                       0x00000000   Number         0  rt_raise.o ABSOLUTE
     ../clib/angel/rt.s                       0x00000000   Number         0  aeabi_idiv0.o ABSOLUTE
     ../clib/angel/rt.s                       0x00000000   Number         0  aeabi_idiv0_sigfpe.o ABSOLUTE
     ../clib/angel/rt.s                       0x00000000   Number         0  rt_div0.o ABSOLUTE
     ../clib/angel/scatterp.s                 0x00000000   Number         0  __scatter.o ABSOLUTE
     ../clib/angel/startup.s                  0x00000000   Number         0  __main.o ABSOLUTE
-    ../clib/angel/sys.s                      0x00000000   Number         0  tempstk.o ABSOLUTE
     ../clib/angel/sys.s                      0x00000000   Number         0  libspace.o ABSOLUTE
-    ../clib/angel/sys.s                      0x00000000   Number         0  sys_stackheap_outer.o ABSOLUTE
-    ../clib/angel/sys.s                      0x00000000   Number         0  use_no_semi.o ABSOLUTE
     ../clib/angel/sys.s                      0x00000000   Number         0  indicate_semi.o ABSOLUTE
-    ../clib/angel/sysapp.c                   0x00000000   Number         0  sys_command.o ABSOLUTE
+    ../clib/angel/sys.s                      0x00000000   Number         0  sys_stackheap_outer.o ABSOLUTE
+    ../clib/angel/sys.s                      0x00000000   Number         0  tempstk.o ABSOLUTE
+    ../clib/angel/sys.s                      0x00000000   Number         0  use_no_semi.o ABSOLUTE
     ../clib/angel/sysapp.c                   0x00000000   Number         0  sys_exit.o ABSOLUTE
     ../clib/angel/sysapp.c                   0x00000000   Number         0  sys_wrch.o ABSOLUTE
+    ../clib/angel/sysapp.c                   0x00000000   Number         0  sys_command.o ABSOLUTE
     ../clib/armsys.c                         0x00000000   Number         0  no_argv.o ABSOLUTE
-    ../clib/armsys.c                         0x00000000   Number         0  _get_argv_nomalloc.o ABSOLUTE
     ../clib/armsys.c                         0x00000000   Number         0  argv_veneer.o ABSOLUTE
+    ../clib/armsys.c                         0x00000000   Number         0  _get_argv_nomalloc.o ABSOLUTE
     ../clib/division.c                       0x00000000   Number         0  rtudiv10.o ABSOLUTE
-    ../clib/division.s                       0x00000000   Number         0  aeabi_sdiv_div0.o ABSOLUTE
     ../clib/division.s                       0x00000000   Number         0  aeabi_sdiv.o ABSOLUTE
+    ../clib/division.s                       0x00000000   Number         0  aeabi_sdiv_div0.o ABSOLUTE
     ../clib/heapalloc.c                      0x00000000   Number         0  hrguard.o ABSOLUTE
     ../clib/heapaux.c                        0x00000000   Number         0  heapauxi.o ABSOLUTE
     ../clib/libinit.s                        0x00000000   Number         0  libinit2.o ABSOLUTE
     ../clib/libinit.s                        0x00000000   Number         0  libshutdown2.o ABSOLUTE
-    ../clib/libinit.s                        0x00000000   Number         0  libinit.o ABSOLUTE
     ../clib/libinit.s                        0x00000000   Number         0  libshutdown.o ABSOLUTE
-    ../clib/memcpset.c                       0x00000000   Number         0  memset.o ABSOLUTE
+    ../clib/libinit.s                        0x00000000   Number         0  libinit.o ABSOLUTE
     ../clib/memcpset.c                       0x00000000   Number         0  aeabi_memset.o ABSOLUTE
     ../clib/memcpset.c                       0x00000000   Number         0  rt_memcpy.o ABSOLUTE
     ../clib/memcpset.c                       0x00000000   Number         0  rt_memcpy.o ABSOLUTE
+    ../clib/memcpset.c                       0x00000000   Number         0  memset.o ABSOLUTE
     ../clib/memcpset.c                       0x00000000   Number         0  rt_memclr.o ABSOLUTE
-    ../clib/printf.c                         0x00000000   Number         0  __printf.o ABSOLUTE
-    ../clib/printf.c                         0x00000000   Number         0  noretval__2sprintf.o ABSOLUTE
-    ../clib/printf.c                         0x00000000   Number         0  __2sprintf.o ABSOLUTE
-    ../clib/printf.c                         0x00000000   Number         0  _printf_intcommon.o ABSOLUTE
-    ../clib/printf.c                         0x00000000   Number         0  _printf_char_common.o ABSOLUTE
-    ../clib/printf.c                         0x00000000   Number         0  _sputc.o ABSOLUTE
-    ../clib/printf.c                         0x00000000   Number         0  __printf_wp.o ABSOLUTE
-    ../clib/printf.c                         0x00000000   Number         0  __printf_nopercent.o ABSOLUTE
     ../clib/printf.c                         0x00000000   Number         0  __printf_ss.o ABSOLUTE
-    ../clib/printf.c                         0x00000000   Number         0  __printf_flags_ss_wp.o ABSOLUTE
-    ../clib/printf.c                         0x00000000   Number         0  __printf_ss_wp.o ABSOLUTE
-    ../clib/printf.c                         0x00000000   Number         0  __printf_flags_wp.o ABSOLUTE
-    ../clib/printf.c                         0x00000000   Number         0  __printf_flags_ss.o ABSOLUTE
-    ../clib/printf.c                         0x00000000   Number         0  __printf_flags.o ABSOLUTE
+    ../clib/printf.c                         0x00000000   Number         0  _printf_char_common.o ABSOLUTE
+    ../clib/printf.c                         0x00000000   Number         0  _printf_intcommon.o ABSOLUTE
+    ../clib/printf.c                         0x00000000   Number         0  __printf_nopercent.o ABSOLUTE
+    ../clib/printf.c                         0x00000000   Number         0  __printf.o ABSOLUTE
+    ../clib/printf.c                         0x00000000   Number         0  __2sprintf.o ABSOLUTE
     ../clib/printf.c                         0x00000000   Number         0  _printf_dec.o ABSOLUTE
+    ../clib/printf.c                         0x00000000   Number         0  __printf_flags_wp.o ABSOLUTE
+    ../clib/printf.c                         0x00000000   Number         0  __printf_flags.o ABSOLUTE
+    ../clib/printf.c                         0x00000000   Number         0  _sputc.o ABSOLUTE
+    ../clib/printf.c                         0x00000000   Number         0  noretval__2sprintf.o ABSOLUTE
+    ../clib/printf.c                         0x00000000   Number         0  __printf_flags_ss.o ABSOLUTE
+    ../clib/printf.c                         0x00000000   Number         0  __printf_wp.o ABSOLUTE
+    ../clib/printf.c                         0x00000000   Number         0  __printf_ss_wp.o ABSOLUTE
+    ../clib/printf.c                         0x00000000   Number         0  __printf_flags_ss_wp.o ABSOLUTE
+    ../clib/printf_percent.s                 0x00000000   Number         0  _printf_d.o ABSOLUTE
     ../clib/printf_percent.s                 0x00000000   Number         0  _printf_percent.o ABSOLUTE
     ../clib/printf_percent.s                 0x00000000   Number         0  _printf_percent_end.o ABSOLUTE
-    ../clib/printf_percent.s                 0x00000000   Number         0  _printf_d.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_fpe_inner.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_cppl_inner.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_fpe_outer.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_exit.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_fpe_inner.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_rtmem_outer.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_rtmem_formal.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_abrt_inner.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_fpe_formal.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  __raise.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_general.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_rtmem_inner.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_rtred_inner.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_stak_inner.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_pvfn_inner.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_other.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_cppl_inner.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_segv_inner.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_exit.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_other.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_abrt_inner.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_fpe_formal.o ABSOLUTE
     ../clib/signal.s                         0x00000000   Number         0  defsig.o ABSOLUTE
+    ../clib/stdlib.c                         0x00000000   Number         0  rand.o ABSOLUTE
+    ../clib/stdlib.c                         0x00000000   Number         0  rand.o ABSOLUTE
     ../clib/stdlib.c                         0x00000000   Number         0  exit.o ABSOLUTE
-    ../clib/stdlib.c                         0x00000000   Number         0  rand.o ABSOLUTE
-    ../clib/stdlib.c                         0x00000000   Number         0  rand.o ABSOLUTE
     ../clib/string.c                         0x00000000   Number         0  strlen.o ABSOLUTE
     ../fplib/cfplib/ffix.c                   0x00000000   Number         0  ffixui.o ABSOLUTE
     ../fplib/cfplib/fpinit.c                 0x00000000   Number         0  fpinit.o ABSOLUTE
@@ -2441,8 +2442,8 @@ Image Symbol Table
     .text                                    0x08000674   Section        8  libspace.o(.text)
     .text                                    0x0800067c   Section        0  sys_exit.o(.text)
     .text                                    0x08000688   Section        2  use_no_semi.o(.text)
-    .text                                    0x0800068a   Section        0  indicate_semi.o(.text)
     .text                                    0x0800068a   Section        0  __dczerorl2.o(.text)
+    .text                                    0x0800068a   Section        0  indicate_semi.o(.text)
     i.ADC1_COMP_IRQHandler                   0x080006e0   Section        0  iot_app_optical.o(i.ADC1_COMP_IRQHandler)
     i.ADC_Config                             0x080008f8   Section        0  apm32f0xx_adc.o(i.ADC_Config)
     i.ADC_ConfigChannel                      0x0800098c   Section        0  apm32f0xx_adc.o(i.ADC_ConfigChannel)
@@ -2584,189 +2585,188 @@ Image Symbol Table
     i.iot_app_display_function_mega          0x080035ac   Section        0  iot_app_display.o(i.iot_app_display_function_mega)
     i.iot_app_display_function_menu          0x08003634   Section        0  iot_app_display.o(i.iot_app_display_function_menu)
     i.iot_app_display_function_peak_reduction 0x08003704   Section        0  iot_app_display.o(i.iot_app_display_function_peak_reduction)
-    i.iot_app_display_function_set_default   0x080037c8   Section        0  iot_app_display.o(i.iot_app_display_function_set_default)
-    i.iot_app_display_function_set_outmode   0x0800396c   Section        0  iot_app_display.o(i.iot_app_display_function_set_outmode)
-    i.iot_app_display_function_threshold_value 0x08003a74   Section        0  iot_app_display.o(i.iot_app_display_function_threshold_value)
-    i.iot_app_display_hold_key_set_value_calculate_stage 0x08003b74   Section        0  iot_app_display.o(i.iot_app_display_hold_key_set_value_calculate_stage)
-    i.iot_app_display_init                   0x08003c0c   Section        0  iot_app_display.o(i.iot_app_display_init)
-    i.iot_app_display_key_callback           0x08003c70   Section        0  iot_app_display.o(i.iot_app_display_key_callback)
-    i.iot_app_display_nixietube_flash_stop   0x08003eb8   Section        0  iot_app_display.o(i.iot_app_display_nixietube_flash_stop)
-    i.iot_app_display_poll                   0x08003edc   Section        0  iot_app_display.o(i.iot_app_display_poll)
-    i.iot_app_display_process_event          0x08003f80   Section        0  iot_app_display.o(i.iot_app_display_process_event)
-    i.iot_app_display_timer_pwm_init_nixietube_scan 0x08004aa4   Section        0  iot_app_display.o(i.iot_app_display_timer_pwm_init_nixietube_scan)
-    i.iot_app_menu_create_all_item           0x08004b00   Section        0  iot_app_menu_item.o(i.iot_app_menu_create_all_item)
-    i.iot_app_menu_designative_menu          0x080055b8   Section        0  iot_app_menu_item.o(i.iot_app_menu_designative_menu)
-    i.iot_app_menu_enter_child_menu          0x08005600   Section        0  iot_app_menu_item.o(i.iot_app_menu_enter_child_menu)
-    i.iot_app_menu_is_active                 0x08005674   Section        0  iot_app_menu_item.o(i.iot_app_menu_is_active)
-    i.iot_app_menu_item_end_cb_enter         0x08005680   Section        0  iot_app_display.o(i.iot_app_menu_item_end_cb_enter)
-    i.iot_app_menu_item_end_cb_exit          0x080056b8   Section        0  iot_app_display.o(i.iot_app_menu_item_end_cb_exit)
-    i.iot_app_menu_item_end_end_cb_enter     0x080056d4   Section        0  iot_app_display.o(i.iot_app_menu_item_end_end_cb_enter)
-    i.iot_app_menu_item_end_end_cb_exit      0x08005710   Section        0  iot_app_display.o(i.iot_app_menu_item_end_end_cb_exit)
-    i.iot_app_menu_item_init                 0x08005750   Section        0  iot_app_menu_item.o(i.iot_app_menu_item_init)
-    i.iot_app_menu_item_level_1_cb_click_key 0x08005774   Section        0  iot_app_display.o(i.iot_app_menu_item_level_1_cb_click_key)
-    i.iot_app_menu_item_level_2_cb_click_key 0x08005794   Section        0  iot_app_display.o(i.iot_app_menu_item_level_2_cb_click_key)
-    i.iot_app_menu_item_level_3_cb_click_key 0x080057b4   Section        0  iot_app_display.o(i.iot_app_menu_item_level_3_cb_click_key)
-    i.iot_app_menu_item_level_4_cb_click_key 0x08005854   Section        0  iot_app_display.o(i.iot_app_menu_item_level_4_cb_click_key)
-    i.iot_app_menu_item_normal_cb_enter      0x08005a04   Section        0  iot_app_display.o(i.iot_app_menu_item_normal_cb_enter)
-    i.iot_app_menu_item_normal_cb_exit       0x08005a9c   Section        0  iot_app_display.o(i.iot_app_menu_item_normal_cb_exit)
-    i.iot_app_menu_item_root_cb_hold_key     0x08005aa6   Section        0  iot_app_display.o(i.iot_app_menu_item_root_cb_hold_key)
-    i.iot_app_menu_item_set_att_cb_click_key 0x08005ad8   Section        0  iot_app_display.o(i.iot_app_menu_item_set_att_cb_click_key)
-    i.iot_app_menu_item_set_att_cb_enter     0x08005b54   Section        0  iot_app_display.o(i.iot_app_menu_item_set_att_cb_enter)
-    i.iot_app_menu_item_set_att_cb_exit      0x08005b8c   Section        0  iot_app_display.o(i.iot_app_menu_item_set_att_cb_exit)
-    i.iot_app_menu_item_set_att_cb_hold_key  0x08005bb0   Section        0  iot_app_display.o(i.iot_app_menu_item_set_att_cb_hold_key)
-    i.iot_app_menu_item_set_att_cb_release_key 0x08005c64   Section        0  iot_app_display.o(i.iot_app_menu_item_set_att_cb_release_key)
-    i.iot_app_menu_item_set_sta_cb_click_key 0x08005c70   Section        0  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_click_key)
-    i.iot_app_menu_item_set_sta_cb_enter     0x08005ccc   Section        0  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_enter)
-    i.iot_app_menu_item_set_sta_cb_exit      0x08005d0c   Section        0  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_exit)
-    i.iot_app_menu_item_set_sta_cb_hold_key  0x08005d30   Section        0  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_hold_key)
-    i.iot_app_menu_item_set_sta_cb_release_key 0x08005d48   Section        0  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_release_key)
-    i.iot_app_menu_item_setting_power_child_cb_click_key 0x08005d68   Section        0  iot_app_display.o(i.iot_app_menu_item_setting_power_child_cb_click_key)
-    i.iot_app_menu_item_stg_disp_acct_cb_enter 0x08005d7c   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_disp_acct_cb_enter)
-    i.iot_app_menu_item_stg_disp_acct_cb_exit 0x08005e18   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_disp_acct_cb_exit)
-    i.iot_app_menu_item_stg_disp_cb_enter    0x08005e34   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_disp_cb_enter)
-    i.iot_app_menu_item_stg_disp_cb_exit     0x08005e5c   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_disp_cb_exit)
-    i.iot_app_menu_item_stg_disp_rev_cb_enter 0x08005e70   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_disp_rev_cb_enter)
-    i.iot_app_menu_item_stg_disp_rev_cb_exit 0x08005ee8   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_disp_rev_cb_exit)
-    i.iot_app_menu_item_stg_fun_cb_enter     0x08005f04   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_fun_cb_enter)
-    i.iot_app_menu_item_stg_fun_cb_exit      0x08005f24   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_fun_cb_exit)
-    i.iot_app_menu_item_stg_fun_dtec_cb_enter 0x08005f28   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_fun_dtec_cb_enter)
-    i.iot_app_menu_item_stg_fun_dtec_cb_exit 0x08005f94   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_fun_dtec_cb_exit)
-    i.iot_app_menu_item_stg_sys_cb_enter     0x08005fb0   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_sys_cb_enter)
-    i.iot_app_menu_item_stg_sys_cb_exit      0x08005fd0   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_sys_cb_exit)
-    i.iot_app_menu_return_parent_menu        0x08005fd4   Section        0  iot_app_menu_item.o(i.iot_app_menu_return_parent_menu)
-    i.iot_app_menu_start                     0x08006044   Section        0  iot_app_menu_item.o(i.iot_app_menu_start)
-    i.iot_app_menu_stop                      0x08006060   Section        0  iot_app_menu_item.o(i.iot_app_menu_stop)
-    i.iot_app_menu_switch_next               0x0800607c   Section        0  iot_app_menu_item.o(i.iot_app_menu_switch_next)
-    i.iot_app_menu_switch_prev               0x08006104   Section        0  iot_app_menu_item.o(i.iot_app_menu_switch_prev)
-    i.iot_app_optical_adc_init               0x08006190   Section        0  iot_app_optical.o(i.iot_app_optical_adc_init)
-    i.iot_app_optical_auto_adjust_intensity  0x08006244   Section        0  iot_app_optical.o(i.iot_app_optical_auto_adjust_intensity)
-    i.iot_app_optical_get_peak_reduction_target 0x080063c0   Section        0  iot_app_optical.o(i.iot_app_optical_get_peak_reduction_target)
-    iot_app_optical_get_peak_reduction_target 0x080063c1   Thumb Code    46  iot_app_optical.o(i.iot_app_optical_get_peak_reduction_target)
-    i.iot_app_optical_get_peak_reduction_tolerance 0x080063f8   Section        0  iot_app_optical.o(i.iot_app_optical_get_peak_reduction_tolerance)
-    iot_app_optical_get_peak_reduction_tolerance 0x080063f9   Thumb Code    48  iot_app_optical.o(i.iot_app_optical_get_peak_reduction_tolerance)
-    i.iot_app_optical_init                   0x0800642c   Section        0  iot_app_optical.o(i.iot_app_optical_init)
-    i.iot_app_optical_key_callback           0x080064a8   Section        0  iot_app_optical.o(i.iot_app_optical_key_callback)
-    i.iot_app_optical_peak_abs_diff_u16      0x080065fc   Section        0  iot_app_optical.o(i.iot_app_optical_peak_abs_diff_u16)
-    iot_app_optical_peak_abs_diff_u16        0x080065fd   Thumb Code    18  iot_app_optical.o(i.iot_app_optical_peak_abs_diff_u16)
-    i.iot_app_optical_peak_apply_att         0x08006610   Section        0  iot_app_optical.o(i.iot_app_optical_peak_apply_att)
-    iot_app_optical_peak_apply_att           0x08006611   Thumb Code    54  iot_app_optical.o(i.iot_app_optical_peak_apply_att)
-    i.iot_app_optical_peak_cancel            0x08006654   Section        0  iot_app_optical.o(i.iot_app_optical_peak_cancel)
-    iot_app_optical_peak_cancel              0x08006655   Thumb Code    70  iot_app_optical.o(i.iot_app_optical_peak_cancel)
-    i.iot_app_optical_peak_decide            0x080066b4   Section        0  iot_app_optical.o(i.iot_app_optical_peak_decide)
-    iot_app_optical_peak_decide              0x080066b5   Thumb Code   558  iot_app_optical.o(i.iot_app_optical_peak_decide)
-    i.iot_app_optical_peak_finish            0x080068ec   Section        0  iot_app_optical.o(i.iot_app_optical_peak_finish)
-    iot_app_optical_peak_finish              0x080068ed   Thumb Code   152  iot_app_optical.o(i.iot_app_optical_peak_finish)
-    i.iot_app_optical_peak_gain_build        0x080069a4   Section        0  iot_app_optical.o(i.iot_app_optical_peak_gain_build)
-    iot_app_optical_peak_gain_build          0x080069a5   Thumb Code    66  iot_app_optical.o(i.iot_app_optical_peak_gain_build)
-    i.iot_app_optical_peak_gain_clear        0x080069f4   Section        0  iot_app_optical.o(i.iot_app_optical_peak_gain_clear)
-    iot_app_optical_peak_gain_clear          0x080069f5   Thumb Code     8  iot_app_optical.o(i.iot_app_optical_peak_gain_clear)
-    i.iot_app_optical_peak_get_lux_tolerance 0x08006a00   Section        0  iot_app_optical.o(i.iot_app_optical_peak_get_lux_tolerance)
-    iot_app_optical_peak_get_lux_tolerance   0x08006a01   Thumb Code    42  iot_app_optical.o(i.iot_app_optical_peak_get_lux_tolerance)
-    i.iot_app_optical_peak_get_saturation_lux 0x08006a30   Section        0  iot_app_optical.o(i.iot_app_optical_peak_get_saturation_lux)
-    iot_app_optical_peak_get_saturation_lux  0x08006a31   Thumb Code    56  iot_app_optical.o(i.iot_app_optical_peak_get_saturation_lux)
-    i.iot_app_optical_peak_get_target_lux    0x08006a70   Section        0  iot_app_optical.o(i.iot_app_optical_peak_get_target_lux)
-    iot_app_optical_peak_get_target_lux      0x08006a71   Thumb Code    60  iot_app_optical.o(i.iot_app_optical_peak_get_target_lux)
-    i.iot_app_optical_peak_limit_att         0x08006ab8   Section        0  iot_app_optical.o(i.iot_app_optical_peak_limit_att)
-    iot_app_optical_peak_limit_att           0x08006ab9   Thumb Code    24  iot_app_optical.o(i.iot_app_optical_peak_limit_att)
-    i.iot_app_optical_peak_median3           0x08006ad0   Section        0  iot_app_optical.o(i.iot_app_optical_peak_median3)
-    iot_app_optical_peak_median3             0x08006ad1   Thumb Code    40  iot_app_optical.o(i.iot_app_optical_peak_median3)
-    i.iot_app_optical_peak_predict_att       0x08006af8   Section        0  iot_app_optical.o(i.iot_app_optical_peak_predict_att)
-    iot_app_optical_peak_predict_att         0x08006af9   Thumb Code   174  iot_app_optical.o(i.iot_app_optical_peak_predict_att)
-    i.iot_app_optical_peak_reduction_enable  0x08006bac   Section        0  iot_app_optical.o(i.iot_app_optical_peak_reduction_enable)
-    i.iot_app_optical_peak_reduction_process 0x08006c58   Section        0  iot_app_optical.o(i.iot_app_optical_peak_reduction_process)
-    iot_app_optical_peak_reduction_process   0x08006c59   Thumb Code   192  iot_app_optical.o(i.iot_app_optical_peak_reduction_process)
-    i.iot_app_optical_peak_span3             0x08006d28   Section        0  iot_app_optical.o(i.iot_app_optical_peak_span3)
-    iot_app_optical_peak_span3               0x08006d29   Thumb Code    38  iot_app_optical.o(i.iot_app_optical_peak_span3)
-    i.iot_app_optical_peak_update_best       0x08006d50   Section        0  iot_app_optical.o(i.iot_app_optical_peak_update_best)
-    iot_app_optical_peak_update_best         0x08006d51   Thumb Code    64  iot_app_optical.o(i.iot_app_optical_peak_update_best)
-    i.iot_app_optical_poll                   0x08006d94   Section        0  iot_app_optical.o(i.iot_app_optical_poll)
-    i.iot_app_optical_process_event          0x08006dcc   Section        0  iot_app_optical.o(i.iot_app_optical_process_event)
-    i.iot_app_optical_set_att                0x08006e7c   Section        0  iot_app_optical.o(i.iot_app_optical_set_att)
-    i.iot_app_optical_set_mode               0x08006f08   Section        0  iot_app_optical.o(i.iot_app_optical_set_mode)
-    i.iot_app_optical_timer_init_att_period  0x08006fb8   Section        0  iot_app_optical.o(i.iot_app_optical_timer_init_att_period)
-    i.iot_app_optical_timer_init_att_pwm     0x080070f0   Section        0  iot_app_optical.o(i.iot_app_optical_timer_init_att_pwm)
-    i.iot_driver_clock_init                  0x08007178   Section        0  iot_driver_clock.o(i.iot_driver_clock_init)
-    i.iot_driver_clock_update_osal_time      0x08007184   Section        0  iot_driver_clock.o(i.iot_driver_clock_update_osal_time)
-    i.iot_driver_gpio_init_input             0x08007230   Section        0  iot_driver_gpio.o(i.iot_driver_gpio_init_input)
-    i.iot_driver_gpio_init_output            0x08007288   Section        0  iot_driver_gpio.o(i.iot_driver_gpio_init_output)
-    i.main                                   0x080072e4   Section        0  main.o(i.main)
-    i.optical_abs_diff_u32                   0x08007310   Section        0  iot_app_optical.o(i.optical_abs_diff_u32)
-    optical_abs_diff_u32                     0x08007311   Thumb Code    14  iot_app_optical.o(i.optical_abs_diff_u32)
-    i.optical_apply_peak_gain                0x08007320   Section        0  iot_app_optical.o(i.optical_apply_peak_gain)
-    optical_apply_peak_gain                  0x08007321   Thumb Code    66  iot_app_optical.o(i.optical_apply_peak_gain)
-    i.optical_delta_adc_to_lux_raw           0x08007374   Section        0  iot_app_optical.o(i.optical_delta_adc_to_lux_raw)
-    optical_delta_adc_to_lux_raw             0x08007375   Thumb Code    46  iot_app_optical.o(i.optical_delta_adc_to_lux_raw)
-    i.optical_display_adc_smooth             0x080073ac   Section        0  iot_app_optical.o(i.optical_display_adc_smooth)
-    optical_display_adc_smooth               0x080073ad   Thumb Code   178  iot_app_optical.o(i.optical_display_adc_smooth)
-    i.optical_get_output_hys_lux             0x08007474   Section        0  iot_app_optical.o(i.optical_get_output_hys_lux)
-    optical_get_output_hys_lux               0x08007475   Thumb Code    42  iot_app_optical.o(i.optical_get_output_hys_lux)
-    i.optical_lux_limit_and_offset           0x080074a4   Section        0  iot_app_optical.o(i.optical_lux_limit_and_offset)
-    optical_lux_limit_and_offset             0x080074a5   Thumb Code    54  iot_app_optical.o(i.optical_lux_limit_and_offset)
-    i.optical_output_control_update          0x080074e4   Section        0  iot_app_optical.o(i.optical_output_control_update)
-    optical_output_control_update            0x080074e5   Thumb Code   576  iot_app_optical.o(i.optical_output_control_update)
-    i.optical_output_set                     0x08007758   Section        0  iot_app_optical.o(i.optical_output_set)
-    optical_output_set                       0x08007759   Thumb Code    96  iot_app_optical.o(i.optical_output_set)
-    i.optical_update_lux_from_delta_adc      0x080077c0   Section        0  iot_app_optical.o(i.optical_update_lux_from_delta_adc)
-    optical_update_lux_from_delta_adc        0x080077c1   Thumb Code    50  iot_app_optical.o(i.optical_update_lux_from_delta_adc)
-    i.osalAddTimer                           0x080077fc   Section        0  osal_timers.o(i.osalAddTimer)
-    i.osalClockUpdate                        0x0800785c   Section        0  osal_clock.o(i.osalClockUpdate)
-    osalClockUpdate                          0x0800785d   Thumb Code    64  osal_clock.o(i.osalClockUpdate)
-    i.osalDeleteTimer                        0x080078a4   Section        0  osal_timers.o(i.osalDeleteTimer)
-    i.osalFindTimer                          0x080078b0   Section        0  osal_timers.o(i.osalFindTimer)
-    i.osalInitTasks                          0x080078d4   Section        0  iot_app_osal.o(i.osalInitTasks)
-    i.osalPoll                               0x0800790c   Section        0  iot_app_osal.o(i.osalPoll)
-    i.osalTimeUpdate                         0x08007918   Section        0  osal_clock.o(i.osalTimeUpdate)
-    i.osalTimerInit                          0x08007934   Section        0  osal_timers.o(i.osalTimerInit)
-    i.osalTimerUpdate                        0x08007940   Section        0  osal_timers.o(i.osalTimerUpdate)
-    i.osal_GetSystemClock                    0x08007a10   Section        0  osal_timers.o(i.osal_GetSystemClock)
-    i.osal_clear_event                       0x08007a1c   Section        0  osal.o(i.osal_clear_event)
-    i.osal_get_timeoutEx                     0x08007a64   Section        0  osal_timers.o(i.osal_get_timeoutEx)
-    i.osal_init_system                       0x08007a9c   Section        0  osal.o(i.osal_init_system)
-    i.osal_int_disable                       0x08007abc   Section        0  osal.o(i.osal_int_disable)
-    i.osal_int_enable                        0x08007ad6   Section        0  osal.o(i.osal_int_enable)
-    i.osal_mem_alloc                         0x08007af0   Section        0  osal_memory.o(i.osal_mem_alloc)
-    i.osal_mem_free                          0x08007bf8   Section        0  osal_memory.o(i.osal_mem_free)
-    i.osal_mem_init                          0x08007c60   Section        0  osal_memory.o(i.osal_mem_init)
-    i.osal_mem_kick                          0x08007ca4   Section        0  osal_memory.o(i.osal_mem_kick)
-    i.osal_memset                            0x08007cec   Section        0  osal.o(i.osal_memset)
-    i.osal_msg_deallocate                    0x08007d00   Section        0  osal.o(i.osal_msg_deallocate)
-    i.osal_msg_extract                       0x08007d28   Section        0  osal.o(i.osal_msg_extract)
-    i.osal_msg_receive                       0x08007d74   Section        0  osal.o(i.osal_msg_receive)
-    i.osal_nv_init                           0x08007df0   Section        0  osal_nv.o(i.osal_nv_init)
-    i.osal_nv_item_init                      0x08007dfc   Section        0  osal_nv.o(i.osal_nv_item_init)
-    i.osal_nv_read                           0x08007e3c   Section        0  osal_nv.o(i.osal_nv_read)
-    i.osal_nv_write                          0x08007e70   Section        0  osal_nv.o(i.osal_nv_write)
-    i.osal_run_system                        0x080080a0   Section        0  osal.o(i.osal_run_system)
-    i.osal_set_event                         0x08008154   Section        0  osal.o(i.osal_set_event)
-    i.osal_start_reload_timer                0x0800819c   Section        0  osal_timers.o(i.osal_start_reload_timer)
-    i.osal_start_system                      0x080081d6   Section        0  osal.o(i.osal_start_system)
-    i.osal_start_timerEx                     0x080081de   Section        0  osal_timers.o(i.osal_start_timerEx)
-    i.osal_stop_timerEx                      0x08008212   Section        0  osal_timers.o(i.osal_stop_timerEx)
-    i.setChk                                 0x0800824e   Section        0  osal_nv.o(i.setChk)
-    setChk                                   0x0800824f   Thumb Code    38  osal_nv.o(i.setChk)
-    i.setItem                                0x08008274   Section        0  osal_nv.o(i.setItem)
-    setItem                                  0x08008275   Thumb Code   114  osal_nv.o(i.setItem)
-    i.setPageUse                             0x080082ec   Section        0  osal_nv.o(i.setPageUse)
-    setPageUse                               0x080082ed   Thumb Code    40  osal_nv.o(i.setPageUse)
-    i.writeBuf                               0x08008314   Section        0  osal_nv.o(i.writeBuf)
-    writeBuf                                 0x08008315   Thumb Code   214  osal_nv.o(i.writeBuf)
-    i.writeItem                              0x080083ec   Section        0  osal_nv.o(i.writeItem)
-    writeItem                                0x080083ed   Thumb Code   340  osal_nv.o(i.writeItem)
-    i.writeWord                              0x0800854c   Section        0  osal_nv.o(i.writeWord)
-    writeWord                                0x0800854d   Thumb Code    36  osal_nv.o(i.writeWord)
-    i.writeWordH                             0x08008570   Section        0  osal_nv.o(i.writeWordH)
-    writeWordH                               0x08008571   Thumb Code    36  osal_nv.o(i.writeWordH)
-    i.writeWordM                             0x08008594   Section        0  osal_nv.o(i.writeWordM)
-    writeWordM                               0x08008595   Thumb Code    38  osal_nv.o(i.writeWordM)
-    i.xferBuf                                0x080085ba   Section        0  osal_nv.o(i.xferBuf)
-    xferBuf                                  0x080085bb   Thumb Code   238  osal_nv.o(i.xferBuf)
-    .constdata                               0x080086a8   Section       80  iot_app_common_data.o(.constdata)
-    .constdata                               0x080086f8   Section       13  iot_app_osal.o(.constdata)
-    .constdata                               0x08008708   Section       60  iot_app_display.o(.constdata)
-    .constdata                               0x08008744   Section      132  hal_nixietube.o(.constdata)
+    i.iot_app_display_function_set_default   0x080037c4   Section        0  iot_app_display.o(i.iot_app_display_function_set_default)
+    i.iot_app_display_function_set_outmode   0x08003968   Section        0  iot_app_display.o(i.iot_app_display_function_set_outmode)
+    i.iot_app_display_function_threshold_value 0x08003a70   Section        0  iot_app_display.o(i.iot_app_display_function_threshold_value)
+    i.iot_app_display_hold_key_set_value_calculate_stage 0x08003b70   Section        0  iot_app_display.o(i.iot_app_display_hold_key_set_value_calculate_stage)
+    i.iot_app_display_init                   0x08003c08   Section        0  iot_app_display.o(i.iot_app_display_init)
+    i.iot_app_display_key_callback           0x08003c6c   Section        0  iot_app_display.o(i.iot_app_display_key_callback)
+    i.iot_app_display_nixietube_flash_stop   0x08003eb4   Section        0  iot_app_display.o(i.iot_app_display_nixietube_flash_stop)
+    i.iot_app_display_poll                   0x08003ed8   Section        0  iot_app_display.o(i.iot_app_display_poll)
+    i.iot_app_display_process_event          0x08003f7c   Section        0  iot_app_display.o(i.iot_app_display_process_event)
+    i.iot_app_display_timer_pwm_init_nixietube_scan 0x08004a98   Section        0  iot_app_display.o(i.iot_app_display_timer_pwm_init_nixietube_scan)
+    i.iot_app_menu_create_all_item           0x08004af4   Section        0  iot_app_menu_item.o(i.iot_app_menu_create_all_item)
+    i.iot_app_menu_designative_menu          0x080055ac   Section        0  iot_app_menu_item.o(i.iot_app_menu_designative_menu)
+    i.iot_app_menu_enter_child_menu          0x080055f4   Section        0  iot_app_menu_item.o(i.iot_app_menu_enter_child_menu)
+    i.iot_app_menu_is_active                 0x08005668   Section        0  iot_app_menu_item.o(i.iot_app_menu_is_active)
+    i.iot_app_menu_item_end_cb_enter         0x08005674   Section        0  iot_app_display.o(i.iot_app_menu_item_end_cb_enter)
+    i.iot_app_menu_item_end_cb_exit          0x080056ac   Section        0  iot_app_display.o(i.iot_app_menu_item_end_cb_exit)
+    i.iot_app_menu_item_end_end_cb_enter     0x080056c8   Section        0  iot_app_display.o(i.iot_app_menu_item_end_end_cb_enter)
+    i.iot_app_menu_item_end_end_cb_exit      0x08005704   Section        0  iot_app_display.o(i.iot_app_menu_item_end_end_cb_exit)
+    i.iot_app_menu_item_init                 0x08005744   Section        0  iot_app_menu_item.o(i.iot_app_menu_item_init)
+    i.iot_app_menu_item_level_1_cb_click_key 0x08005768   Section        0  iot_app_display.o(i.iot_app_menu_item_level_1_cb_click_key)
+    i.iot_app_menu_item_level_2_cb_click_key 0x08005788   Section        0  iot_app_display.o(i.iot_app_menu_item_level_2_cb_click_key)
+    i.iot_app_menu_item_level_3_cb_click_key 0x080057a8   Section        0  iot_app_display.o(i.iot_app_menu_item_level_3_cb_click_key)
+    i.iot_app_menu_item_level_4_cb_click_key 0x08005848   Section        0  iot_app_display.o(i.iot_app_menu_item_level_4_cb_click_key)
+    i.iot_app_menu_item_normal_cb_enter      0x080059f8   Section        0  iot_app_display.o(i.iot_app_menu_item_normal_cb_enter)
+    i.iot_app_menu_item_normal_cb_exit       0x08005a90   Section        0  iot_app_display.o(i.iot_app_menu_item_normal_cb_exit)
+    i.iot_app_menu_item_root_cb_hold_key     0x08005a9a   Section        0  iot_app_display.o(i.iot_app_menu_item_root_cb_hold_key)
+    i.iot_app_menu_item_set_att_cb_click_key 0x08005acc   Section        0  iot_app_display.o(i.iot_app_menu_item_set_att_cb_click_key)
+    i.iot_app_menu_item_set_att_cb_enter     0x08005b48   Section        0  iot_app_display.o(i.iot_app_menu_item_set_att_cb_enter)
+    i.iot_app_menu_item_set_att_cb_exit      0x08005b80   Section        0  iot_app_display.o(i.iot_app_menu_item_set_att_cb_exit)
+    i.iot_app_menu_item_set_att_cb_hold_key  0x08005ba4   Section        0  iot_app_display.o(i.iot_app_menu_item_set_att_cb_hold_key)
+    i.iot_app_menu_item_set_att_cb_release_key 0x08005c58   Section        0  iot_app_display.o(i.iot_app_menu_item_set_att_cb_release_key)
+    i.iot_app_menu_item_set_sta_cb_click_key 0x08005c64   Section        0  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_click_key)
+    i.iot_app_menu_item_set_sta_cb_enter     0x08005cc0   Section        0  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_enter)
+    i.iot_app_menu_item_set_sta_cb_exit      0x08005d00   Section        0  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_exit)
+    i.iot_app_menu_item_set_sta_cb_hold_key  0x08005d24   Section        0  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_hold_key)
+    i.iot_app_menu_item_set_sta_cb_release_key 0x08005d3c   Section        0  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_release_key)
+    i.iot_app_menu_item_setting_power_child_cb_click_key 0x08005d5c   Section        0  iot_app_display.o(i.iot_app_menu_item_setting_power_child_cb_click_key)
+    i.iot_app_menu_item_stg_disp_acct_cb_enter 0x08005d70   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_disp_acct_cb_enter)
+    i.iot_app_menu_item_stg_disp_acct_cb_exit 0x08005e0c   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_disp_acct_cb_exit)
+    i.iot_app_menu_item_stg_disp_cb_enter    0x08005e28   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_disp_cb_enter)
+    i.iot_app_menu_item_stg_disp_cb_exit     0x08005e50   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_disp_cb_exit)
+    i.iot_app_menu_item_stg_disp_rev_cb_enter 0x08005e64   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_disp_rev_cb_enter)
+    i.iot_app_menu_item_stg_disp_rev_cb_exit 0x08005edc   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_disp_rev_cb_exit)
+    i.iot_app_menu_item_stg_fun_cb_enter     0x08005ef8   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_fun_cb_enter)
+    i.iot_app_menu_item_stg_fun_cb_exit      0x08005f18   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_fun_cb_exit)
+    i.iot_app_menu_item_stg_fun_dtec_cb_enter 0x08005f1c   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_fun_dtec_cb_enter)
+    i.iot_app_menu_item_stg_fun_dtec_cb_exit 0x08005f88   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_fun_dtec_cb_exit)
+    i.iot_app_menu_item_stg_sys_cb_enter     0x08005fa4   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_sys_cb_enter)
+    i.iot_app_menu_item_stg_sys_cb_exit      0x08005fc4   Section        0  iot_app_display.o(i.iot_app_menu_item_stg_sys_cb_exit)
+    i.iot_app_menu_return_parent_menu        0x08005fc8   Section        0  iot_app_menu_item.o(i.iot_app_menu_return_parent_menu)
+    i.iot_app_menu_start                     0x08006038   Section        0  iot_app_menu_item.o(i.iot_app_menu_start)
+    i.iot_app_menu_stop                      0x08006054   Section        0  iot_app_menu_item.o(i.iot_app_menu_stop)
+    i.iot_app_menu_switch_next               0x08006070   Section        0  iot_app_menu_item.o(i.iot_app_menu_switch_next)
+    i.iot_app_menu_switch_prev               0x080060f8   Section        0  iot_app_menu_item.o(i.iot_app_menu_switch_prev)
+    i.iot_app_optical_adc_init               0x08006184   Section        0  iot_app_optical.o(i.iot_app_optical_adc_init)
+    i.iot_app_optical_auto_adjust_intensity  0x08006238   Section        0  iot_app_optical.o(i.iot_app_optical_auto_adjust_intensity)
+    i.iot_app_optical_get_peak_reduction_target 0x080063b4   Section        0  iot_app_optical.o(i.iot_app_optical_get_peak_reduction_target)
+    iot_app_optical_get_peak_reduction_target 0x080063b5   Thumb Code    46  iot_app_optical.o(i.iot_app_optical_get_peak_reduction_target)
+    i.iot_app_optical_get_peak_reduction_tolerance 0x080063ec   Section        0  iot_app_optical.o(i.iot_app_optical_get_peak_reduction_tolerance)
+    iot_app_optical_get_peak_reduction_tolerance 0x080063ed   Thumb Code    48  iot_app_optical.o(i.iot_app_optical_get_peak_reduction_tolerance)
+    i.iot_app_optical_init                   0x08006420   Section        0  iot_app_optical.o(i.iot_app_optical_init)
+    i.iot_app_optical_key_callback           0x0800649c   Section        0  iot_app_optical.o(i.iot_app_optical_key_callback)
+    i.iot_app_optical_peak_abs_diff_u16      0x080065e8   Section        0  iot_app_optical.o(i.iot_app_optical_peak_abs_diff_u16)
+    iot_app_optical_peak_abs_diff_u16        0x080065e9   Thumb Code    18  iot_app_optical.o(i.iot_app_optical_peak_abs_diff_u16)
+    i.iot_app_optical_peak_apply_att         0x080065fc   Section        0  iot_app_optical.o(i.iot_app_optical_peak_apply_att)
+    iot_app_optical_peak_apply_att           0x080065fd   Thumb Code    54  iot_app_optical.o(i.iot_app_optical_peak_apply_att)
+    i.iot_app_optical_peak_cancel            0x08006640   Section        0  iot_app_optical.o(i.iot_app_optical_peak_cancel)
+    iot_app_optical_peak_cancel              0x08006641   Thumb Code    70  iot_app_optical.o(i.iot_app_optical_peak_cancel)
+    i.iot_app_optical_peak_decide            0x080066a0   Section        0  iot_app_optical.o(i.iot_app_optical_peak_decide)
+    iot_app_optical_peak_decide              0x080066a1   Thumb Code   558  iot_app_optical.o(i.iot_app_optical_peak_decide)
+    i.iot_app_optical_peak_finish            0x080068d8   Section        0  iot_app_optical.o(i.iot_app_optical_peak_finish)
+    iot_app_optical_peak_finish              0x080068d9   Thumb Code   152  iot_app_optical.o(i.iot_app_optical_peak_finish)
+    i.iot_app_optical_peak_gain_build        0x08006990   Section        0  iot_app_optical.o(i.iot_app_optical_peak_gain_build)
+    iot_app_optical_peak_gain_build          0x08006991   Thumb Code    66  iot_app_optical.o(i.iot_app_optical_peak_gain_build)
+    i.iot_app_optical_peak_gain_clear        0x080069e0   Section        0  iot_app_optical.o(i.iot_app_optical_peak_gain_clear)
+    iot_app_optical_peak_gain_clear          0x080069e1   Thumb Code     8  iot_app_optical.o(i.iot_app_optical_peak_gain_clear)
+    i.iot_app_optical_peak_get_lux_tolerance 0x080069ec   Section        0  iot_app_optical.o(i.iot_app_optical_peak_get_lux_tolerance)
+    iot_app_optical_peak_get_lux_tolerance   0x080069ed   Thumb Code    42  iot_app_optical.o(i.iot_app_optical_peak_get_lux_tolerance)
+    i.iot_app_optical_peak_get_saturation_lux 0x08006a1c   Section        0  iot_app_optical.o(i.iot_app_optical_peak_get_saturation_lux)
+    iot_app_optical_peak_get_saturation_lux  0x08006a1d   Thumb Code    56  iot_app_optical.o(i.iot_app_optical_peak_get_saturation_lux)
+    i.iot_app_optical_peak_get_target_lux    0x08006a5c   Section        0  iot_app_optical.o(i.iot_app_optical_peak_get_target_lux)
+    iot_app_optical_peak_get_target_lux      0x08006a5d   Thumb Code    60  iot_app_optical.o(i.iot_app_optical_peak_get_target_lux)
+    i.iot_app_optical_peak_limit_att         0x08006aa4   Section        0  iot_app_optical.o(i.iot_app_optical_peak_limit_att)
+    iot_app_optical_peak_limit_att           0x08006aa5   Thumb Code    24  iot_app_optical.o(i.iot_app_optical_peak_limit_att)
+    i.iot_app_optical_peak_median3           0x08006abc   Section        0  iot_app_optical.o(i.iot_app_optical_peak_median3)
+    iot_app_optical_peak_median3             0x08006abd   Thumb Code    40  iot_app_optical.o(i.iot_app_optical_peak_median3)
+    i.iot_app_optical_peak_predict_att       0x08006ae4   Section        0  iot_app_optical.o(i.iot_app_optical_peak_predict_att)
+    iot_app_optical_peak_predict_att         0x08006ae5   Thumb Code   174  iot_app_optical.o(i.iot_app_optical_peak_predict_att)
+    i.iot_app_optical_peak_reduction_enable  0x08006b98   Section        0  iot_app_optical.o(i.iot_app_optical_peak_reduction_enable)
+    i.iot_app_optical_peak_reduction_process 0x08006c44   Section        0  iot_app_optical.o(i.iot_app_optical_peak_reduction_process)
+    iot_app_optical_peak_reduction_process   0x08006c45   Thumb Code   192  iot_app_optical.o(i.iot_app_optical_peak_reduction_process)
+    i.iot_app_optical_peak_span3             0x08006d14   Section        0  iot_app_optical.o(i.iot_app_optical_peak_span3)
+    iot_app_optical_peak_span3               0x08006d15   Thumb Code    38  iot_app_optical.o(i.iot_app_optical_peak_span3)
+    i.iot_app_optical_peak_update_best       0x08006d3c   Section        0  iot_app_optical.o(i.iot_app_optical_peak_update_best)
+    iot_app_optical_peak_update_best         0x08006d3d   Thumb Code    64  iot_app_optical.o(i.iot_app_optical_peak_update_best)
+    i.iot_app_optical_poll                   0x08006d80   Section        0  iot_app_optical.o(i.iot_app_optical_poll)
+    i.iot_app_optical_process_event          0x08006db8   Section        0  iot_app_optical.o(i.iot_app_optical_process_event)
+    i.iot_app_optical_set_att                0x08006e68   Section        0  iot_app_optical.o(i.iot_app_optical_set_att)
+    i.iot_app_optical_set_mode               0x08006ef4   Section        0  iot_app_optical.o(i.iot_app_optical_set_mode)
+    i.iot_app_optical_timer_init_att_period  0x08006fa4   Section        0  iot_app_optical.o(i.iot_app_optical_timer_init_att_period)
+    i.iot_app_optical_timer_init_att_pwm     0x080070dc   Section        0  iot_app_optical.o(i.iot_app_optical_timer_init_att_pwm)
+    i.iot_driver_clock_init                  0x08007164   Section        0  iot_driver_clock.o(i.iot_driver_clock_init)
+    i.iot_driver_clock_update_osal_time      0x08007170   Section        0  iot_driver_clock.o(i.iot_driver_clock_update_osal_time)
+    i.iot_driver_gpio_init_input             0x0800721c   Section        0  iot_driver_gpio.o(i.iot_driver_gpio_init_input)
+    i.iot_driver_gpio_init_output            0x08007274   Section        0  iot_driver_gpio.o(i.iot_driver_gpio_init_output)
+    i.main                                   0x080072d0   Section        0  main.o(i.main)
+    i.optical_abs_diff_u32                   0x080072fc   Section        0  iot_app_optical.o(i.optical_abs_diff_u32)
+    optical_abs_diff_u32                     0x080072fd   Thumb Code    14  iot_app_optical.o(i.optical_abs_diff_u32)
+    i.optical_apply_peak_gain                0x0800730c   Section        0  iot_app_optical.o(i.optical_apply_peak_gain)
+    optical_apply_peak_gain                  0x0800730d   Thumb Code    66  iot_app_optical.o(i.optical_apply_peak_gain)
+    i.optical_delta_adc_to_lux_raw           0x08007360   Section        0  iot_app_optical.o(i.optical_delta_adc_to_lux_raw)
+    optical_delta_adc_to_lux_raw             0x08007361   Thumb Code    46  iot_app_optical.o(i.optical_delta_adc_to_lux_raw)
+    i.optical_display_adc_smooth             0x08007398   Section        0  iot_app_optical.o(i.optical_display_adc_smooth)
+    optical_display_adc_smooth               0x08007399   Thumb Code   178  iot_app_optical.o(i.optical_display_adc_smooth)
+    i.optical_get_output_hys_lux             0x08007460   Section        0  iot_app_optical.o(i.optical_get_output_hys_lux)
+    optical_get_output_hys_lux               0x08007461   Thumb Code    42  iot_app_optical.o(i.optical_get_output_hys_lux)
+    i.optical_lux_limit_and_offset           0x08007490   Section        0  iot_app_optical.o(i.optical_lux_limit_and_offset)
+    optical_lux_limit_and_offset             0x08007491   Thumb Code    54  iot_app_optical.o(i.optical_lux_limit_and_offset)
+    i.optical_output_control_update          0x080074d0   Section        0  iot_app_optical.o(i.optical_output_control_update)
+    optical_output_control_update            0x080074d1   Thumb Code   576  iot_app_optical.o(i.optical_output_control_update)
+    i.optical_output_set                     0x08007744   Section        0  iot_app_optical.o(i.optical_output_set)
+    optical_output_set                       0x08007745   Thumb Code    96  iot_app_optical.o(i.optical_output_set)
+    i.optical_update_lux_from_delta_adc      0x080077ac   Section        0  iot_app_optical.o(i.optical_update_lux_from_delta_adc)
+    optical_update_lux_from_delta_adc        0x080077ad   Thumb Code    50  iot_app_optical.o(i.optical_update_lux_from_delta_adc)
+    i.osalAddTimer                           0x080077e8   Section        0  osal_timers.o(i.osalAddTimer)
+    i.osalClockUpdate                        0x08007848   Section        0  osal_clock.o(i.osalClockUpdate)
+    osalClockUpdate                          0x08007849   Thumb Code    64  osal_clock.o(i.osalClockUpdate)
+    i.osalDeleteTimer                        0x08007890   Section        0  osal_timers.o(i.osalDeleteTimer)
+    i.osalFindTimer                          0x0800789c   Section        0  osal_timers.o(i.osalFindTimer)
+    i.osalInitTasks                          0x080078c0   Section        0  iot_app_osal.o(i.osalInitTasks)
+    i.osalPoll                               0x080078f8   Section        0  iot_app_osal.o(i.osalPoll)
+    i.osalTimeUpdate                         0x08007904   Section        0  osal_clock.o(i.osalTimeUpdate)
+    i.osalTimerInit                          0x08007920   Section        0  osal_timers.o(i.osalTimerInit)
+    i.osalTimerUpdate                        0x0800792c   Section        0  osal_timers.o(i.osalTimerUpdate)
+    i.osal_GetSystemClock                    0x080079fc   Section        0  osal_timers.o(i.osal_GetSystemClock)
+    i.osal_clear_event                       0x08007a08   Section        0  osal.o(i.osal_clear_event)
+    i.osal_get_timeoutEx                     0x08007a50   Section        0  osal_timers.o(i.osal_get_timeoutEx)
+    i.osal_init_system                       0x08007a88   Section        0  osal.o(i.osal_init_system)
+    i.osal_int_disable                       0x08007aa8   Section        0  osal.o(i.osal_int_disable)
+    i.osal_int_enable                        0x08007ac2   Section        0  osal.o(i.osal_int_enable)
+    i.osal_mem_alloc                         0x08007adc   Section        0  osal_memory.o(i.osal_mem_alloc)
+    i.osal_mem_free                          0x08007be4   Section        0  osal_memory.o(i.osal_mem_free)
+    i.osal_mem_init                          0x08007c4c   Section        0  osal_memory.o(i.osal_mem_init)
+    i.osal_mem_kick                          0x08007c90   Section        0  osal_memory.o(i.osal_mem_kick)
+    i.osal_memset                            0x08007cd8   Section        0  osal.o(i.osal_memset)
+    i.osal_msg_deallocate                    0x08007cec   Section        0  osal.o(i.osal_msg_deallocate)
+    i.osal_msg_extract                       0x08007d14   Section        0  osal.o(i.osal_msg_extract)
+    i.osal_msg_receive                       0x08007d60   Section        0  osal.o(i.osal_msg_receive)
+    i.osal_nv_init                           0x08007ddc   Section        0  osal_nv.o(i.osal_nv_init)
+    i.osal_nv_item_init                      0x08007de8   Section        0  osal_nv.o(i.osal_nv_item_init)
+    i.osal_nv_read                           0x08007e28   Section        0  osal_nv.o(i.osal_nv_read)
+    i.osal_nv_write                          0x08007e5c   Section        0  osal_nv.o(i.osal_nv_write)
+    i.osal_run_system                        0x0800808c   Section        0  osal.o(i.osal_run_system)
+    i.osal_set_event                         0x08008140   Section        0  osal.o(i.osal_set_event)
+    i.osal_start_reload_timer                0x08008188   Section        0  osal_timers.o(i.osal_start_reload_timer)
+    i.osal_start_system                      0x080081c2   Section        0  osal.o(i.osal_start_system)
+    i.osal_start_timerEx                     0x080081ca   Section        0  osal_timers.o(i.osal_start_timerEx)
+    i.osal_stop_timerEx                      0x080081fe   Section        0  osal_timers.o(i.osal_stop_timerEx)
+    i.setChk                                 0x0800823a   Section        0  osal_nv.o(i.setChk)
+    setChk                                   0x0800823b   Thumb Code    38  osal_nv.o(i.setChk)
+    i.setItem                                0x08008260   Section        0  osal_nv.o(i.setItem)
+    setItem                                  0x08008261   Thumb Code   114  osal_nv.o(i.setItem)
+    i.setPageUse                             0x080082d8   Section        0  osal_nv.o(i.setPageUse)
+    setPageUse                               0x080082d9   Thumb Code    40  osal_nv.o(i.setPageUse)
+    i.writeBuf                               0x08008300   Section        0  osal_nv.o(i.writeBuf)
+    writeBuf                                 0x08008301   Thumb Code   214  osal_nv.o(i.writeBuf)
+    i.writeItem                              0x080083d8   Section        0  osal_nv.o(i.writeItem)
+    writeItem                                0x080083d9   Thumb Code   340  osal_nv.o(i.writeItem)
+    i.writeWord                              0x08008538   Section        0  osal_nv.o(i.writeWord)
+    writeWord                                0x08008539   Thumb Code    36  osal_nv.o(i.writeWord)
+    i.writeWordH                             0x0800855c   Section        0  osal_nv.o(i.writeWordH)
+    writeWordH                               0x0800855d   Thumb Code    36  osal_nv.o(i.writeWordH)
+    i.writeWordM                             0x08008580   Section        0  osal_nv.o(i.writeWordM)
+    writeWordM                               0x08008581   Thumb Code    38  osal_nv.o(i.writeWordM)
+    i.xferBuf                                0x080085a6   Section        0  osal_nv.o(i.xferBuf)
+    xferBuf                                  0x080085a7   Thumb Code   238  osal_nv.o(i.xferBuf)
+    .constdata                               0x08008694   Section       80  iot_app_common_data.o(.constdata)
+    .constdata                               0x080086e4   Section       13  iot_app_osal.o(.constdata)
+    .constdata                               0x080086f4   Section       60  iot_app_display.o(.constdata)
+    .constdata                               0x08008730   Section      132  hal_nixietube.o(.constdata)
     .data                                    0x20000000   Section       48  iot_app_common_data.o(.data)
     .data                                    0x20000030   Section      108  iot_app_optical.o(.data)
-    iot_app_optical_peak_gain_percent_x100   0x20000084   Data           2  iot_app_optical.o(.data)
     buffer_sum                               0x20000088   Data           4  iot_app_optical.o(.data)
     buffer_index                             0x2000008c   Data           1  iot_app_optical.o(.data)
     buffer_init                              0x2000008d   Data           1  iot_app_optical.o(.data)
@@ -3090,125 +3090,125 @@ Image Symbol Table
     iot_app_display_function_lock            0x080034bd   Thumb Code   206  iot_app_display.o(i.iot_app_display_function_lock)
     iot_app_display_function_mega            0x080035ad   Thumb Code   120  iot_app_display.o(i.iot_app_display_function_mega)
     iot_app_display_function_menu            0x08003635   Thumb Code   192  iot_app_display.o(i.iot_app_display_function_menu)
-    iot_app_display_function_peak_reduction  0x08003705   Thumb Code   172  iot_app_display.o(i.iot_app_display_function_peak_reduction)
-    iot_app_display_function_set_default     0x080037c9   Thumb Code   326  iot_app_display.o(i.iot_app_display_function_set_default)
-    iot_app_display_function_set_outmode     0x0800396d   Thumb Code   208  iot_app_display.o(i.iot_app_display_function_set_outmode)
-    iot_app_display_function_threshold_value 0x08003a75   Thumb Code   218  iot_app_display.o(i.iot_app_display_function_threshold_value)
-    iot_app_display_hold_key_set_value_calculate_stage 0x08003b75   Thumb Code   144  iot_app_display.o(i.iot_app_display_hold_key_set_value_calculate_stage)
-    iot_app_display_init                     0x08003c0d   Thumb Code    86  iot_app_display.o(i.iot_app_display_init)
-    iot_app_display_key_callback             0x08003c71   Thumb Code   564  iot_app_display.o(i.iot_app_display_key_callback)
-    iot_app_display_nixietube_flash_stop     0x08003eb9   Thumb Code    32  iot_app_display.o(i.iot_app_display_nixietube_flash_stop)
-    iot_app_display_poll                     0x08003edd   Thumb Code   130  iot_app_display.o(i.iot_app_display_poll)
-    iot_app_display_process_event            0x08003f81   Thumb Code  2740  iot_app_display.o(i.iot_app_display_process_event)
-    iot_app_display_timer_pwm_init_nixietube_scan 0x08004aa5   Thumb Code    82  iot_app_display.o(i.iot_app_display_timer_pwm_init_nixietube_scan)
-    iot_app_menu_create_all_item             0x08004b01   Thumb Code  2692  iot_app_menu_item.o(i.iot_app_menu_create_all_item)
-    iot_app_menu_designative_menu            0x080055b9   Thumb Code    68  iot_app_menu_item.o(i.iot_app_menu_designative_menu)
-    iot_app_menu_enter_child_menu            0x08005601   Thumb Code   112  iot_app_menu_item.o(i.iot_app_menu_enter_child_menu)
-    iot_app_menu_is_active                   0x08005675   Thumb Code     6  iot_app_menu_item.o(i.iot_app_menu_is_active)
-    iot_app_menu_item_end_cb_enter           0x08005681   Thumb Code    44  iot_app_display.o(i.iot_app_menu_item_end_cb_enter)
-    iot_app_menu_item_end_cb_exit            0x080056b9   Thumb Code    20  iot_app_display.o(i.iot_app_menu_item_end_cb_exit)
-    iot_app_menu_item_end_end_cb_enter       0x080056d5   Thumb Code    44  iot_app_display.o(i.iot_app_menu_item_end_end_cb_enter)
-    iot_app_menu_item_end_end_cb_exit        0x08005711   Thumb Code    42  iot_app_display.o(i.iot_app_menu_item_end_end_cb_exit)
-    iot_app_menu_item_init                   0x08005751   Thumb Code    26  iot_app_menu_item.o(i.iot_app_menu_item_init)
-    iot_app_menu_item_level_1_cb_click_key   0x08005775   Thumb Code    32  iot_app_display.o(i.iot_app_menu_item_level_1_cb_click_key)
-    iot_app_menu_item_level_2_cb_click_key   0x08005795   Thumb Code    32  iot_app_display.o(i.iot_app_menu_item_level_2_cb_click_key)
-    iot_app_menu_item_level_3_cb_click_key   0x080057b5   Thumb Code   138  iot_app_display.o(i.iot_app_menu_item_level_3_cb_click_key)
-    iot_app_menu_item_level_4_cb_click_key   0x08005855   Thumb Code   342  iot_app_display.o(i.iot_app_menu_item_level_4_cb_click_key)
-    iot_app_menu_item_normal_cb_enter        0x08005a05   Thumb Code   110  iot_app_display.o(i.iot_app_menu_item_normal_cb_enter)
-    iot_app_menu_item_normal_cb_exit         0x08005a9d   Thumb Code    10  iot_app_display.o(i.iot_app_menu_item_normal_cb_exit)
-    iot_app_menu_item_root_cb_hold_key       0x08005aa7   Thumb Code    48  iot_app_display.o(i.iot_app_menu_item_root_cb_hold_key)
-    iot_app_menu_item_set_att_cb_click_key   0x08005ad9   Thumb Code   112  iot_app_display.o(i.iot_app_menu_item_set_att_cb_click_key)
-    iot_app_menu_item_set_att_cb_enter       0x08005b55   Thumb Code    44  iot_app_display.o(i.iot_app_menu_item_set_att_cb_enter)
-    iot_app_menu_item_set_att_cb_exit        0x08005b8d   Thumb Code    26  iot_app_display.o(i.iot_app_menu_item_set_att_cb_exit)
-    iot_app_menu_item_set_att_cb_hold_key    0x08005bb1   Thumb Code   170  iot_app_display.o(i.iot_app_menu_item_set_att_cb_hold_key)
-    iot_app_menu_item_set_att_cb_release_key 0x08005c65   Thumb Code    12  iot_app_display.o(i.iot_app_menu_item_set_att_cb_release_key)
-    iot_app_menu_item_set_sta_cb_click_key   0x08005c71   Thumb Code    82  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_click_key)
-    iot_app_menu_item_set_sta_cb_enter       0x08005ccd   Thumb Code    46  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_enter)
-    iot_app_menu_item_set_sta_cb_exit        0x08005d0d   Thumb Code    26  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_exit)
-    iot_app_menu_item_set_sta_cb_hold_key    0x08005d31   Thumb Code    22  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_hold_key)
-    iot_app_menu_item_set_sta_cb_release_key 0x08005d49   Thumb Code    26  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_release_key)
-    iot_app_menu_item_setting_power_child_cb_click_key 0x08005d69   Thumb Code    20  iot_app_display.o(i.iot_app_menu_item_setting_power_child_cb_click_key)
-    iot_app_menu_item_stg_disp_acct_cb_enter 0x08005d7d   Thumb Code   116  iot_app_display.o(i.iot_app_menu_item_stg_disp_acct_cb_enter)
-    iot_app_menu_item_stg_disp_acct_cb_exit  0x08005e19   Thumb Code    22  iot_app_display.o(i.iot_app_menu_item_stg_disp_acct_cb_exit)
-    iot_app_menu_item_stg_disp_cb_enter      0x08005e35   Thumb Code    30  iot_app_display.o(i.iot_app_menu_item_stg_disp_cb_enter)
-    iot_app_menu_item_stg_disp_cb_exit       0x08005e5d   Thumb Code    16  iot_app_display.o(i.iot_app_menu_item_stg_disp_cb_exit)
-    iot_app_menu_item_stg_disp_rev_cb_enter  0x08005e71   Thumb Code    82  iot_app_display.o(i.iot_app_menu_item_stg_disp_rev_cb_enter)
-    iot_app_menu_item_stg_disp_rev_cb_exit   0x08005ee9   Thumb Code    22  iot_app_display.o(i.iot_app_menu_item_stg_disp_rev_cb_exit)
-    iot_app_menu_item_stg_fun_cb_enter       0x08005f05   Thumb Code    24  iot_app_display.o(i.iot_app_menu_item_stg_fun_cb_enter)
-    iot_app_menu_item_stg_fun_cb_exit        0x08005f25   Thumb Code     2  iot_app_display.o(i.iot_app_menu_item_stg_fun_cb_exit)
-    iot_app_menu_item_stg_fun_dtec_cb_enter  0x08005f29   Thumb Code    74  iot_app_display.o(i.iot_app_menu_item_stg_fun_dtec_cb_enter)
-    iot_app_menu_item_stg_fun_dtec_cb_exit   0x08005f95   Thumb Code    22  iot_app_display.o(i.iot_app_menu_item_stg_fun_dtec_cb_exit)
-    iot_app_menu_item_stg_sys_cb_enter       0x08005fb1   Thumb Code    24  iot_app_display.o(i.iot_app_menu_item_stg_sys_cb_enter)
-    iot_app_menu_item_stg_sys_cb_exit        0x08005fd1   Thumb Code     2  iot_app_display.o(i.iot_app_menu_item_stg_sys_cb_exit)
-    iot_app_menu_return_parent_menu          0x08005fd5   Thumb Code   106  iot_app_menu_item.o(i.iot_app_menu_return_parent_menu)
-    iot_app_menu_start                       0x08006045   Thumb Code    22  iot_app_menu_item.o(i.iot_app_menu_start)
-    iot_app_menu_stop                        0x08006061   Thumb Code    22  iot_app_menu_item.o(i.iot_app_menu_stop)
-    iot_app_menu_switch_next                 0x0800607d   Thumb Code   130  iot_app_menu_item.o(i.iot_app_menu_switch_next)
-    iot_app_menu_switch_prev                 0x08006105   Thumb Code   134  iot_app_menu_item.o(i.iot_app_menu_switch_prev)
-    iot_app_optical_adc_init                 0x08006191   Thumb Code   164  iot_app_optical.o(i.iot_app_optical_adc_init)
-    iot_app_optical_auto_adjust_intensity    0x08006245   Thumb Code   352  iot_app_optical.o(i.iot_app_optical_auto_adjust_intensity)
-    iot_app_optical_init                     0x0800642d   Thumb Code   108  iot_app_optical.o(i.iot_app_optical_init)
-    iot_app_optical_key_callback             0x080064a9   Thumb Code   318  iot_app_optical.o(i.iot_app_optical_key_callback)
-    iot_app_optical_peak_reduction_enable    0x08006bad   Thumb Code   144  iot_app_optical.o(i.iot_app_optical_peak_reduction_enable)
-    iot_app_optical_poll                     0x08006d95   Thumb Code    42  iot_app_optical.o(i.iot_app_optical_poll)
-    iot_app_optical_process_event            0x08006dcd   Thumb Code   156  iot_app_optical.o(i.iot_app_optical_process_event)
-    iot_app_optical_set_att                  0x08006e7d   Thumb Code   128  iot_app_optical.o(i.iot_app_optical_set_att)
-    iot_app_optical_set_mode                 0x08006f09   Thumb Code   156  iot_app_optical.o(i.iot_app_optical_set_mode)
-    iot_app_optical_timer_init_att_period    0x08006fb9   Thumb Code   304  iot_app_optical.o(i.iot_app_optical_timer_init_att_period)
-    iot_app_optical_timer_init_att_pwm       0x080070f1   Thumb Code   132  iot_app_optical.o(i.iot_app_optical_timer_init_att_pwm)
-    iot_driver_clock_init                    0x08007179   Thumb Code    12  iot_driver_clock.o(i.iot_driver_clock_init)
-    iot_driver_clock_update_osal_time        0x08007185   Thumb Code   142  iot_driver_clock.o(i.iot_driver_clock_update_osal_time)
-    iot_driver_gpio_init_input               0x08007231   Thumb Code    78  iot_driver_gpio.o(i.iot_driver_gpio_init_input)
-    iot_driver_gpio_init_output              0x08007289   Thumb Code    82  iot_driver_gpio.o(i.iot_driver_gpio_init_output)
-    main                                     0x080072e5   Thumb Code    44  main.o(i.main)
-    osalAddTimer                             0x080077fd   Thumb Code    90  osal_timers.o(i.osalAddTimer)
-    osalDeleteTimer                          0x080078a5   Thumb Code    10  osal_timers.o(i.osalDeleteTimer)
-    osalFindTimer                            0x080078b1   Thumb Code    32  osal_timers.o(i.osalFindTimer)
-    osalInitTasks                            0x080078d5   Thumb Code    52  iot_app_osal.o(i.osalInitTasks)
-    osalPoll                                 0x0800790d   Thumb Code    12  iot_app_osal.o(i.osalPoll)
-    osalTimeUpdate                           0x08007919   Thumb Code    26  osal_clock.o(i.osalTimeUpdate)
-    osalTimerInit                            0x08007935   Thumb Code     8  osal_timers.o(i.osalTimerInit)
-    osalTimerUpdate                          0x08007941   Thumb Code   198  osal_timers.o(i.osalTimerUpdate)
-    osal_GetSystemClock                      0x08007a11   Thumb Code     6  osal_timers.o(i.osal_GetSystemClock)
-    osal_clear_event                         0x08007a1d   Thumb Code    62  osal.o(i.osal_clear_event)
-    osal_get_timeoutEx                       0x08007a65   Thumb Code    54  osal_timers.o(i.osal_get_timeoutEx)
-    osal_init_system                         0x08007a9d   Thumb Code    28  osal.o(i.osal_init_system)
-    osal_int_disable                         0x08007abd   Thumb Code    26  osal.o(i.osal_int_disable)
-    osal_int_enable                          0x08007ad7   Thumb Code    26  osal.o(i.osal_int_enable)
-    osal_mem_alloc                           0x08007af1   Thumb Code   250  osal_memory.o(i.osal_mem_alloc)
-    osal_mem_free                            0x08007bf9   Thumb Code    90  osal_memory.o(i.osal_mem_free)
-    osal_mem_init                            0x08007c61   Thumb Code    46  osal_memory.o(i.osal_mem_init)
-    osal_mem_kick                            0x08007ca5   Thumb Code    64  osal_memory.o(i.osal_mem_kick)
-    osal_memset                              0x08007ced   Thumb Code    20  osal.o(i.osal_memset)
-    osal_msg_deallocate                      0x08007d01   Thumb Code    40  osal.o(i.osal_msg_deallocate)
-    osal_msg_extract                         0x08007d29   Thumb Code    74  osal.o(i.osal_msg_extract)
-    osal_msg_receive                         0x08007d75   Thumb Code   120  osal.o(i.osal_msg_receive)
-    osal_nv_init                             0x08007df1   Thumb Code    10  osal_nv.o(i.osal_nv_init)
-    osal_nv_item_init                        0x08007dfd   Thumb Code    58  osal_nv.o(i.osal_nv_item_init)
-    osal_nv_read                             0x08007e3d   Thumb Code    46  osal_nv.o(i.osal_nv_read)
-    osal_nv_write                            0x08007e71   Thumb Code   542  osal_nv.o(i.osal_nv_write)
-    osal_run_system                          0x080080a1   Thumb Code   164  osal.o(i.osal_run_system)
-    osal_set_event                           0x08008155   Thumb Code    62  osal.o(i.osal_set_event)
-    osal_start_reload_timer                  0x0800819d   Thumb Code    58  osal_timers.o(i.osal_start_reload_timer)
-    osal_start_system                        0x080081d7   Thumb Code     8  osal.o(i.osal_start_system)
-    osal_start_timerEx                       0x080081df   Thumb Code    52  osal_timers.o(i.osal_start_timerEx)
-    osal_stop_timerEx                        0x08008213   Thumb Code    60  osal_timers.o(i.osal_stop_timerEx)
-    tasksArr                                 0x080086f8   Data          12  iot_app_osal.o(.constdata)
-    tasksCnt                                 0x08008704   Data           1  iot_app_osal.o(.constdata)
-    iot_app_display_boot_animation_string    0x08008708   Data          17  iot_app_display.o(.constdata)
-    iot_app_display_version_number_string    0x08008719   Data           9  iot_app_display.o(.constdata)
-    iot_app_display_hold_key_set_value_stage_speed_increments 0x08008724   Data          16  iot_app_display.o(.constdata)
-    iot_app_display_hold_key_set_value_stage_add_increments 0x08008734   Data          16  iot_app_display.o(.constdata)
-    hal_nixietube_seg_codes                  0x08008744   Data          10  hal_nixietube.o(.constdata)
-    hal_nixietube_seg_table_letters_common_anode 0x0800874e   Data          26  hal_nixietube.o(.constdata)
-    hal_nixietube_seg_table_lowercase_common_anode 0x08008768   Data          26  hal_nixietube.o(.constdata)
-    hal_nixietube_seg_special_sign           0x08008782   Data           4  hal_nixietube.o(.constdata)
-    hal_nixietube_seg_codes_reverse          0x08008786   Data          10  hal_nixietube.o(.constdata)
-    hal_nixietube_seg_table_letters_common_anode_reverse 0x08008790   Data          26  hal_nixietube.o(.constdata)
-    hal_nixietube_seg_table_lowercase_common_anode_reverse 0x080087aa   Data          26  hal_nixietube.o(.constdata)
-    hal_nixietube_seg_special_sign_reverse   0x080087c4   Data           4  hal_nixietube.o(.constdata)
-    Region$$Table$$Base                      0x080087c8   Number         0  anon$$obj.o(Region$$Table)
-    Region$$Table$$Limit                     0x080087e8   Number         0  anon$$obj.o(Region$$Table)
+    iot_app_display_function_peak_reduction  0x08003705   Thumb Code   166  iot_app_display.o(i.iot_app_display_function_peak_reduction)
+    iot_app_display_function_set_default     0x080037c5   Thumb Code   326  iot_app_display.o(i.iot_app_display_function_set_default)
+    iot_app_display_function_set_outmode     0x08003969   Thumb Code   208  iot_app_display.o(i.iot_app_display_function_set_outmode)
+    iot_app_display_function_threshold_value 0x08003a71   Thumb Code   218  iot_app_display.o(i.iot_app_display_function_threshold_value)
+    iot_app_display_hold_key_set_value_calculate_stage 0x08003b71   Thumb Code   144  iot_app_display.o(i.iot_app_display_hold_key_set_value_calculate_stage)
+    iot_app_display_init                     0x08003c09   Thumb Code    86  iot_app_display.o(i.iot_app_display_init)
+    iot_app_display_key_callback             0x08003c6d   Thumb Code   564  iot_app_display.o(i.iot_app_display_key_callback)
+    iot_app_display_nixietube_flash_stop     0x08003eb5   Thumb Code    32  iot_app_display.o(i.iot_app_display_nixietube_flash_stop)
+    iot_app_display_poll                     0x08003ed9   Thumb Code   130  iot_app_display.o(i.iot_app_display_poll)
+    iot_app_display_process_event            0x08003f7d   Thumb Code  2732  iot_app_display.o(i.iot_app_display_process_event)
+    iot_app_display_timer_pwm_init_nixietube_scan 0x08004a99   Thumb Code    82  iot_app_display.o(i.iot_app_display_timer_pwm_init_nixietube_scan)
+    iot_app_menu_create_all_item             0x08004af5   Thumb Code  2692  iot_app_menu_item.o(i.iot_app_menu_create_all_item)
+    iot_app_menu_designative_menu            0x080055ad   Thumb Code    68  iot_app_menu_item.o(i.iot_app_menu_designative_menu)
+    iot_app_menu_enter_child_menu            0x080055f5   Thumb Code   112  iot_app_menu_item.o(i.iot_app_menu_enter_child_menu)
+    iot_app_menu_is_active                   0x08005669   Thumb Code     6  iot_app_menu_item.o(i.iot_app_menu_is_active)
+    iot_app_menu_item_end_cb_enter           0x08005675   Thumb Code    44  iot_app_display.o(i.iot_app_menu_item_end_cb_enter)
+    iot_app_menu_item_end_cb_exit            0x080056ad   Thumb Code    20  iot_app_display.o(i.iot_app_menu_item_end_cb_exit)
+    iot_app_menu_item_end_end_cb_enter       0x080056c9   Thumb Code    44  iot_app_display.o(i.iot_app_menu_item_end_end_cb_enter)
+    iot_app_menu_item_end_end_cb_exit        0x08005705   Thumb Code    42  iot_app_display.o(i.iot_app_menu_item_end_end_cb_exit)
+    iot_app_menu_item_init                   0x08005745   Thumb Code    26  iot_app_menu_item.o(i.iot_app_menu_item_init)
+    iot_app_menu_item_level_1_cb_click_key   0x08005769   Thumb Code    32  iot_app_display.o(i.iot_app_menu_item_level_1_cb_click_key)
+    iot_app_menu_item_level_2_cb_click_key   0x08005789   Thumb Code    32  iot_app_display.o(i.iot_app_menu_item_level_2_cb_click_key)
+    iot_app_menu_item_level_3_cb_click_key   0x080057a9   Thumb Code   138  iot_app_display.o(i.iot_app_menu_item_level_3_cb_click_key)
+    iot_app_menu_item_level_4_cb_click_key   0x08005849   Thumb Code   342  iot_app_display.o(i.iot_app_menu_item_level_4_cb_click_key)
+    iot_app_menu_item_normal_cb_enter        0x080059f9   Thumb Code   110  iot_app_display.o(i.iot_app_menu_item_normal_cb_enter)
+    iot_app_menu_item_normal_cb_exit         0x08005a91   Thumb Code    10  iot_app_display.o(i.iot_app_menu_item_normal_cb_exit)
+    iot_app_menu_item_root_cb_hold_key       0x08005a9b   Thumb Code    48  iot_app_display.o(i.iot_app_menu_item_root_cb_hold_key)
+    iot_app_menu_item_set_att_cb_click_key   0x08005acd   Thumb Code   112  iot_app_display.o(i.iot_app_menu_item_set_att_cb_click_key)
+    iot_app_menu_item_set_att_cb_enter       0x08005b49   Thumb Code    44  iot_app_display.o(i.iot_app_menu_item_set_att_cb_enter)
+    iot_app_menu_item_set_att_cb_exit        0x08005b81   Thumb Code    26  iot_app_display.o(i.iot_app_menu_item_set_att_cb_exit)
+    iot_app_menu_item_set_att_cb_hold_key    0x08005ba5   Thumb Code   170  iot_app_display.o(i.iot_app_menu_item_set_att_cb_hold_key)
+    iot_app_menu_item_set_att_cb_release_key 0x08005c59   Thumb Code    12  iot_app_display.o(i.iot_app_menu_item_set_att_cb_release_key)
+    iot_app_menu_item_set_sta_cb_click_key   0x08005c65   Thumb Code    82  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_click_key)
+    iot_app_menu_item_set_sta_cb_enter       0x08005cc1   Thumb Code    46  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_enter)
+    iot_app_menu_item_set_sta_cb_exit        0x08005d01   Thumb Code    26  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_exit)
+    iot_app_menu_item_set_sta_cb_hold_key    0x08005d25   Thumb Code    22  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_hold_key)
+    iot_app_menu_item_set_sta_cb_release_key 0x08005d3d   Thumb Code    26  iot_app_display.o(i.iot_app_menu_item_set_sta_cb_release_key)
+    iot_app_menu_item_setting_power_child_cb_click_key 0x08005d5d   Thumb Code    20  iot_app_display.o(i.iot_app_menu_item_setting_power_child_cb_click_key)
+    iot_app_menu_item_stg_disp_acct_cb_enter 0x08005d71   Thumb Code   116  iot_app_display.o(i.iot_app_menu_item_stg_disp_acct_cb_enter)
+    iot_app_menu_item_stg_disp_acct_cb_exit  0x08005e0d   Thumb Code    22  iot_app_display.o(i.iot_app_menu_item_stg_disp_acct_cb_exit)
+    iot_app_menu_item_stg_disp_cb_enter      0x08005e29   Thumb Code    30  iot_app_display.o(i.iot_app_menu_item_stg_disp_cb_enter)
+    iot_app_menu_item_stg_disp_cb_exit       0x08005e51   Thumb Code    16  iot_app_display.o(i.iot_app_menu_item_stg_disp_cb_exit)
+    iot_app_menu_item_stg_disp_rev_cb_enter  0x08005e65   Thumb Code    82  iot_app_display.o(i.iot_app_menu_item_stg_disp_rev_cb_enter)
+    iot_app_menu_item_stg_disp_rev_cb_exit   0x08005edd   Thumb Code    22  iot_app_display.o(i.iot_app_menu_item_stg_disp_rev_cb_exit)
+    iot_app_menu_item_stg_fun_cb_enter       0x08005ef9   Thumb Code    24  iot_app_display.o(i.iot_app_menu_item_stg_fun_cb_enter)
+    iot_app_menu_item_stg_fun_cb_exit        0x08005f19   Thumb Code     2  iot_app_display.o(i.iot_app_menu_item_stg_fun_cb_exit)
+    iot_app_menu_item_stg_fun_dtec_cb_enter  0x08005f1d   Thumb Code    74  iot_app_display.o(i.iot_app_menu_item_stg_fun_dtec_cb_enter)
+    iot_app_menu_item_stg_fun_dtec_cb_exit   0x08005f89   Thumb Code    22  iot_app_display.o(i.iot_app_menu_item_stg_fun_dtec_cb_exit)
+    iot_app_menu_item_stg_sys_cb_enter       0x08005fa5   Thumb Code    24  iot_app_display.o(i.iot_app_menu_item_stg_sys_cb_enter)
+    iot_app_menu_item_stg_sys_cb_exit        0x08005fc5   Thumb Code     2  iot_app_display.o(i.iot_app_menu_item_stg_sys_cb_exit)
+    iot_app_menu_return_parent_menu          0x08005fc9   Thumb Code   106  iot_app_menu_item.o(i.iot_app_menu_return_parent_menu)
+    iot_app_menu_start                       0x08006039   Thumb Code    22  iot_app_menu_item.o(i.iot_app_menu_start)
+    iot_app_menu_stop                        0x08006055   Thumb Code    22  iot_app_menu_item.o(i.iot_app_menu_stop)
+    iot_app_menu_switch_next                 0x08006071   Thumb Code   130  iot_app_menu_item.o(i.iot_app_menu_switch_next)
+    iot_app_menu_switch_prev                 0x080060f9   Thumb Code   134  iot_app_menu_item.o(i.iot_app_menu_switch_prev)
+    iot_app_optical_adc_init                 0x08006185   Thumb Code   164  iot_app_optical.o(i.iot_app_optical_adc_init)
+    iot_app_optical_auto_adjust_intensity    0x08006239   Thumb Code   352  iot_app_optical.o(i.iot_app_optical_auto_adjust_intensity)
+    iot_app_optical_init                     0x08006421   Thumb Code   108  iot_app_optical.o(i.iot_app_optical_init)
+    iot_app_optical_key_callback             0x0800649d   Thumb Code   312  iot_app_optical.o(i.iot_app_optical_key_callback)
+    iot_app_optical_peak_reduction_enable    0x08006b99   Thumb Code   144  iot_app_optical.o(i.iot_app_optical_peak_reduction_enable)
+    iot_app_optical_poll                     0x08006d81   Thumb Code    42  iot_app_optical.o(i.iot_app_optical_poll)
+    iot_app_optical_process_event            0x08006db9   Thumb Code   156  iot_app_optical.o(i.iot_app_optical_process_event)
+    iot_app_optical_set_att                  0x08006e69   Thumb Code   128  iot_app_optical.o(i.iot_app_optical_set_att)
+    iot_app_optical_set_mode                 0x08006ef5   Thumb Code   156  iot_app_optical.o(i.iot_app_optical_set_mode)
+    iot_app_optical_timer_init_att_period    0x08006fa5   Thumb Code   304  iot_app_optical.o(i.iot_app_optical_timer_init_att_period)
+    iot_app_optical_timer_init_att_pwm       0x080070dd   Thumb Code   132  iot_app_optical.o(i.iot_app_optical_timer_init_att_pwm)
+    iot_driver_clock_init                    0x08007165   Thumb Code    12  iot_driver_clock.o(i.iot_driver_clock_init)
+    iot_driver_clock_update_osal_time        0x08007171   Thumb Code   142  iot_driver_clock.o(i.iot_driver_clock_update_osal_time)
+    iot_driver_gpio_init_input               0x0800721d   Thumb Code    78  iot_driver_gpio.o(i.iot_driver_gpio_init_input)
+    iot_driver_gpio_init_output              0x08007275   Thumb Code    82  iot_driver_gpio.o(i.iot_driver_gpio_init_output)
+    main                                     0x080072d1   Thumb Code    44  main.o(i.main)
+    osalAddTimer                             0x080077e9   Thumb Code    90  osal_timers.o(i.osalAddTimer)
+    osalDeleteTimer                          0x08007891   Thumb Code    10  osal_timers.o(i.osalDeleteTimer)
+    osalFindTimer                            0x0800789d   Thumb Code    32  osal_timers.o(i.osalFindTimer)
+    osalInitTasks                            0x080078c1   Thumb Code    52  iot_app_osal.o(i.osalInitTasks)
+    osalPoll                                 0x080078f9   Thumb Code    12  iot_app_osal.o(i.osalPoll)
+    osalTimeUpdate                           0x08007905   Thumb Code    26  osal_clock.o(i.osalTimeUpdate)
+    osalTimerInit                            0x08007921   Thumb Code     8  osal_timers.o(i.osalTimerInit)
+    osalTimerUpdate                          0x0800792d   Thumb Code   198  osal_timers.o(i.osalTimerUpdate)
+    osal_GetSystemClock                      0x080079fd   Thumb Code     6  osal_timers.o(i.osal_GetSystemClock)
+    osal_clear_event                         0x08007a09   Thumb Code    62  osal.o(i.osal_clear_event)
+    osal_get_timeoutEx                       0x08007a51   Thumb Code    54  osal_timers.o(i.osal_get_timeoutEx)
+    osal_init_system                         0x08007a89   Thumb Code    28  osal.o(i.osal_init_system)
+    osal_int_disable                         0x08007aa9   Thumb Code    26  osal.o(i.osal_int_disable)
+    osal_int_enable                          0x08007ac3   Thumb Code    26  osal.o(i.osal_int_enable)
+    osal_mem_alloc                           0x08007add   Thumb Code   250  osal_memory.o(i.osal_mem_alloc)
+    osal_mem_free                            0x08007be5   Thumb Code    90  osal_memory.o(i.osal_mem_free)
+    osal_mem_init                            0x08007c4d   Thumb Code    46  osal_memory.o(i.osal_mem_init)
+    osal_mem_kick                            0x08007c91   Thumb Code    64  osal_memory.o(i.osal_mem_kick)
+    osal_memset                              0x08007cd9   Thumb Code    20  osal.o(i.osal_memset)
+    osal_msg_deallocate                      0x08007ced   Thumb Code    40  osal.o(i.osal_msg_deallocate)
+    osal_msg_extract                         0x08007d15   Thumb Code    74  osal.o(i.osal_msg_extract)
+    osal_msg_receive                         0x08007d61   Thumb Code   120  osal.o(i.osal_msg_receive)
+    osal_nv_init                             0x08007ddd   Thumb Code    10  osal_nv.o(i.osal_nv_init)
+    osal_nv_item_init                        0x08007de9   Thumb Code    58  osal_nv.o(i.osal_nv_item_init)
+    osal_nv_read                             0x08007e29   Thumb Code    46  osal_nv.o(i.osal_nv_read)
+    osal_nv_write                            0x08007e5d   Thumb Code   542  osal_nv.o(i.osal_nv_write)
+    osal_run_system                          0x0800808d   Thumb Code   164  osal.o(i.osal_run_system)
+    osal_set_event                           0x08008141   Thumb Code    62  osal.o(i.osal_set_event)
+    osal_start_reload_timer                  0x08008189   Thumb Code    58  osal_timers.o(i.osal_start_reload_timer)
+    osal_start_system                        0x080081c3   Thumb Code     8  osal.o(i.osal_start_system)
+    osal_start_timerEx                       0x080081cb   Thumb Code    52  osal_timers.o(i.osal_start_timerEx)
+    osal_stop_timerEx                        0x080081ff   Thumb Code    60  osal_timers.o(i.osal_stop_timerEx)
+    tasksArr                                 0x080086e4   Data          12  iot_app_osal.o(.constdata)
+    tasksCnt                                 0x080086f0   Data           1  iot_app_osal.o(.constdata)
+    iot_app_display_boot_animation_string    0x080086f4   Data          17  iot_app_display.o(.constdata)
+    iot_app_display_version_number_string    0x08008705   Data           9  iot_app_display.o(.constdata)
+    iot_app_display_hold_key_set_value_stage_speed_increments 0x08008710   Data          16  iot_app_display.o(.constdata)
+    iot_app_display_hold_key_set_value_stage_add_increments 0x08008720   Data          16  iot_app_display.o(.constdata)
+    hal_nixietube_seg_codes                  0x08008730   Data          10  hal_nixietube.o(.constdata)
+    hal_nixietube_seg_table_letters_common_anode 0x0800873a   Data          26  hal_nixietube.o(.constdata)
+    hal_nixietube_seg_table_lowercase_common_anode 0x08008754   Data          26  hal_nixietube.o(.constdata)
+    hal_nixietube_seg_special_sign           0x0800876e   Data           4  hal_nixietube.o(.constdata)
+    hal_nixietube_seg_codes_reverse          0x08008772   Data          10  hal_nixietube.o(.constdata)
+    hal_nixietube_seg_table_letters_common_anode_reverse 0x0800877c   Data          26  hal_nixietube.o(.constdata)
+    hal_nixietube_seg_table_lowercase_common_anode_reverse 0x08008796   Data          26  hal_nixietube.o(.constdata)
+    hal_nixietube_seg_special_sign_reverse   0x080087b0   Data           4  hal_nixietube.o(.constdata)
+    Region$$Table$$Base                      0x080087b4   Number         0  anon$$obj.o(Region$$Table)
+    Region$$Table$$Limit                     0x080087d4   Number         0  anon$$obj.o(Region$$Table)
     iot_app_data_optical_current_adc_value   0x20000000   Data           2  iot_app_common_data.o(.data)
     iot_app_data_optical_current_lux         0x20000004   Data           4  iot_app_common_data.o(.data)
     iot_app_data_optical_lux_threshold_value 0x20000008   Data           2  iot_app_common_data.o(.data)
@@ -3256,6 +3256,7 @@ Image Symbol Table
     adjust_match_count                       0x2000007c   Data           1  iot_app_optical.o(.data)
     adjust_total_count                       0x2000007d   Data           1  iot_app_optical.o(.data)
     iot_app_optical_peak_reduction_lux       0x20000080   Data           4  iot_app_optical.o(.data)
+    iot_app_optical_peak_gain_percent_x100   0x20000084   Data           2  iot_app_optical.o(.data)
     tasksEvents                              0x2000009c   Data           4  iot_app_osal.o(.data)
     iot_app_menu_item_root                   0x200000a0   Data           4  iot_app_menu_item.o(.data)
     iot_app_menu_item_setting_basic          0x200000a4   Data           4  iot_app_menu_item.o(.data)
@@ -3339,408 +3340,408 @@ Memory Map of the image
 
   Image Entry point : 0x080000bd
 
-  Load Region LR_IROM1 (Base: 0x08000000, Size: 0x00009194, Max: 0x00010000, ABSOLUTE, COMPRESSED[0x0000885c])
+  Load Region LR_IROM1 (Base: 0x08000000, Size: 0x00009180, Max: 0x00010000, ABSOLUTE, COMPRESSED[0x00008848])
 
-    Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x000087e8, Max: 0x00010000, ABSOLUTE)
+    Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x000087d4, Max: 0x00010000, ABSOLUTE)
 
     Exec Addr    Load Addr    Size         Type   Attr      Idx    E Section Name        Object
 
-    0x08000000   0x08000000   0x000000bc   Data   RO         7167    RESET               startup_apm32f051.o
-    0x080000bc   0x080000bc   0x00000008   Code   RO         7227  * !!!main             c_p.l(__main.o)
-    0x080000c4   0x080000c4   0x0000003c   Code   RO         7416    !!!scatter          c_p.l(__scatter.o)
-    0x08000100   0x08000100   0x0000001c   Code   RO         7418    !!handler_zi        c_p.l(__scatter_zi.o)
-    0x0800011c   0x0800011c   0x00000002   Code   RO         7203    .ARM.Collect$$_printf_percent$$00000000  c_p.l(_printf_percent.o)
-    0x0800011e   0x0800011e   0x0000000a   Code   RO         7202    .ARM.Collect$$_printf_percent$$00000009  c_p.l(_printf_d.o)
-    0x08000128   0x08000128   0x00000004   Code   RO         7244    .ARM.Collect$$_printf_percent$$00000017  c_p.l(_printf_percent_end.o)
-    0x0800012c   0x0800012c   0x00000002   Code   RO         7334    .ARM.Collect$$libinit$$00000000  c_p.l(libinit.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7248    .ARM.Collect$$libinit$$00000002  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7250    .ARM.Collect$$libinit$$00000004  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7253    .ARM.Collect$$libinit$$0000000A  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7255    .ARM.Collect$$libinit$$0000000C  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7257    .ARM.Collect$$libinit$$0000000E  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7260    .ARM.Collect$$libinit$$00000011  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7262    .ARM.Collect$$libinit$$00000013  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7264    .ARM.Collect$$libinit$$00000015  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7266    .ARM.Collect$$libinit$$00000017  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7268    .ARM.Collect$$libinit$$00000019  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7270    .ARM.Collect$$libinit$$0000001B  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7272    .ARM.Collect$$libinit$$0000001D  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7274    .ARM.Collect$$libinit$$0000001F  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7276    .ARM.Collect$$libinit$$00000021  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7278    .ARM.Collect$$libinit$$00000023  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7280    .ARM.Collect$$libinit$$00000025  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7284    .ARM.Collect$$libinit$$0000002C  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7286    .ARM.Collect$$libinit$$0000002E  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7288    .ARM.Collect$$libinit$$00000030  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7290    .ARM.Collect$$libinit$$00000032  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000002   Code   RO         7291    .ARM.Collect$$libinit$$00000033  c_p.l(libinit2.o)
-    0x08000130   0x08000130   0x00000002   Code   RO         7379    .ARM.Collect$$libshutdown$$00000000  c_p.l(libshutdown.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         7395    .ARM.Collect$$libshutdown$$00000002  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         7397    .ARM.Collect$$libshutdown$$00000004  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         7399    .ARM.Collect$$libshutdown$$00000006  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         7402    .ARM.Collect$$libshutdown$$00000009  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         7405    .ARM.Collect$$libshutdown$$0000000C  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         7407    .ARM.Collect$$libshutdown$$0000000E  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         7410    .ARM.Collect$$libshutdown$$00000011  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000002   Code   RO         7411    .ARM.Collect$$libshutdown$$00000012  c_p.l(libshutdown2.o)
-    0x08000134   0x08000134   0x00000000   Code   RO         7233    .ARM.Collect$$rtentry$$00000000  c_p.l(__rtentry.o)
-    0x08000134   0x08000134   0x00000000   Code   RO         7294    .ARM.Collect$$rtentry$$00000002  c_p.l(__rtentry2.o)
-    0x08000134   0x08000134   0x00000006   Code   RO         7306    .ARM.Collect$$rtentry$$00000004  c_p.l(__rtentry4.o)
-    0x0800013a   0x0800013a   0x00000000   Code   RO         7296    .ARM.Collect$$rtentry$$00000009  c_p.l(__rtentry2.o)
-    0x0800013a   0x0800013a   0x00000004   Code   RO         7297    .ARM.Collect$$rtentry$$0000000A  c_p.l(__rtentry2.o)
-    0x0800013e   0x0800013e   0x00000000   Code   RO         7299    .ARM.Collect$$rtentry$$0000000C  c_p.l(__rtentry2.o)
-    0x0800013e   0x0800013e   0x00000008   Code   RO         7300    .ARM.Collect$$rtentry$$0000000D  c_p.l(__rtentry2.o)
-    0x08000146   0x08000146   0x00000002   Code   RO         7341    .ARM.Collect$$rtexit$$00000000  c_p.l(rtexit.o)
-    0x08000148   0x08000148   0x00000000   Code   RO         7361    .ARM.Collect$$rtexit$$00000002  c_p.l(rtexit2.o)
-    0x08000148   0x08000148   0x00000004   Code   RO         7362    .ARM.Collect$$rtexit$$00000003  c_p.l(rtexit2.o)
-    0x0800014c   0x0800014c   0x00000006   Code   RO         7363    .ARM.Collect$$rtexit$$00000004  c_p.l(rtexit2.o)
+    0x08000000   0x08000000   0x000000bc   Data   RO         7316    RESET               startup_apm32f051.o
+    0x080000bc   0x080000bc   0x00000008   Code   RO         7376  * !!!main             c_p.l(__main.o)
+    0x080000c4   0x080000c4   0x0000003c   Code   RO         7565    !!!scatter          c_p.l(__scatter.o)
+    0x08000100   0x08000100   0x0000001c   Code   RO         7567    !!handler_zi        c_p.l(__scatter_zi.o)
+    0x0800011c   0x0800011c   0x00000002   Code   RO         7352    .ARM.Collect$$_printf_percent$$00000000  c_p.l(_printf_percent.o)
+    0x0800011e   0x0800011e   0x0000000a   Code   RO         7351    .ARM.Collect$$_printf_percent$$00000009  c_p.l(_printf_d.o)
+    0x08000128   0x08000128   0x00000004   Code   RO         7393    .ARM.Collect$$_printf_percent$$00000017  c_p.l(_printf_percent_end.o)
+    0x0800012c   0x0800012c   0x00000002   Code   RO         7483    .ARM.Collect$$libinit$$00000000  c_p.l(libinit.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7397    .ARM.Collect$$libinit$$00000002  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7399    .ARM.Collect$$libinit$$00000004  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7402    .ARM.Collect$$libinit$$0000000A  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7404    .ARM.Collect$$libinit$$0000000C  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7406    .ARM.Collect$$libinit$$0000000E  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7409    .ARM.Collect$$libinit$$00000011  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7411    .ARM.Collect$$libinit$$00000013  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7413    .ARM.Collect$$libinit$$00000015  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7415    .ARM.Collect$$libinit$$00000017  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7417    .ARM.Collect$$libinit$$00000019  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7419    .ARM.Collect$$libinit$$0000001B  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7421    .ARM.Collect$$libinit$$0000001D  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7423    .ARM.Collect$$libinit$$0000001F  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7425    .ARM.Collect$$libinit$$00000021  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7427    .ARM.Collect$$libinit$$00000023  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7429    .ARM.Collect$$libinit$$00000025  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7433    .ARM.Collect$$libinit$$0000002C  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7435    .ARM.Collect$$libinit$$0000002E  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7437    .ARM.Collect$$libinit$$00000030  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7439    .ARM.Collect$$libinit$$00000032  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000002   Code   RO         7440    .ARM.Collect$$libinit$$00000033  c_p.l(libinit2.o)
+    0x08000130   0x08000130   0x00000002   Code   RO         7528    .ARM.Collect$$libshutdown$$00000000  c_p.l(libshutdown.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         7544    .ARM.Collect$$libshutdown$$00000002  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         7546    .ARM.Collect$$libshutdown$$00000004  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         7548    .ARM.Collect$$libshutdown$$00000006  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         7551    .ARM.Collect$$libshutdown$$00000009  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         7554    .ARM.Collect$$libshutdown$$0000000C  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         7556    .ARM.Collect$$libshutdown$$0000000E  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         7559    .ARM.Collect$$libshutdown$$00000011  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000002   Code   RO         7560    .ARM.Collect$$libshutdown$$00000012  c_p.l(libshutdown2.o)
+    0x08000134   0x08000134   0x00000000   Code   RO         7382    .ARM.Collect$$rtentry$$00000000  c_p.l(__rtentry.o)
+    0x08000134   0x08000134   0x00000000   Code   RO         7443    .ARM.Collect$$rtentry$$00000002  c_p.l(__rtentry2.o)
+    0x08000134   0x08000134   0x00000006   Code   RO         7455    .ARM.Collect$$rtentry$$00000004  c_p.l(__rtentry4.o)
+    0x0800013a   0x0800013a   0x00000000   Code   RO         7445    .ARM.Collect$$rtentry$$00000009  c_p.l(__rtentry2.o)
+    0x0800013a   0x0800013a   0x00000004   Code   RO         7446    .ARM.Collect$$rtentry$$0000000A  c_p.l(__rtentry2.o)
+    0x0800013e   0x0800013e   0x00000000   Code   RO         7448    .ARM.Collect$$rtentry$$0000000C  c_p.l(__rtentry2.o)
+    0x0800013e   0x0800013e   0x00000008   Code   RO         7449    .ARM.Collect$$rtentry$$0000000D  c_p.l(__rtentry2.o)
+    0x08000146   0x08000146   0x00000002   Code   RO         7490    .ARM.Collect$$rtexit$$00000000  c_p.l(rtexit.o)
+    0x08000148   0x08000148   0x00000000   Code   RO         7510    .ARM.Collect$$rtexit$$00000002  c_p.l(rtexit2.o)
+    0x08000148   0x08000148   0x00000004   Code   RO         7511    .ARM.Collect$$rtexit$$00000003  c_p.l(rtexit2.o)
+    0x0800014c   0x0800014c   0x00000006   Code   RO         7512    .ARM.Collect$$rtexit$$00000004  c_p.l(rtexit2.o)
     0x08000152   0x08000152   0x00000002   PAD
-    0x08000154   0x08000154   0x00000038   Code   RO         7211    .emb_text           c_p.l(rt_memcpy.o)
-    0x0800018c   0x0800018c   0x00000038   Code   RO         7168    .text               startup_apm32f051.o
-    0x080001c4   0x080001c4   0x00000028   Code   RO         7176    .text               c_p.l(noretval__2sprintf.o)
-    0x080001ec   0x080001ec   0x0000006c   Code   RO         7178    .text               c_p.l(__printf.o)
-    0x08000258   0x08000258   0x0000006c   Code   RO         7180    .text               c_p.l(_printf_dec.o)
-    0x080002c4   0x080002c4   0x00000082   Code   RO         7212    .text               c_p.l(rt_memcpy.o)
-    0x08000346   0x08000346   0x0000001c   Code   RO         7215    .text               c_p.l(memset.o)
-    0x08000362   0x08000362   0x00000012   Code   RO         7217    .text               c_p.l(aeabi_memset.o)
-    0x08000374   0x08000374   0x00000040   Code   RO         7219    .text               c_p.l(rt_memclr.o)
-    0x080003b4   0x080003b4   0x0000015a   Code   RO         7221    .text               c_p.l(aeabi_sdiv.o)
-    0x0800050e   0x0800050e   0x00000006   Code   RO         7225    .text               c_p.l(heapauxi.o)
-    0x08000514   0x08000514   0x000000b0   Code   RO         7238    .text               c_p.l(_printf_intcommon.o)
-    0x080005c4   0x080005c4   0x00000030   Code   RO         7240    .text               c_p.l(_printf_char_common.o)
-    0x080005f4   0x080005f4   0x0000000a   Code   RO         7242    .text               c_p.l(_sputc.o)
-    0x080005fe   0x080005fe   0x00000028   Code   RO         7245    .text               c_p.l(rtudiv10.o)
-    0x08000626   0x08000626   0x0000003e   Code   RO         7316    .text               c_p.l(sys_stackheap_outer.o)
-    0x08000664   0x08000664   0x00000010   Code   RO         7319    .text               c_p.l(exit.o)
-    0x08000674   0x08000674   0x00000008   Code   RO         7337    .text               c_p.l(libspace.o)
-    0x0800067c   0x0800067c   0x0000000c   Code   RO         7355    .text               c_p.l(sys_exit.o)
-    0x08000688   0x08000688   0x00000002   Code   RO         7357    .text               c_p.l(use_no_semi.o)
-    0x0800068a   0x0800068a   0x00000000   Code   RO         7359    .text               c_p.l(indicate_semi.o)
-    0x0800068a   0x0800068a   0x00000056   Code   RO         7414    .text               c_p.l(__dczerorl2.o)
+    0x08000154   0x08000154   0x00000038   Code   RO         7360    .emb_text           c_p.l(rt_memcpy.o)
+    0x0800018c   0x0800018c   0x00000038   Code   RO         7317    .text               startup_apm32f051.o
+    0x080001c4   0x080001c4   0x00000028   Code   RO         7325    .text               c_p.l(noretval__2sprintf.o)
+    0x080001ec   0x080001ec   0x0000006c   Code   RO         7327    .text               c_p.l(__printf.o)
+    0x08000258   0x08000258   0x0000006c   Code   RO         7329    .text               c_p.l(_printf_dec.o)
+    0x080002c4   0x080002c4   0x00000082   Code   RO         7361    .text               c_p.l(rt_memcpy.o)
+    0x08000346   0x08000346   0x0000001c   Code   RO         7364    .text               c_p.l(memset.o)
+    0x08000362   0x08000362   0x00000012   Code   RO         7366    .text               c_p.l(aeabi_memset.o)
+    0x08000374   0x08000374   0x00000040   Code   RO         7368    .text               c_p.l(rt_memclr.o)
+    0x080003b4   0x080003b4   0x0000015a   Code   RO         7370    .text               c_p.l(aeabi_sdiv.o)
+    0x0800050e   0x0800050e   0x00000006   Code   RO         7374    .text               c_p.l(heapauxi.o)
+    0x08000514   0x08000514   0x000000b0   Code   RO         7387    .text               c_p.l(_printf_intcommon.o)
+    0x080005c4   0x080005c4   0x00000030   Code   RO         7389    .text               c_p.l(_printf_char_common.o)
+    0x080005f4   0x080005f4   0x0000000a   Code   RO         7391    .text               c_p.l(_sputc.o)
+    0x080005fe   0x080005fe   0x00000028   Code   RO         7394    .text               c_p.l(rtudiv10.o)
+    0x08000626   0x08000626   0x0000003e   Code   RO         7465    .text               c_p.l(sys_stackheap_outer.o)
+    0x08000664   0x08000664   0x00000010   Code   RO         7468    .text               c_p.l(exit.o)
+    0x08000674   0x08000674   0x00000008   Code   RO         7486    .text               c_p.l(libspace.o)
+    0x0800067c   0x0800067c   0x0000000c   Code   RO         7504    .text               c_p.l(sys_exit.o)
+    0x08000688   0x08000688   0x00000002   Code   RO         7506    .text               c_p.l(use_no_semi.o)
+    0x0800068a   0x0800068a   0x00000000   Code   RO         7508    .text               c_p.l(indicate_semi.o)
+    0x0800068a   0x0800068a   0x00000056   Code   RO         7563    .text               c_p.l(__dczerorl2.o)
     0x080006e0   0x080006e0   0x00000218   Code   RO          214    i.ADC1_COMP_IRQHandler  iot_app_optical.o
-    0x080008f8   0x080008f8   0x00000094   Code   RO         1701    i.ADC_Config        apm32f0xx_adc.o
-    0x0800098c   0x0800098c   0x00000018   Code   RO         1702    i.ADC_ConfigChannel  apm32f0xx_adc.o
-    0x080009a4   0x080009a4   0x00000010   Code   RO         1703    i.ADC_ConfigStructInit  apm32f0xx_adc.o
-    0x080009b4   0x080009b4   0x00000014   Code   RO         1719    i.ADC_Enable        apm32f0xx_adc.o
-    0x080009c8   0x080009c8   0x00000010   Code   RO         1726    i.ADC_EnableInterrupt  apm32f0xx_adc.o
-    0x080009d8   0x080009d8   0x0000004c   Code   RO         1733    i.ADC_ReadCalibrationFactor  apm32f0xx_adc.o
-    0x08000a24   0x08000a24   0x00000030   Code   RO         1736    i.ADC_ReadStatusFlag  apm32f0xx_adc.o
-    0x08000a54   0x08000a54   0x00000014   Code   RO         1737    i.ADC_Reset         apm32f0xx_adc.o
+    0x080008f8   0x080008f8   0x00000094   Code   RO         1850    i.ADC_Config        apm32f0xx_adc.o
+    0x0800098c   0x0800098c   0x00000018   Code   RO         1851    i.ADC_ConfigChannel  apm32f0xx_adc.o
+    0x080009a4   0x080009a4   0x00000010   Code   RO         1852    i.ADC_ConfigStructInit  apm32f0xx_adc.o
+    0x080009b4   0x080009b4   0x00000014   Code   RO         1868    i.ADC_Enable        apm32f0xx_adc.o
+    0x080009c8   0x080009c8   0x00000010   Code   RO         1875    i.ADC_EnableInterrupt  apm32f0xx_adc.o
+    0x080009d8   0x080009d8   0x0000004c   Code   RO         1882    i.ADC_ReadCalibrationFactor  apm32f0xx_adc.o
+    0x08000a24   0x08000a24   0x00000030   Code   RO         1885    i.ADC_ReadStatusFlag  apm32f0xx_adc.o
+    0x08000a54   0x08000a54   0x00000014   Code   RO         1886    i.ADC_Reset         apm32f0xx_adc.o
     0x08000a68   0x08000a68   0x00000014   Code   RO          215    i.DMA1_CH1_IRQHandler  iot_app_optical.o
-    0x08000a7c   0x08000a7c   0x00000050   Code   RO         3030    i.FMC_ErasePage     apm32f0xx_fmc.o
-    0x08000acc   0x08000acc   0x00000014   Code   RO         3033    i.FMC_Lock          apm32f0xx_fmc.o
-    0x08000ae0   0x08000ae0   0x00000064   Code   RO         3037    i.FMC_ProgramWord   apm32f0xx_fmc.o
-    0x08000b44   0x08000b44   0x00000030   Code   RO         3041    i.FMC_ReadState     apm32f0xx_fmc.o
-    0x08000b74   0x08000b74   0x00000018   Code   RO         3044    i.FMC_Unlock        apm32f0xx_fmc.o
-    0x08000b8c   0x08000b8c   0x0000001c   Code   RO         3046    i.FMC_WaitForReady  apm32f0xx_fmc.o
-    0x08000ba8   0x08000ba8   0x00000004   Code   RO         3232    i.GPIO_ClearBit     apm32f0xx_gpio.o
-    0x08000bac   0x08000bac   0x0000008a   Code   RO         3233    i.GPIO_Config       apm32f0xx_gpio.o
-    0x08000c36   0x08000c36   0x00000046   Code   RO         3234    i.GPIO_ConfigPinAF  apm32f0xx_gpio.o
-    0x08000c7c   0x08000c7c   0x00000014   Code   RO         3237    i.GPIO_ReadInputBit  apm32f0xx_gpio.o
-    0x08000c90   0x08000c90   0x00000004   Code   RO         3242    i.GPIO_SetBit       apm32f0xx_gpio.o
-    0x08000c94   0x08000c94   0x00000010   Code   RO         6701    i.HalDriverInit     hal_drivers.o
-    0x08000ca4   0x08000ca4   0x0000001c   Code   RO         7093    i.HalFlashErase     hal_flash.o
-    0x08000cc0   0x08000cc0   0x00000022   Code   RO         7094    i.HalFlashRead      hal_flash.o
-    0x08000ce2   0x08000ce2   0x000000cc   Code   RO         7095    i.HalFlashWrite     hal_flash.o
+    0x08000a7c   0x08000a7c   0x00000050   Code   RO         3179    i.FMC_ErasePage     apm32f0xx_fmc.o
+    0x08000acc   0x08000acc   0x00000014   Code   RO         3182    i.FMC_Lock          apm32f0xx_fmc.o
+    0x08000ae0   0x08000ae0   0x00000064   Code   RO         3186    i.FMC_ProgramWord   apm32f0xx_fmc.o
+    0x08000b44   0x08000b44   0x00000030   Code   RO         3190    i.FMC_ReadState     apm32f0xx_fmc.o
+    0x08000b74   0x08000b74   0x00000018   Code   RO         3193    i.FMC_Unlock        apm32f0xx_fmc.o
+    0x08000b8c   0x08000b8c   0x0000001c   Code   RO         3195    i.FMC_WaitForReady  apm32f0xx_fmc.o
+    0x08000ba8   0x08000ba8   0x00000004   Code   RO         3381    i.GPIO_ClearBit     apm32f0xx_gpio.o
+    0x08000bac   0x08000bac   0x0000008a   Code   RO         3382    i.GPIO_Config       apm32f0xx_gpio.o
+    0x08000c36   0x08000c36   0x00000046   Code   RO         3383    i.GPIO_ConfigPinAF  apm32f0xx_gpio.o
+    0x08000c7c   0x08000c7c   0x00000014   Code   RO         3386    i.GPIO_ReadInputBit  apm32f0xx_gpio.o
+    0x08000c90   0x08000c90   0x00000004   Code   RO         3391    i.GPIO_SetBit       apm32f0xx_gpio.o
+    0x08000c94   0x08000c94   0x00000010   Code   RO         6850    i.HalDriverInit     hal_drivers.o
+    0x08000ca4   0x08000ca4   0x0000001c   Code   RO         7242    i.HalFlashErase     hal_flash.o
+    0x08000cc0   0x08000cc0   0x00000022   Code   RO         7243    i.HalFlashRead      hal_flash.o
+    0x08000ce2   0x08000ce2   0x000000cc   Code   RO         7244    i.HalFlashWrite     hal_flash.o
     0x08000dae   0x08000dae   0x00000002   PAD
-    0x08000db0   0x08000db0   0x00000048   Code   RO         6745    i.HalKeyCallbackRegister  hal_key.o
-    0x08000df8   0x08000df8   0x00000084   Code   RO         6748    i.HalKeyInit        hal_key.o
-    0x08000e7c   0x08000e7c   0x0000019c   Code   RO         6749    i.HalKeyPoll        hal_key.o
-    0x08001018   0x08001018   0x000000bc   Code   RO         6873    i.HalLedBlink       hal_led.o
-    0x080010d4   0x080010d4   0x00000018   Code   RO         6877    i.HalLedInit        hal_led.o
-    0x080010ec   0x080010ec   0x00000024   Code   RO         6878    i.HalLedOnOff       hal_led.o
-    0x08001110   0x08001110   0x0000008c   Code   RO         6879    i.HalLedSet         hal_led.o
-    0x0800119c   0x0800119c   0x0000013c   Code   RO         6880    i.HalLedUpdate      hal_led.o
-    0x080012d8   0x080012d8   0x0000000c   Code   RO         6702    i.Hal_Init          hal_drivers.o
-    0x080012e4   0x080012e4   0x0000006c   Code   RO         6703    i.Hal_ProcessEvent  hal_drivers.o
-    0x08001350   0x08001350   0x00000002   Code   RO         6704    i.Hal_ProcessPoll   hal_drivers.o
-    0x08001352   0x08001352   0x00000002   Code   RO         1025    i.HardFault_Handler  apm32f0xx_int.o
-    0x08001354   0x08001354   0x00000002   Code   RO         1026    i.NMI_Handler       apm32f0xx_int.o
+    0x08000db0   0x08000db0   0x00000048   Code   RO         6894    i.HalKeyCallbackRegister  hal_key.o
+    0x08000df8   0x08000df8   0x00000084   Code   RO         6897    i.HalKeyInit        hal_key.o
+    0x08000e7c   0x08000e7c   0x0000019c   Code   RO         6898    i.HalKeyPoll        hal_key.o
+    0x08001018   0x08001018   0x000000bc   Code   RO         7022    i.HalLedBlink       hal_led.o
+    0x080010d4   0x080010d4   0x00000018   Code   RO         7026    i.HalLedInit        hal_led.o
+    0x080010ec   0x080010ec   0x00000024   Code   RO         7027    i.HalLedOnOff       hal_led.o
+    0x08001110   0x08001110   0x0000008c   Code   RO         7028    i.HalLedSet         hal_led.o
+    0x0800119c   0x0800119c   0x0000013c   Code   RO         7029    i.HalLedUpdate      hal_led.o
+    0x080012d8   0x080012d8   0x0000000c   Code   RO         6851    i.Hal_Init          hal_drivers.o
+    0x080012e4   0x080012e4   0x0000006c   Code   RO         6852    i.Hal_ProcessEvent  hal_drivers.o
+    0x08001350   0x08001350   0x00000002   Code   RO         6853    i.Hal_ProcessPoll   hal_drivers.o
+    0x08001352   0x08001352   0x00000002   Code   RO         1174    i.HardFault_Handler  apm32f0xx_int.o
+    0x08001354   0x08001354   0x00000002   Code   RO         1175    i.NMI_Handler       apm32f0xx_int.o
     0x08001356   0x08001356   0x00000002   PAD
     0x08001358   0x08001358   0x00000014   Code   RO          216    i.NVIC_EnableIRQ    iot_app_optical.o
-    0x0800136c   0x0800136c   0x00000024   Code   RO         3807    i.NVIC_EnableIRQRequest  apm32f0xx_misc.o
-    0x08001390   0x08001390   0x00000078   Code   RO         3809    i.NVIC_SetPriority  apm32f0xx_misc.o
+    0x0800136c   0x0800136c   0x00000024   Code   RO         3956    i.NVIC_EnableIRQRequest  apm32f0xx_misc.o
+    0x08001390   0x08001390   0x00000078   Code   RO         3958    i.NVIC_SetPriority  apm32f0xx_misc.o
     0x08001408   0x08001408   0x00000174   Code   RO          217    i.Optical_ADC_To_Lux  iot_app_optical.o
-    0x0800157c   0x0800157c   0x00000002   Code   RO         1027    i.PendSV_Handler    apm32f0xx_int.o
+    0x0800157c   0x0800157c   0x00000002   Code   RO         1176    i.PendSV_Handler    apm32f0xx_int.o
     0x0800157e   0x0800157e   0x00000002   PAD
-    0x08001580   0x08001580   0x00000010   Code   RO         4045    i.RCM_DisableAPB1PeriphReset  apm32f0xx_rcm.o
-    0x08001590   0x08001590   0x00000010   Code   RO         4047    i.RCM_DisableAPB2PeriphReset  apm32f0xx_rcm.o
-    0x080015a0   0x080015a0   0x00000010   Code   RO         4058    i.RCM_EnableAHBPeriphClock  apm32f0xx_rcm.o
-    0x080015b0   0x080015b0   0x00000010   Code   RO         4060    i.RCM_EnableAPB1PeriphClock  apm32f0xx_rcm.o
-    0x080015c0   0x080015c0   0x00000010   Code   RO         4061    i.RCM_EnableAPB1PeriphReset  apm32f0xx_rcm.o
-    0x080015d0   0x080015d0   0x00000010   Code   RO         4062    i.RCM_EnableAPB2PeriphClock  apm32f0xx_rcm.o
-    0x080015e0   0x080015e0   0x00000010   Code   RO         4063    i.RCM_EnableAPB2PeriphReset  apm32f0xx_rcm.o
-    0x080015f0   0x080015f0   0x00000002   Code   RO         1028    i.SVC_Handler       apm32f0xx_int.o
+    0x08001580   0x08001580   0x00000010   Code   RO         4194    i.RCM_DisableAPB1PeriphReset  apm32f0xx_rcm.o
+    0x08001590   0x08001590   0x00000010   Code   RO         4196    i.RCM_DisableAPB2PeriphReset  apm32f0xx_rcm.o
+    0x080015a0   0x080015a0   0x00000010   Code   RO         4207    i.RCM_EnableAHBPeriphClock  apm32f0xx_rcm.o
+    0x080015b0   0x080015b0   0x00000010   Code   RO         4209    i.RCM_EnableAPB1PeriphClock  apm32f0xx_rcm.o
+    0x080015c0   0x080015c0   0x00000010   Code   RO         4210    i.RCM_EnableAPB1PeriphReset  apm32f0xx_rcm.o
+    0x080015d0   0x080015d0   0x00000010   Code   RO         4211    i.RCM_EnableAPB2PeriphClock  apm32f0xx_rcm.o
+    0x080015e0   0x080015e0   0x00000010   Code   RO         4212    i.RCM_EnableAPB2PeriphReset  apm32f0xx_rcm.o
+    0x080015f0   0x080015f0   0x00000002   Code   RO         1177    i.SVC_Handler       apm32f0xx_int.o
     0x080015f2   0x080015f2   0x00000002   PAD
-    0x080015f4   0x080015f4   0x00000010   Code   RO         1029    i.SysTick_Handler   apm32f0xx_int.o
-    0x08001604   0x08001604   0x000000dc   Code   RO         7125    i.SystemClock48M    system_apm32f0xx.o
-    0x080016e0   0x080016e0   0x00000008   Code   RO         7126    i.SystemClockConfig  system_apm32f0xx.o
-    0x080016e8   0x080016e8   0x00000088   Code   RO         7128    i.SystemInit        system_apm32f0xx.o
+    0x080015f4   0x080015f4   0x00000010   Code   RO         1178    i.SysTick_Handler   apm32f0xx_int.o
+    0x08001604   0x08001604   0x000000dc   Code   RO         7274    i.SystemClock48M    system_apm32f0xx.o
+    0x080016e0   0x080016e0   0x00000008   Code   RO         7275    i.SystemClockConfig  system_apm32f0xx.o
+    0x080016e8   0x080016e8   0x00000088   Code   RO         7277    i.SystemInit        system_apm32f0xx.o
     0x08001770   0x08001770   0x0000003c   Code   RO          218    i.TMR14_IRQHandler  iot_app_optical.o
-    0x080017ac   0x080017ac   0x00000018   Code   RO          617    i.TMR2_IRQHandler   iot_app_display.o
+    0x080017ac   0x080017ac   0x00000018   Code   RO          766    i.TMR2_IRQHandler   iot_app_display.o
     0x080017c4   0x080017c4   0x00000058   Code   RO          219    i.TMR3_IRQHandler   iot_app_optical.o
-    0x0800181c   0x0800181c   0x00000006   Code   RO         5204    i.TMR_ClearStatusFlag  apm32f0xx_tmr.o
+    0x0800181c   0x0800181c   0x00000006   Code   RO         5353    i.TMR_ClearStatusFlag  apm32f0xx_tmr.o
     0x08001822   0x08001822   0x00000002   PAD
-    0x08001824   0x08001824   0x00000098   Code   RO         5218    i.TMR_ConfigTimeBase  apm32f0xx_tmr.o
-    0x080018bc   0x080018bc   0x0000000c   Code   RO         5234    i.TMR_Enable        apm32f0xx_tmr.o
-    0x080018c8   0x080018c8   0x00000008   Code   RO         5242    i.TMR_EnableInterrupt  apm32f0xx_tmr.o
-    0x080018d0   0x080018d0   0x0000000c   Code   RO         5243    i.TMR_EnableMasterSlaveMode  apm32f0xx_tmr.o
-    0x080018dc   0x080018dc   0x0000000e   Code   RO         5245    i.TMR_EnablePWMOutputs  apm32f0xx_tmr.o
+    0x08001824   0x08001824   0x00000098   Code   RO         5367    i.TMR_ConfigTimeBase  apm32f0xx_tmr.o
+    0x080018bc   0x080018bc   0x0000000c   Code   RO         5383    i.TMR_Enable        apm32f0xx_tmr.o
+    0x080018c8   0x080018c8   0x00000008   Code   RO         5391    i.TMR_EnableInterrupt  apm32f0xx_tmr.o
+    0x080018d0   0x080018d0   0x0000000c   Code   RO         5392    i.TMR_EnableMasterSlaveMode  apm32f0xx_tmr.o
+    0x080018dc   0x080018dc   0x0000000e   Code   RO         5394    i.TMR_EnablePWMOutputs  apm32f0xx_tmr.o
     0x080018ea   0x080018ea   0x00000002   PAD
-    0x080018ec   0x080018ec   0x000000cc   Code   RO         5254    i.TMR_OC1Config     apm32f0xx_tmr.o
-    0x080019b8   0x080019b8   0x00000014   Code   RO         5258    i.TMR_OC1PreloadConfig  apm32f0xx_tmr.o
-    0x080019cc   0x080019cc   0x000000c8   Code   RO         5259    i.TMR_OC2Config     apm32f0xx_tmr.o
-    0x08001a94   0x08001a94   0x00000018   Code   RO         5263    i.TMR_OC2PreloadConfig  apm32f0xx_tmr.o
-    0x08001aac   0x08001aac   0x000000c8   Code   RO         5264    i.TMR_OC3Config     apm32f0xx_tmr.o
-    0x08001b74   0x08001b74   0x00000014   Code   RO         5268    i.TMR_OC3PreloadConfig  apm32f0xx_tmr.o
-    0x08001b88   0x08001b88   0x00000014   Code   RO         5288    i.TMR_SelectOutputTrigger  apm32f0xx_tmr.o
-    0x08001b9c   0x08001b9c   0x00000004   Code   RO         5292    i.TMR_SetCompare1   apm32f0xx_tmr.o
-    0x08001ba0   0x08001ba0   0x00000014   Code   RO         6281    i.WWDT_Reset        apm32f0xx_wwdt.o
-    0x08001bb4   0x08001bb4   0x0000001c   Code   RO         4821    i.__ARM_common_switch8  apm32f0xx_rtc.o
-    0x08001bd0   0x08001bd0   0x00000006   Code   RO         1072    i.__set_PRIMASK     osal.o
-    0x08001bd6   0x08001bd6   0x00000006   Code   RO         1310    i.__set_PRIMASK     osal_memory.o
-    0x08001bdc   0x08001bdc   0x00000006   Code   RO         1363    i.__set_PRIMASK     osal_timers.o
-    0x08001be2   0x08001be2   0x00000006   Code   RO         6938    i.__set_PRIMASK     hal_nixietube.o
+    0x080018ec   0x080018ec   0x000000cc   Code   RO         5403    i.TMR_OC1Config     apm32f0xx_tmr.o
+    0x080019b8   0x080019b8   0x00000014   Code   RO         5407    i.TMR_OC1PreloadConfig  apm32f0xx_tmr.o
+    0x080019cc   0x080019cc   0x000000c8   Code   RO         5408    i.TMR_OC2Config     apm32f0xx_tmr.o
+    0x08001a94   0x08001a94   0x00000018   Code   RO         5412    i.TMR_OC2PreloadConfig  apm32f0xx_tmr.o
+    0x08001aac   0x08001aac   0x000000c8   Code   RO         5413    i.TMR_OC3Config     apm32f0xx_tmr.o
+    0x08001b74   0x08001b74   0x00000014   Code   RO         5417    i.TMR_OC3PreloadConfig  apm32f0xx_tmr.o
+    0x08001b88   0x08001b88   0x00000014   Code   RO         5437    i.TMR_SelectOutputTrigger  apm32f0xx_tmr.o
+    0x08001b9c   0x08001b9c   0x00000004   Code   RO         5441    i.TMR_SetCompare1   apm32f0xx_tmr.o
+    0x08001ba0   0x08001ba0   0x00000014   Code   RO         6430    i.WWDT_Reset        apm32f0xx_wwdt.o
+    0x08001bb4   0x08001bb4   0x0000001c   Code   RO         4970    i.__ARM_common_switch8  apm32f0xx_rtc.o
+    0x08001bd0   0x08001bd0   0x00000006   Code   RO         1221    i.__set_PRIMASK     osal.o
+    0x08001bd6   0x08001bd6   0x00000006   Code   RO         1459    i.__set_PRIMASK     osal_memory.o
+    0x08001bdc   0x08001bdc   0x00000006   Code   RO         1512    i.__set_PRIMASK     osal_timers.o
+    0x08001be2   0x08001be2   0x00000006   Code   RO         7087    i.__set_PRIMASK     hal_nixietube.o
     0x08001be8   0x08001be8   0x0000008c   Code   RO          220    i.adc_filter        iot_app_optical.o
-    0x08001c74   0x08001c74   0x00000048   Code   RO         1546    i.calcChkB          osal_nv.o
-    0x08001cbc   0x08001cbc   0x0000004e   Code   RO         1547    i.calcChkF          osal_nv.o
+    0x08001c74   0x08001c74   0x00000048   Code   RO         1695    i.calcChkB          osal_nv.o
+    0x08001cbc   0x08001cbc   0x0000004e   Code   RO         1696    i.calcChkF          osal_nv.o
     0x08001d0a   0x08001d0a   0x00000002   PAD
-    0x08001d0c   0x08001d0c   0x000001b4   Code   RO         1548    i.compactPage       osal_nv.o
-    0x08001ec0   0x08001ec0   0x00000024   Code   RO          956    i.delay             main.o
-    0x08001ee4   0x08001ee4   0x0000002c   Code   RO         1549    i.erasePage         osal_nv.o
-    0x08001f10   0x08001f10   0x0000004c   Code   RO         1550    i.findItem          osal_nv.o
-    0x08001f5c   0x08001f5c   0x00000004   Code   RO         6678    i.halAssertHandler  hal_assert.o
-    0x08001f60   0x08001f60   0x00000064   Code   RO         6942    i.hal_nixietube_digit_left  hal_nixietube.o
-    0x08001fc4   0x08001fc4   0x00000064   Code   RO         6943    i.hal_nixietube_digit_right  hal_nixietube.o
-    0x08002028   0x08002028   0x00000024   Code   RO         6944    i.hal_nixietube_frame_build_begin  hal_nixietube.o
-    0x0800204c   0x0800204c   0x00000030   Code   RO         6945    i.hal_nixietube_frame_build_end  hal_nixietube.o
-    0x0800207c   0x0800207c   0x00000050   Code   RO         6946    i.hal_nixietube_frame_commit_if_ready  hal_nixietube.o
-    0x080020cc   0x080020cc   0x00000140   Code   RO         6947    i.hal_nixietube_init  hal_nixietube.o
-    0x0800220c   0x0800220c   0x0000000c   Code   RO         6948    i.hal_nixietube_mode_set  hal_nixietube.o
-    0x08002218   0x08002218   0x0000004c   Code   RO         6949    i.hal_nixietube_next_set  hal_nixietube.o
-    0x08002264   0x08002264   0x0000035c   Code   RO         6950    i.hal_nixietube_scan  hal_nixietube.o
-    0x080025c0   0x080025c0   0x0000001a   Code   RO         6951    i.hal_nixietube_set_alphabet  hal_nixietube.o
-    0x080025da   0x080025da   0x0000001a   Code   RO         6952    i.hal_nixietube_set_digit  hal_nixietube.o
-    0x080025f4   0x080025f4   0x00000038   Code   RO         6953    i.hal_nixietube_set_flash_enable  hal_nixietube.o
-    0x0800262c   0x0800262c   0x00000030   Code   RO         6954    i.hal_nixietube_set_global_enable  hal_nixietube.o
-    0x0800265c   0x0800265c   0x0000000c   Code   RO         6955    i.hal_nixietube_set_left_area_flash_enable  hal_nixietube.o
-    0x08002668   0x08002668   0x0000000c   Code   RO         6956    i.hal_nixietube_set_right_area_flash_enable  hal_nixietube.o
-    0x08002674   0x08002674   0x0000001a   Code   RO         6957    i.hal_nixietube_set_sign  hal_nixietube.o
-    0x0800268e   0x0800268e   0x000000b6   Code   RO         6959    i.hal_nixietube_string  hal_nixietube.o
-    0x08002744   0x08002744   0x000000c8   Code   RO         6960    i.hal_nixietube_string_by_area  hal_nixietube.o
-    0x0800280c   0x0800280c   0x00000002   Code   RO         1551    i.hotItemUpdate     osal_nv.o
+    0x08001d0c   0x08001d0c   0x000001b4   Code   RO         1697    i.compactPage       osal_nv.o
+    0x08001ec0   0x08001ec0   0x00000024   Code   RO         1105    i.delay             main.o
+    0x08001ee4   0x08001ee4   0x0000002c   Code   RO         1698    i.erasePage         osal_nv.o
+    0x08001f10   0x08001f10   0x0000004c   Code   RO         1699    i.findItem          osal_nv.o
+    0x08001f5c   0x08001f5c   0x00000004   Code   RO         6827    i.halAssertHandler  hal_assert.o
+    0x08001f60   0x08001f60   0x00000064   Code   RO         7091    i.hal_nixietube_digit_left  hal_nixietube.o
+    0x08001fc4   0x08001fc4   0x00000064   Code   RO         7092    i.hal_nixietube_digit_right  hal_nixietube.o
+    0x08002028   0x08002028   0x00000024   Code   RO         7093    i.hal_nixietube_frame_build_begin  hal_nixietube.o
+    0x0800204c   0x0800204c   0x00000030   Code   RO         7094    i.hal_nixietube_frame_build_end  hal_nixietube.o
+    0x0800207c   0x0800207c   0x00000050   Code   RO         7095    i.hal_nixietube_frame_commit_if_ready  hal_nixietube.o
+    0x080020cc   0x080020cc   0x00000140   Code   RO         7096    i.hal_nixietube_init  hal_nixietube.o
+    0x0800220c   0x0800220c   0x0000000c   Code   RO         7097    i.hal_nixietube_mode_set  hal_nixietube.o
+    0x08002218   0x08002218   0x0000004c   Code   RO         7098    i.hal_nixietube_next_set  hal_nixietube.o
+    0x08002264   0x08002264   0x0000035c   Code   RO         7099    i.hal_nixietube_scan  hal_nixietube.o
+    0x080025c0   0x080025c0   0x0000001a   Code   RO         7100    i.hal_nixietube_set_alphabet  hal_nixietube.o
+    0x080025da   0x080025da   0x0000001a   Code   RO         7101    i.hal_nixietube_set_digit  hal_nixietube.o
+    0x080025f4   0x080025f4   0x00000038   Code   RO         7102    i.hal_nixietube_set_flash_enable  hal_nixietube.o
+    0x0800262c   0x0800262c   0x00000030   Code   RO         7103    i.hal_nixietube_set_global_enable  hal_nixietube.o
+    0x0800265c   0x0800265c   0x0000000c   Code   RO         7104    i.hal_nixietube_set_left_area_flash_enable  hal_nixietube.o
+    0x08002668   0x08002668   0x0000000c   Code   RO         7105    i.hal_nixietube_set_right_area_flash_enable  hal_nixietube.o
+    0x08002674   0x08002674   0x0000001a   Code   RO         7106    i.hal_nixietube_set_sign  hal_nixietube.o
+    0x0800268e   0x0800268e   0x000000b6   Code   RO         7108    i.hal_nixietube_string  hal_nixietube.o
+    0x08002744   0x08002744   0x000000c8   Code   RO         7109    i.hal_nixietube_string_by_area  hal_nixietube.o
+    0x0800280c   0x0800280c   0x00000002   Code   RO         1700    i.hotItemUpdate     osal_nv.o
     0x0800280e   0x0800280e   0x00000002   PAD
-    0x08002810   0x08002810   0x00000130   Code   RO         1552    i.initItem          osal_nv.o
-    0x08002940   0x08002940   0x0000012c   Code   RO         1553    i.initNV            osal_nv.o
-    0x08002a6c   0x08002a6c   0x00000158   Code   RO         1554    i.initPage          osal_nv.o
-    0x08002bc4   0x08002bc4   0x00000144   Code   RO         6364    i.init_system_clk   iot_driver_clock.o
-    0x08002d08   0x08002d08   0x00000054   Code   RO         6366    i.init_systick_with_no_interrupt  iot_driver_clock.o
+    0x08002810   0x08002810   0x00000130   Code   RO         1701    i.initItem          osal_nv.o
+    0x08002940   0x08002940   0x0000012c   Code   RO         1702    i.initNV            osal_nv.o
+    0x08002a6c   0x08002a6c   0x00000158   Code   RO         1703    i.initPage          osal_nv.o
+    0x08002bc4   0x08002bc4   0x00000144   Code   RO         6513    i.init_system_clk   iot_driver_clock.o
+    0x08002d08   0x08002d08   0x00000054   Code   RO         6515    i.init_systick_with_no_interrupt  iot_driver_clock.o
     0x08002d5c   0x08002d5c   0x00000016   Code   RO            3    i.iot_app_data_flash_erase  iot_app_common_data.o
     0x08002d72   0x08002d72   0x00000002   PAD
     0x08002d74   0x08002d74   0x00000184   Code   RO            4    i.iot_app_data_flash_restore  iot_app_common_data.o
     0x08002ef8   0x08002ef8   0x000000e4   Code   RO            5    i.iot_app_data_flash_store  iot_app_common_data.o
     0x08002fdc   0x08002fdc   0x00000078   Code   RO            6    i.iot_app_data_to_display_string  iot_app_common_data.o
-    0x08003054   0x08003054   0x0000026c   Code   RO          618    i.iot_app_display_function_area_detection_mode  iot_app_display.o
-    0x080032c0   0x080032c0   0x000001fc   Code   RO          619    i.iot_app_display_function_auto_set_threshold  iot_app_display.o
-    0x080034bc   0x080034bc   0x000000f0   Code   RO          620    i.iot_app_display_function_lock  iot_app_display.o
-    0x080035ac   0x080035ac   0x00000088   Code   RO          621    i.iot_app_display_function_mega  iot_app_display.o
-    0x08003634   0x08003634   0x000000d0   Code   RO          622    i.iot_app_display_function_menu  iot_app_display.o
-    0x08003704   0x08003704   0x000000c4   Code   RO          623    i.iot_app_display_function_peak_reduction  iot_app_display.o
-    0x080037c8   0x080037c8   0x000001a4   Code   RO          624    i.iot_app_display_function_set_default  iot_app_display.o
-    0x0800396c   0x0800396c   0x00000108   Code   RO          625    i.iot_app_display_function_set_outmode  iot_app_display.o
-    0x08003a74   0x08003a74   0x00000100   Code   RO          626    i.iot_app_display_function_threshold_value  iot_app_display.o
-    0x08003b74   0x08003b74   0x00000098   Code   RO          627    i.iot_app_display_hold_key_set_value_calculate_stage  iot_app_display.o
-    0x08003c0c   0x08003c0c   0x00000064   Code   RO          628    i.iot_app_display_init  iot_app_display.o
-    0x08003c70   0x08003c70   0x00000248   Code   RO          629    i.iot_app_display_key_callback  iot_app_display.o
-    0x08003eb8   0x08003eb8   0x00000024   Code   RO          630    i.iot_app_display_nixietube_flash_stop  iot_app_display.o
-    0x08003edc   0x08003edc   0x000000a4   Code   RO          631    i.iot_app_display_poll  iot_app_display.o
-    0x08003f80   0x08003f80   0x00000b24   Code   RO          632    i.iot_app_display_process_event  iot_app_display.o
-    0x08004aa4   0x08004aa4   0x0000005c   Code   RO          633    i.iot_app_display_timer_pwm_init_nixietube_scan  iot_app_display.o
-    0x08004b00   0x08004b00   0x00000ab8   Code   RO          536    i.iot_app_menu_create_all_item  iot_app_menu_item.o
-    0x080055b8   0x080055b8   0x00000048   Code   RO          537    i.iot_app_menu_designative_menu  iot_app_menu_item.o
-    0x08005600   0x08005600   0x00000074   Code   RO          538    i.iot_app_menu_enter_child_menu  iot_app_menu_item.o
-    0x08005674   0x08005674   0x0000000c   Code   RO          539    i.iot_app_menu_is_active  iot_app_menu_item.o
-    0x08005680   0x08005680   0x00000038   Code   RO          634    i.iot_app_menu_item_end_cb_enter  iot_app_display.o
-    0x080056b8   0x080056b8   0x0000001c   Code   RO          635    i.iot_app_menu_item_end_cb_exit  iot_app_display.o
-    0x080056d4   0x080056d4   0x0000003c   Code   RO          636    i.iot_app_menu_item_end_end_cb_enter  iot_app_display.o
-    0x08005710   0x08005710   0x00000040   Code   RO          637    i.iot_app_menu_item_end_end_cb_exit  iot_app_display.o
-    0x08005750   0x08005750   0x00000024   Code   RO          540    i.iot_app_menu_item_init  iot_app_menu_item.o
-    0x08005774   0x08005774   0x00000020   Code   RO          638    i.iot_app_menu_item_level_1_cb_click_key  iot_app_display.o
-    0x08005794   0x08005794   0x00000020   Code   RO          639    i.iot_app_menu_item_level_2_cb_click_key  iot_app_display.o
-    0x080057b4   0x080057b4   0x000000a0   Code   RO          640    i.iot_app_menu_item_level_3_cb_click_key  iot_app_display.o
-    0x08005854   0x08005854   0x000001b0   Code   RO          641    i.iot_app_menu_item_level_4_cb_click_key  iot_app_display.o
-    0x08005a04   0x08005a04   0x00000098   Code   RO          643    i.iot_app_menu_item_normal_cb_enter  iot_app_display.o
-    0x08005a9c   0x08005a9c   0x0000000a   Code   RO          644    i.iot_app_menu_item_normal_cb_exit  iot_app_display.o
-    0x08005aa6   0x08005aa6   0x00000030   Code   RO          646    i.iot_app_menu_item_root_cb_hold_key  iot_app_display.o
-    0x08005ad6   0x08005ad6   0x00000002   PAD
-    0x08005ad8   0x08005ad8   0x0000007c   Code   RO          647    i.iot_app_menu_item_set_att_cb_click_key  iot_app_display.o
-    0x08005b54   0x08005b54   0x00000038   Code   RO          648    i.iot_app_menu_item_set_att_cb_enter  iot_app_display.o
-    0x08005b8c   0x08005b8c   0x00000024   Code   RO          649    i.iot_app_menu_item_set_att_cb_exit  iot_app_display.o
-    0x08005bb0   0x08005bb0   0x000000b4   Code   RO          650    i.iot_app_menu_item_set_att_cb_hold_key  iot_app_display.o
-    0x08005c64   0x08005c64   0x0000000c   Code   RO          651    i.iot_app_menu_item_set_att_cb_release_key  iot_app_display.o
-    0x08005c70   0x08005c70   0x0000005c   Code   RO          652    i.iot_app_menu_item_set_sta_cb_click_key  iot_app_display.o
-    0x08005ccc   0x08005ccc   0x00000040   Code   RO          653    i.iot_app_menu_item_set_sta_cb_enter  iot_app_display.o
-    0x08005d0c   0x08005d0c   0x00000024   Code   RO          654    i.iot_app_menu_item_set_sta_cb_exit  iot_app_display.o
-    0x08005d30   0x08005d30   0x00000016   Code   RO          655    i.iot_app_menu_item_set_sta_cb_hold_key  iot_app_display.o
-    0x08005d46   0x08005d46   0x00000002   PAD
-    0x08005d48   0x08005d48   0x00000020   Code   RO          656    i.iot_app_menu_item_set_sta_cb_release_key  iot_app_display.o
-    0x08005d68   0x08005d68   0x00000014   Code   RO          657    i.iot_app_menu_item_setting_power_child_cb_click_key  iot_app_display.o
-    0x08005d7c   0x08005d7c   0x0000009c   Code   RO          658    i.iot_app_menu_item_stg_disp_acct_cb_enter  iot_app_display.o
-    0x08005e18   0x08005e18   0x0000001c   Code   RO          659    i.iot_app_menu_item_stg_disp_acct_cb_exit  iot_app_display.o
-    0x08005e34   0x08005e34   0x00000028   Code   RO          660    i.iot_app_menu_item_stg_disp_cb_enter  iot_app_display.o
-    0x08005e5c   0x08005e5c   0x00000014   Code   RO          661    i.iot_app_menu_item_stg_disp_cb_exit  iot_app_display.o
-    0x08005e70   0x08005e70   0x00000078   Code   RO          662    i.iot_app_menu_item_stg_disp_rev_cb_enter  iot_app_display.o
-    0x08005ee8   0x08005ee8   0x0000001c   Code   RO          663    i.iot_app_menu_item_stg_disp_rev_cb_exit  iot_app_display.o
-    0x08005f04   0x08005f04   0x00000020   Code   RO          664    i.iot_app_menu_item_stg_fun_cb_enter  iot_app_display.o
-    0x08005f24   0x08005f24   0x00000002   Code   RO          665    i.iot_app_menu_item_stg_fun_cb_exit  iot_app_display.o
-    0x08005f26   0x08005f26   0x00000002   PAD
-    0x08005f28   0x08005f28   0x0000006c   Code   RO          666    i.iot_app_menu_item_stg_fun_dtec_cb_enter  iot_app_display.o
-    0x08005f94   0x08005f94   0x0000001c   Code   RO          667    i.iot_app_menu_item_stg_fun_dtec_cb_exit  iot_app_display.o
-    0x08005fb0   0x08005fb0   0x00000020   Code   RO          668    i.iot_app_menu_item_stg_sys_cb_enter  iot_app_display.o
-    0x08005fd0   0x08005fd0   0x00000002   Code   RO          669    i.iot_app_menu_item_stg_sys_cb_exit  iot_app_display.o
-    0x08005fd2   0x08005fd2   0x00000002   PAD
-    0x08005fd4   0x08005fd4   0x00000070   Code   RO          541    i.iot_app_menu_return_parent_menu  iot_app_menu_item.o
-    0x08006044   0x08006044   0x0000001c   Code   RO          542    i.iot_app_menu_start  iot_app_menu_item.o
-    0x08006060   0x08006060   0x0000001c   Code   RO          543    i.iot_app_menu_stop  iot_app_menu_item.o
-    0x0800607c   0x0800607c   0x00000088   Code   RO          544    i.iot_app_menu_switch_next  iot_app_menu_item.o
-    0x08006104   0x08006104   0x0000008c   Code   RO          545    i.iot_app_menu_switch_prev  iot_app_menu_item.o
-    0x08006190   0x08006190   0x000000b4   Code   RO          222    i.iot_app_optical_adc_init  iot_app_optical.o
-    0x08006244   0x08006244   0x0000017c   Code   RO          223    i.iot_app_optical_auto_adjust_intensity  iot_app_optical.o
-    0x080063c0   0x080063c0   0x00000038   Code   RO          224    i.iot_app_optical_get_peak_reduction_target  iot_app_optical.o
-    0x080063f8   0x080063f8   0x00000034   Code   RO          225    i.iot_app_optical_get_peak_reduction_tolerance  iot_app_optical.o
-    0x0800642c   0x0800642c   0x0000007c   Code   RO          226    i.iot_app_optical_init  iot_app_optical.o
-    0x080064a8   0x080064a8   0x00000154   Code   RO          227    i.iot_app_optical_key_callback  iot_app_optical.o
-    0x080065fc   0x080065fc   0x00000012   Code   RO          228    i.iot_app_optical_peak_abs_diff_u16  iot_app_optical.o
-    0x0800660e   0x0800660e   0x00000002   PAD
-    0x08006610   0x08006610   0x00000044   Code   RO          229    i.iot_app_optical_peak_apply_att  iot_app_optical.o
-    0x08006654   0x08006654   0x00000060   Code   RO          230    i.iot_app_optical_peak_cancel  iot_app_optical.o
-    0x080066b4   0x080066b4   0x00000238   Code   RO          231    i.iot_app_optical_peak_decide  iot_app_optical.o
-    0x080068ec   0x080068ec   0x000000b8   Code   RO          232    i.iot_app_optical_peak_finish  iot_app_optical.o
-    0x080069a4   0x080069a4   0x00000050   Code   RO          233    i.iot_app_optical_peak_gain_build  iot_app_optical.o
-    0x080069f4   0x080069f4   0x0000000c   Code   RO          234    i.iot_app_optical_peak_gain_clear  iot_app_optical.o
-    0x08006a00   0x08006a00   0x00000030   Code   RO          235    i.iot_app_optical_peak_get_lux_tolerance  iot_app_optical.o
-    0x08006a30   0x08006a30   0x00000040   Code   RO          236    i.iot_app_optical_peak_get_saturation_lux  iot_app_optical.o
-    0x08006a70   0x08006a70   0x00000048   Code   RO          237    i.iot_app_optical_peak_get_target_lux  iot_app_optical.o
-    0x08006ab8   0x08006ab8   0x00000018   Code   RO          238    i.iot_app_optical_peak_limit_att  iot_app_optical.o
-    0x08006ad0   0x08006ad0   0x00000028   Code   RO          239    i.iot_app_optical_peak_median3  iot_app_optical.o
-    0x08006af8   0x08006af8   0x000000b4   Code   RO          240    i.iot_app_optical_peak_predict_att  iot_app_optical.o
-    0x08006bac   0x08006bac   0x000000ac   Code   RO          241    i.iot_app_optical_peak_reduction_enable  iot_app_optical.o
-    0x08006c58   0x08006c58   0x000000d0   Code   RO          242    i.iot_app_optical_peak_reduction_process  iot_app_optical.o
-    0x08006d28   0x08006d28   0x00000026   Code   RO          243    i.iot_app_optical_peak_span3  iot_app_optical.o
-    0x08006d4e   0x08006d4e   0x00000002   PAD
-    0x08006d50   0x08006d50   0x00000044   Code   RO          244    i.iot_app_optical_peak_update_best  iot_app_optical.o
-    0x08006d94   0x08006d94   0x00000038   Code   RO          245    i.iot_app_optical_poll  iot_app_optical.o
-    0x08006dcc   0x08006dcc   0x000000b0   Code   RO          246    i.iot_app_optical_process_event  iot_app_optical.o
-    0x08006e7c   0x08006e7c   0x0000008c   Code   RO          247    i.iot_app_optical_set_att  iot_app_optical.o
-    0x08006f08   0x08006f08   0x000000b0   Code   RO          248    i.iot_app_optical_set_mode  iot_app_optical.o
-    0x08006fb8   0x08006fb8   0x00000138   Code   RO          249    i.iot_app_optical_timer_init_att_period  iot_app_optical.o
-    0x080070f0   0x080070f0   0x00000088   Code   RO          250    i.iot_app_optical_timer_init_att_pwm  iot_app_optical.o
-    0x08007178   0x08007178   0x0000000c   Code   RO         6367    i.iot_driver_clock_init  iot_driver_clock.o
-    0x08007184   0x08007184   0x000000ac   Code   RO         6368    i.iot_driver_clock_update_osal_time  iot_driver_clock.o
-    0x08007230   0x08007230   0x00000058   Code   RO         6337    i.iot_driver_gpio_init_input  iot_driver_gpio.o
-    0x08007288   0x08007288   0x0000005c   Code   RO         6338    i.iot_driver_gpio_init_output  iot_driver_gpio.o
-    0x080072e4   0x080072e4   0x0000002c   Code   RO          957    i.main              main.o
-    0x08007310   0x08007310   0x0000000e   Code   RO          251    i.optical_abs_diff_u32  iot_app_optical.o
-    0x0800731e   0x0800731e   0x00000002   PAD
-    0x08007320   0x08007320   0x00000054   Code   RO          252    i.optical_apply_peak_gain  iot_app_optical.o
-    0x08007374   0x08007374   0x00000038   Code   RO          253    i.optical_delta_adc_to_lux_raw  iot_app_optical.o
-    0x080073ac   0x080073ac   0x000000c8   Code   RO          254    i.optical_display_adc_smooth  iot_app_optical.o
-    0x08007474   0x08007474   0x00000030   Code   RO          255    i.optical_get_output_hys_lux  iot_app_optical.o
-    0x080074a4   0x080074a4   0x00000040   Code   RO          256    i.optical_lux_limit_and_offset  iot_app_optical.o
-    0x080074e4   0x080074e4   0x00000274   Code   RO          257    i.optical_output_control_update  iot_app_optical.o
-    0x08007758   0x08007758   0x00000068   Code   RO          258    i.optical_output_set  iot_app_optical.o
-    0x080077c0   0x080077c0   0x0000003c   Code   RO          259    i.optical_update_lux_from_delta_adc  iot_app_optical.o
-    0x080077fc   0x080077fc   0x00000060   Code   RO         1364    i.osalAddTimer      osal_timers.o
-    0x0800785c   0x0800785c   0x00000048   Code   RO         1452    i.osalClockUpdate   osal_clock.o
-    0x080078a4   0x080078a4   0x0000000a   Code   RO         1365    i.osalDeleteTimer   osal_timers.o
-    0x080078ae   0x080078ae   0x00000002   PAD
-    0x080078b0   0x080078b0   0x00000024   Code   RO         1366    i.osalFindTimer     osal_timers.o
-    0x080078d4   0x080078d4   0x00000038   Code   RO          487    i.osalInitTasks     iot_app_osal.o
-    0x0800790c   0x0800790c   0x0000000c   Code   RO          488    i.osalPoll          iot_app_osal.o
-    0x08007918   0x08007918   0x0000001a   Code   RO         1453    i.osalTimeUpdate    osal_clock.o
-    0x08007932   0x08007932   0x00000002   PAD
-    0x08007934   0x08007934   0x0000000c   Code   RO         1367    i.osalTimerInit     osal_timers.o
-    0x08007940   0x08007940   0x000000d0   Code   RO         1368    i.osalTimerUpdate   osal_timers.o
-    0x08007a10   0x08007a10   0x0000000c   Code   RO         1369    i.osal_GetSystemClock  osal_timers.o
-    0x08007a1c   0x08007a1c   0x00000048   Code   RO         1078    i.osal_clear_event  osal.o
-    0x08007a64   0x08007a64   0x00000036   Code   RO         1370    i.osal_get_timeoutEx  osal_timers.o
-    0x08007a9a   0x08007a9a   0x00000002   PAD
-    0x08007a9c   0x08007a9c   0x00000020   Code   RO         1079    i.osal_init_system  osal.o
-    0x08007abc   0x08007abc   0x0000001a   Code   RO         1080    i.osal_int_disable  osal.o
-    0x08007ad6   0x08007ad6   0x0000001a   Code   RO         1081    i.osal_int_enable   osal.o
-    0x08007af0   0x08007af0   0x00000108   Code   RO         1311    i.osal_mem_alloc    osal_memory.o
-    0x08007bf8   0x08007bf8   0x00000068   Code   RO         1312    i.osal_mem_free     osal_memory.o
-    0x08007c60   0x08007c60   0x00000044   Code   RO         1313    i.osal_mem_init     osal_memory.o
-    0x08007ca4   0x08007ca4   0x00000048   Code   RO         1314    i.osal_mem_kick     osal_memory.o
-    0x08007cec   0x08007cec   0x00000014   Code   RO         1087    i.osal_memset       osal.o
-    0x08007d00   0x08007d00   0x00000028   Code   RO         1089    i.osal_msg_deallocate  osal.o
-    0x08007d28   0x08007d28   0x0000004a   Code   RO         1093    i.osal_msg_extract  osal.o
-    0x08007d72   0x08007d72   0x00000002   PAD
-    0x08007d74   0x08007d74   0x0000007c   Code   RO         1096    i.osal_msg_receive  osal.o
-    0x08007df0   0x08007df0   0x0000000a   Code   RO         1556    i.osal_nv_init      osal_nv.o
-    0x08007dfa   0x08007dfa   0x00000002   PAD
-    0x08007dfc   0x08007dfc   0x00000040   Code   RO         1557    i.osal_nv_item_init  osal_nv.o
-    0x08007e3c   0x08007e3c   0x00000034   Code   RO         1559    i.osal_nv_read      osal_nv.o
-    0x08007e70   0x08007e70   0x00000230   Code   RO         1560    i.osal_nv_write     osal_nv.o
-    0x080080a0   0x080080a0   0x000000b4   Code   RO         1100    i.osal_run_system   osal.o
-    0x08008154   0x08008154   0x00000048   Code   RO         1102    i.osal_set_event    osal.o
-    0x0800819c   0x0800819c   0x0000003a   Code   RO         1371    i.osal_start_reload_timer  osal_timers.o
-    0x080081d6   0x080081d6   0x00000008   Code   RO         1103    i.osal_start_system  osal.o
-    0x080081de   0x080081de   0x00000034   Code   RO         1372    i.osal_start_timerEx  osal_timers.o
-    0x08008212   0x08008212   0x0000003c   Code   RO         1373    i.osal_stop_timerEx  osal_timers.o
-    0x0800824e   0x0800824e   0x00000026   Code   RO         1561    i.setChk            osal_nv.o
-    0x08008274   0x08008274   0x00000078   Code   RO         1562    i.setItem           osal_nv.o
-    0x080082ec   0x080082ec   0x00000028   Code   RO         1563    i.setPageUse        osal_nv.o
-    0x08008314   0x08008314   0x000000d6   Code   RO         1564    i.writeBuf          osal_nv.o
-    0x080083ea   0x080083ea   0x00000002   PAD
-    0x080083ec   0x080083ec   0x00000160   Code   RO         1565    i.writeItem         osal_nv.o
-    0x0800854c   0x0800854c   0x00000024   Code   RO         1566    i.writeWord         osal_nv.o
-    0x08008570   0x08008570   0x00000024   Code   RO         1567    i.writeWordH        osal_nv.o
-    0x08008594   0x08008594   0x00000026   Code   RO         1568    i.writeWordM        osal_nv.o
-    0x080085ba   0x080085ba   0x000000ee   Code   RO         1569    i.xferBuf           osal_nv.o
-    0x080086a8   0x080086a8   0x00000050   Data   RO            7    .constdata          iot_app_common_data.o
-    0x080086f8   0x080086f8   0x0000000d   Data   RO          489    .constdata          iot_app_osal.o
-    0x08008705   0x08008705   0x00000003   PAD
-    0x08008708   0x08008708   0x0000003c   Data   RO          670    .constdata          iot_app_display.o
-    0x08008744   0x08008744   0x00000084   Data   RO         6962    .constdata          hal_nixietube.o
-    0x080087c8   0x080087c8   0x00000020   Data   RO         7412    Region$$Table       anon$$obj.o
+    0x08003054   0x08003054   0x0000026c   Code   RO          767    i.iot_app_display_function_area_detection_mode  iot_app_display.o
+    0x080032c0   0x080032c0   0x000001fc   Code   RO          768    i.iot_app_display_function_auto_set_threshold  iot_app_display.o
+    0x080034bc   0x080034bc   0x000000f0   Code   RO          769    i.iot_app_display_function_lock  iot_app_display.o
+    0x080035ac   0x080035ac   0x00000088   Code   RO          770    i.iot_app_display_function_mega  iot_app_display.o
+    0x08003634   0x08003634   0x000000d0   Code   RO          771    i.iot_app_display_function_menu  iot_app_display.o
+    0x08003704   0x08003704   0x000000c0   Code   RO          772    i.iot_app_display_function_peak_reduction  iot_app_display.o
+    0x080037c4   0x080037c4   0x000001a4   Code   RO          773    i.iot_app_display_function_set_default  iot_app_display.o
+    0x08003968   0x08003968   0x00000108   Code   RO          774    i.iot_app_display_function_set_outmode  iot_app_display.o
+    0x08003a70   0x08003a70   0x00000100   Code   RO          775    i.iot_app_display_function_threshold_value  iot_app_display.o
+    0x08003b70   0x08003b70   0x00000098   Code   RO          776    i.iot_app_display_hold_key_set_value_calculate_stage  iot_app_display.o
+    0x08003c08   0x08003c08   0x00000064   Code   RO          777    i.iot_app_display_init  iot_app_display.o
+    0x08003c6c   0x08003c6c   0x00000248   Code   RO          778    i.iot_app_display_key_callback  iot_app_display.o
+    0x08003eb4   0x08003eb4   0x00000024   Code   RO          779    i.iot_app_display_nixietube_flash_stop  iot_app_display.o
+    0x08003ed8   0x08003ed8   0x000000a4   Code   RO          780    i.iot_app_display_poll  iot_app_display.o
+    0x08003f7c   0x08003f7c   0x00000b1c   Code   RO          781    i.iot_app_display_process_event  iot_app_display.o
+    0x08004a98   0x08004a98   0x0000005c   Code   RO          782    i.iot_app_display_timer_pwm_init_nixietube_scan  iot_app_display.o
+    0x08004af4   0x08004af4   0x00000ab8   Code   RO          685    i.iot_app_menu_create_all_item  iot_app_menu_item.o
+    0x080055ac   0x080055ac   0x00000048   Code   RO          686    i.iot_app_menu_designative_menu  iot_app_menu_item.o
+    0x080055f4   0x080055f4   0x00000074   Code   RO          687    i.iot_app_menu_enter_child_menu  iot_app_menu_item.o
+    0x08005668   0x08005668   0x0000000c   Code   RO          688    i.iot_app_menu_is_active  iot_app_menu_item.o
+    0x08005674   0x08005674   0x00000038   Code   RO          783    i.iot_app_menu_item_end_cb_enter  iot_app_display.o
+    0x080056ac   0x080056ac   0x0000001c   Code   RO          784    i.iot_app_menu_item_end_cb_exit  iot_app_display.o
+    0x080056c8   0x080056c8   0x0000003c   Code   RO          785    i.iot_app_menu_item_end_end_cb_enter  iot_app_display.o
+    0x08005704   0x08005704   0x00000040   Code   RO          786    i.iot_app_menu_item_end_end_cb_exit  iot_app_display.o
+    0x08005744   0x08005744   0x00000024   Code   RO          689    i.iot_app_menu_item_init  iot_app_menu_item.o
+    0x08005768   0x08005768   0x00000020   Code   RO          787    i.iot_app_menu_item_level_1_cb_click_key  iot_app_display.o
+    0x08005788   0x08005788   0x00000020   Code   RO          788    i.iot_app_menu_item_level_2_cb_click_key  iot_app_display.o
+    0x080057a8   0x080057a8   0x000000a0   Code   RO          789    i.iot_app_menu_item_level_3_cb_click_key  iot_app_display.o
+    0x08005848   0x08005848   0x000001b0   Code   RO          790    i.iot_app_menu_item_level_4_cb_click_key  iot_app_display.o
+    0x080059f8   0x080059f8   0x00000098   Code   RO          792    i.iot_app_menu_item_normal_cb_enter  iot_app_display.o
+    0x08005a90   0x08005a90   0x0000000a   Code   RO          793    i.iot_app_menu_item_normal_cb_exit  iot_app_display.o
+    0x08005a9a   0x08005a9a   0x00000030   Code   RO          795    i.iot_app_menu_item_root_cb_hold_key  iot_app_display.o
+    0x08005aca   0x08005aca   0x00000002   PAD
+    0x08005acc   0x08005acc   0x0000007c   Code   RO          796    i.iot_app_menu_item_set_att_cb_click_key  iot_app_display.o
+    0x08005b48   0x08005b48   0x00000038   Code   RO          797    i.iot_app_menu_item_set_att_cb_enter  iot_app_display.o
+    0x08005b80   0x08005b80   0x00000024   Code   RO          798    i.iot_app_menu_item_set_att_cb_exit  iot_app_display.o
+    0x08005ba4   0x08005ba4   0x000000b4   Code   RO          799    i.iot_app_menu_item_set_att_cb_hold_key  iot_app_display.o
+    0x08005c58   0x08005c58   0x0000000c   Code   RO          800    i.iot_app_menu_item_set_att_cb_release_key  iot_app_display.o
+    0x08005c64   0x08005c64   0x0000005c   Code   RO          801    i.iot_app_menu_item_set_sta_cb_click_key  iot_app_display.o
+    0x08005cc0   0x08005cc0   0x00000040   Code   RO          802    i.iot_app_menu_item_set_sta_cb_enter  iot_app_display.o
+    0x08005d00   0x08005d00   0x00000024   Code   RO          803    i.iot_app_menu_item_set_sta_cb_exit  iot_app_display.o
+    0x08005d24   0x08005d24   0x00000016   Code   RO          804    i.iot_app_menu_item_set_sta_cb_hold_key  iot_app_display.o
+    0x08005d3a   0x08005d3a   0x00000002   PAD
+    0x08005d3c   0x08005d3c   0x00000020   Code   RO          805    i.iot_app_menu_item_set_sta_cb_release_key  iot_app_display.o
+    0x08005d5c   0x08005d5c   0x00000014   Code   RO          806    i.iot_app_menu_item_setting_power_child_cb_click_key  iot_app_display.o
+    0x08005d70   0x08005d70   0x0000009c   Code   RO          807    i.iot_app_menu_item_stg_disp_acct_cb_enter  iot_app_display.o
+    0x08005e0c   0x08005e0c   0x0000001c   Code   RO          808    i.iot_app_menu_item_stg_disp_acct_cb_exit  iot_app_display.o
+    0x08005e28   0x08005e28   0x00000028   Code   RO          809    i.iot_app_menu_item_stg_disp_cb_enter  iot_app_display.o
+    0x08005e50   0x08005e50   0x00000014   Code   RO          810    i.iot_app_menu_item_stg_disp_cb_exit  iot_app_display.o
+    0x08005e64   0x08005e64   0x00000078   Code   RO          811    i.iot_app_menu_item_stg_disp_rev_cb_enter  iot_app_display.o
+    0x08005edc   0x08005edc   0x0000001c   Code   RO          812    i.iot_app_menu_item_stg_disp_rev_cb_exit  iot_app_display.o
+    0x08005ef8   0x08005ef8   0x00000020   Code   RO          813    i.iot_app_menu_item_stg_fun_cb_enter  iot_app_display.o
+    0x08005f18   0x08005f18   0x00000002   Code   RO          814    i.iot_app_menu_item_stg_fun_cb_exit  iot_app_display.o
+    0x08005f1a   0x08005f1a   0x00000002   PAD
+    0x08005f1c   0x08005f1c   0x0000006c   Code   RO          815    i.iot_app_menu_item_stg_fun_dtec_cb_enter  iot_app_display.o
+    0x08005f88   0x08005f88   0x0000001c   Code   RO          816    i.iot_app_menu_item_stg_fun_dtec_cb_exit  iot_app_display.o
+    0x08005fa4   0x08005fa4   0x00000020   Code   RO          817    i.iot_app_menu_item_stg_sys_cb_enter  iot_app_display.o
+    0x08005fc4   0x08005fc4   0x00000002   Code   RO          818    i.iot_app_menu_item_stg_sys_cb_exit  iot_app_display.o
+    0x08005fc6   0x08005fc6   0x00000002   PAD
+    0x08005fc8   0x08005fc8   0x00000070   Code   RO          690    i.iot_app_menu_return_parent_menu  iot_app_menu_item.o
+    0x08006038   0x08006038   0x0000001c   Code   RO          691    i.iot_app_menu_start  iot_app_menu_item.o
+    0x08006054   0x08006054   0x0000001c   Code   RO          692    i.iot_app_menu_stop  iot_app_menu_item.o
+    0x08006070   0x08006070   0x00000088   Code   RO          693    i.iot_app_menu_switch_next  iot_app_menu_item.o
+    0x080060f8   0x080060f8   0x0000008c   Code   RO          694    i.iot_app_menu_switch_prev  iot_app_menu_item.o
+    0x08006184   0x08006184   0x000000b4   Code   RO          222    i.iot_app_optical_adc_init  iot_app_optical.o
+    0x08006238   0x08006238   0x0000017c   Code   RO          224    i.iot_app_optical_auto_adjust_intensity  iot_app_optical.o
+    0x080063b4   0x080063b4   0x00000038   Code   RO          225    i.iot_app_optical_get_peak_reduction_target  iot_app_optical.o
+    0x080063ec   0x080063ec   0x00000034   Code   RO          226    i.iot_app_optical_get_peak_reduction_tolerance  iot_app_optical.o
+    0x08006420   0x08006420   0x0000007c   Code   RO          227    i.iot_app_optical_init  iot_app_optical.o
+    0x0800649c   0x0800649c   0x0000014c   Code   RO          228    i.iot_app_optical_key_callback  iot_app_optical.o
+    0x080065e8   0x080065e8   0x00000012   Code   RO          229    i.iot_app_optical_peak_abs_diff_u16  iot_app_optical.o
+    0x080065fa   0x080065fa   0x00000002   PAD
+    0x080065fc   0x080065fc   0x00000044   Code   RO          230    i.iot_app_optical_peak_apply_att  iot_app_optical.o
+    0x08006640   0x08006640   0x00000060   Code   RO          231    i.iot_app_optical_peak_cancel  iot_app_optical.o
+    0x080066a0   0x080066a0   0x00000238   Code   RO          232    i.iot_app_optical_peak_decide  iot_app_optical.o
+    0x080068d8   0x080068d8   0x000000b8   Code   RO          233    i.iot_app_optical_peak_finish  iot_app_optical.o
+    0x08006990   0x08006990   0x00000050   Code   RO          234    i.iot_app_optical_peak_gain_build  iot_app_optical.o
+    0x080069e0   0x080069e0   0x0000000c   Code   RO          235    i.iot_app_optical_peak_gain_clear  iot_app_optical.o
+    0x080069ec   0x080069ec   0x00000030   Code   RO          236    i.iot_app_optical_peak_get_lux_tolerance  iot_app_optical.o
+    0x08006a1c   0x08006a1c   0x00000040   Code   RO          237    i.iot_app_optical_peak_get_saturation_lux  iot_app_optical.o
+    0x08006a5c   0x08006a5c   0x00000048   Code   RO          238    i.iot_app_optical_peak_get_target_lux  iot_app_optical.o
+    0x08006aa4   0x08006aa4   0x00000018   Code   RO          239    i.iot_app_optical_peak_limit_att  iot_app_optical.o
+    0x08006abc   0x08006abc   0x00000028   Code   RO          240    i.iot_app_optical_peak_median3  iot_app_optical.o
+    0x08006ae4   0x08006ae4   0x000000b4   Code   RO          241    i.iot_app_optical_peak_predict_att  iot_app_optical.o
+    0x08006b98   0x08006b98   0x000000ac   Code   RO          242    i.iot_app_optical_peak_reduction_enable  iot_app_optical.o
+    0x08006c44   0x08006c44   0x000000d0   Code   RO          243    i.iot_app_optical_peak_reduction_process  iot_app_optical.o
+    0x08006d14   0x08006d14   0x00000026   Code   RO          244    i.iot_app_optical_peak_span3  iot_app_optical.o
+    0x08006d3a   0x08006d3a   0x00000002   PAD
+    0x08006d3c   0x08006d3c   0x00000044   Code   RO          245    i.iot_app_optical_peak_update_best  iot_app_optical.o
+    0x08006d80   0x08006d80   0x00000038   Code   RO          246    i.iot_app_optical_poll  iot_app_optical.o
+    0x08006db8   0x08006db8   0x000000b0   Code   RO          247    i.iot_app_optical_process_event  iot_app_optical.o
+    0x08006e68   0x08006e68   0x0000008c   Code   RO          248    i.iot_app_optical_set_att  iot_app_optical.o
+    0x08006ef4   0x08006ef4   0x000000b0   Code   RO          249    i.iot_app_optical_set_mode  iot_app_optical.o
+    0x08006fa4   0x08006fa4   0x00000138   Code   RO          250    i.iot_app_optical_timer_init_att_period  iot_app_optical.o
+    0x080070dc   0x080070dc   0x00000088   Code   RO          251    i.iot_app_optical_timer_init_att_pwm  iot_app_optical.o
+    0x08007164   0x08007164   0x0000000c   Code   RO         6516    i.iot_driver_clock_init  iot_driver_clock.o
+    0x08007170   0x08007170   0x000000ac   Code   RO         6517    i.iot_driver_clock_update_osal_time  iot_driver_clock.o
+    0x0800721c   0x0800721c   0x00000058   Code   RO         6486    i.iot_driver_gpio_init_input  iot_driver_gpio.o
+    0x08007274   0x08007274   0x0000005c   Code   RO         6487    i.iot_driver_gpio_init_output  iot_driver_gpio.o
+    0x080072d0   0x080072d0   0x0000002c   Code   RO         1106    i.main              main.o
+    0x080072fc   0x080072fc   0x0000000e   Code   RO          252    i.optical_abs_diff_u32  iot_app_optical.o
+    0x0800730a   0x0800730a   0x00000002   PAD
+    0x0800730c   0x0800730c   0x00000054   Code   RO          253    i.optical_apply_peak_gain  iot_app_optical.o
+    0x08007360   0x08007360   0x00000038   Code   RO          254    i.optical_delta_adc_to_lux_raw  iot_app_optical.o
+    0x08007398   0x08007398   0x000000c8   Code   RO          255    i.optical_display_adc_smooth  iot_app_optical.o
+    0x08007460   0x08007460   0x00000030   Code   RO          256    i.optical_get_output_hys_lux  iot_app_optical.o
+    0x08007490   0x08007490   0x00000040   Code   RO          257    i.optical_lux_limit_and_offset  iot_app_optical.o
+    0x080074d0   0x080074d0   0x00000274   Code   RO          258    i.optical_output_control_update  iot_app_optical.o
+    0x08007744   0x08007744   0x00000068   Code   RO          259    i.optical_output_set  iot_app_optical.o
+    0x080077ac   0x080077ac   0x0000003c   Code   RO          260    i.optical_update_lux_from_delta_adc  iot_app_optical.o
+    0x080077e8   0x080077e8   0x00000060   Code   RO         1513    i.osalAddTimer      osal_timers.o
+    0x08007848   0x08007848   0x00000048   Code   RO         1601    i.osalClockUpdate   osal_clock.o
+    0x08007890   0x08007890   0x0000000a   Code   RO         1514    i.osalDeleteTimer   osal_timers.o
+    0x0800789a   0x0800789a   0x00000002   PAD
+    0x0800789c   0x0800789c   0x00000024   Code   RO         1515    i.osalFindTimer     osal_timers.o
+    0x080078c0   0x080078c0   0x00000038   Code   RO          632    i.osalInitTasks     iot_app_osal.o
+    0x080078f8   0x080078f8   0x0000000c   Code   RO          633    i.osalPoll          iot_app_osal.o
+    0x08007904   0x08007904   0x0000001a   Code   RO         1602    i.osalTimeUpdate    osal_clock.o
+    0x0800791e   0x0800791e   0x00000002   PAD
+    0x08007920   0x08007920   0x0000000c   Code   RO         1516    i.osalTimerInit     osal_timers.o
+    0x0800792c   0x0800792c   0x000000d0   Code   RO         1517    i.osalTimerUpdate   osal_timers.o
+    0x080079fc   0x080079fc   0x0000000c   Code   RO         1518    i.osal_GetSystemClock  osal_timers.o
+    0x08007a08   0x08007a08   0x00000048   Code   RO         1227    i.osal_clear_event  osal.o
+    0x08007a50   0x08007a50   0x00000036   Code   RO         1519    i.osal_get_timeoutEx  osal_timers.o
+    0x08007a86   0x08007a86   0x00000002   PAD
+    0x08007a88   0x08007a88   0x00000020   Code   RO         1228    i.osal_init_system  osal.o
+    0x08007aa8   0x08007aa8   0x0000001a   Code   RO         1229    i.osal_int_disable  osal.o
+    0x08007ac2   0x08007ac2   0x0000001a   Code   RO         1230    i.osal_int_enable   osal.o
+    0x08007adc   0x08007adc   0x00000108   Code   RO         1460    i.osal_mem_alloc    osal_memory.o
+    0x08007be4   0x08007be4   0x00000068   Code   RO         1461    i.osal_mem_free     osal_memory.o
+    0x08007c4c   0x08007c4c   0x00000044   Code   RO         1462    i.osal_mem_init     osal_memory.o
+    0x08007c90   0x08007c90   0x00000048   Code   RO         1463    i.osal_mem_kick     osal_memory.o
+    0x08007cd8   0x08007cd8   0x00000014   Code   RO         1236    i.osal_memset       osal.o
+    0x08007cec   0x08007cec   0x00000028   Code   RO         1238    i.osal_msg_deallocate  osal.o
+    0x08007d14   0x08007d14   0x0000004a   Code   RO         1242    i.osal_msg_extract  osal.o
+    0x08007d5e   0x08007d5e   0x00000002   PAD
+    0x08007d60   0x08007d60   0x0000007c   Code   RO         1245    i.osal_msg_receive  osal.o
+    0x08007ddc   0x08007ddc   0x0000000a   Code   RO         1705    i.osal_nv_init      osal_nv.o
+    0x08007de6   0x08007de6   0x00000002   PAD
+    0x08007de8   0x08007de8   0x00000040   Code   RO         1706    i.osal_nv_item_init  osal_nv.o
+    0x08007e28   0x08007e28   0x00000034   Code   RO         1708    i.osal_nv_read      osal_nv.o
+    0x08007e5c   0x08007e5c   0x00000230   Code   RO         1709    i.osal_nv_write     osal_nv.o
+    0x0800808c   0x0800808c   0x000000b4   Code   RO         1249    i.osal_run_system   osal.o
+    0x08008140   0x08008140   0x00000048   Code   RO         1251    i.osal_set_event    osal.o
+    0x08008188   0x08008188   0x0000003a   Code   RO         1520    i.osal_start_reload_timer  osal_timers.o
+    0x080081c2   0x080081c2   0x00000008   Code   RO         1252    i.osal_start_system  osal.o
+    0x080081ca   0x080081ca   0x00000034   Code   RO         1521    i.osal_start_timerEx  osal_timers.o
+    0x080081fe   0x080081fe   0x0000003c   Code   RO         1522    i.osal_stop_timerEx  osal_timers.o
+    0x0800823a   0x0800823a   0x00000026   Code   RO         1710    i.setChk            osal_nv.o
+    0x08008260   0x08008260   0x00000078   Code   RO         1711    i.setItem           osal_nv.o
+    0x080082d8   0x080082d8   0x00000028   Code   RO         1712    i.setPageUse        osal_nv.o
+    0x08008300   0x08008300   0x000000d6   Code   RO         1713    i.writeBuf          osal_nv.o
+    0x080083d6   0x080083d6   0x00000002   PAD
+    0x080083d8   0x080083d8   0x00000160   Code   RO         1714    i.writeItem         osal_nv.o
+    0x08008538   0x08008538   0x00000024   Code   RO         1715    i.writeWord         osal_nv.o
+    0x0800855c   0x0800855c   0x00000024   Code   RO         1716    i.writeWordH        osal_nv.o
+    0x08008580   0x08008580   0x00000026   Code   RO         1717    i.writeWordM        osal_nv.o
+    0x080085a6   0x080085a6   0x000000ee   Code   RO         1718    i.xferBuf           osal_nv.o
+    0x08008694   0x08008694   0x00000050   Data   RO            7    .constdata          iot_app_common_data.o
+    0x080086e4   0x080086e4   0x0000000d   Data   RO          634    .constdata          iot_app_osal.o
+    0x080086f1   0x080086f1   0x00000003   PAD
+    0x080086f4   0x080086f4   0x0000003c   Data   RO          819    .constdata          iot_app_display.o
+    0x08008730   0x08008730   0x00000084   Data   RO         7111    .constdata          hal_nixietube.o
+    0x080087b4   0x080087b4   0x00000020   Data   RO         7561    Region$$Table       anon$$obj.o
 
 
-    Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x080087e8, Size: 0x00001c08, Max: 0x00002000, ABSOLUTE, COMPRESSED[0x00000074])
+    Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x080087d4, Size: 0x00001c08, Max: 0x00002000, ABSOLUTE, COMPRESSED[0x00000074])
 
     Exec Addr    Load Addr    Size         Type   Attr      Idx    E Section Name        Object
 
     0x20000000   COMPRESSED   0x00000030   Data   RW            8    .data               iot_app_common_data.o
-    0x20000030   COMPRESSED   0x0000006c   Data   RW          261    .data               iot_app_optical.o
-    0x2000009c   COMPRESSED   0x00000004   Data   RW          490    .data               iot_app_osal.o
-    0x200000a0   COMPRESSED   0x00000048   Data   RW          547    .data               iot_app_menu_item.o
-    0x200000e8   COMPRESSED   0x0000005a   Data   RW          671    .data               iot_app_display.o
+    0x20000030   COMPRESSED   0x0000006c   Data   RW          262    .data               iot_app_optical.o
+    0x2000009c   COMPRESSED   0x00000004   Data   RW          635    .data               iot_app_osal.o
+    0x200000a0   COMPRESSED   0x00000048   Data   RW          696    .data               iot_app_menu_item.o
+    0x200000e8   COMPRESSED   0x0000005a   Data   RW          820    .data               iot_app_display.o
     0x20000142   COMPRESSED   0x00000002   PAD
-    0x20000144   COMPRESSED   0x00000005   Data   RW         1105    .data               osal.o
-    0x20000149   COMPRESSED   0x00000001   Data   RW         1315    .data               osal_memory.o
+    0x20000144   COMPRESSED   0x00000005   Data   RW         1254    .data               osal.o
+    0x20000149   COMPRESSED   0x00000001   Data   RW         1464    .data               osal_memory.o
     0x2000014a   COMPRESSED   0x00000002   PAD
-    0x2000014c   COMPRESSED   0x00000008   Data   RW         1375    .data               osal_timers.o
-    0x20000154   COMPRESSED   0x00000008   Data   RW         1458    .data               osal_clock.o
-    0x2000015c   COMPRESSED   0x0000000a   Data   RW         1570    .data               osal_nv.o
+    0x2000014c   COMPRESSED   0x00000008   Data   RW         1524    .data               osal_timers.o
+    0x20000154   COMPRESSED   0x00000008   Data   RW         1607    .data               osal_clock.o
+    0x2000015c   COMPRESSED   0x0000000a   Data   RW         1719    .data               osal_nv.o
     0x20000166   COMPRESSED   0x00000002   PAD
-    0x20000168   COMPRESSED   0x0000001c   Data   RW         6370    .data               iot_driver_clock.o
-    0x20000184   COMPRESSED   0x00000001   Data   RW         6705    .data               hal_drivers.o
+    0x20000168   COMPRESSED   0x0000001c   Data   RW         6519    .data               iot_driver_clock.o
+    0x20000184   COMPRESSED   0x00000001   Data   RW         6854    .data               hal_drivers.o
     0x20000185   COMPRESSED   0x00000003   PAD
-    0x20000188   COMPRESSED   0x0000000c   Data   RW         6754    .data               hal_key.o
-    0x20000194   COMPRESSED   0x00000003   Data   RW         6882    .data               hal_led.o
-    0x20000197   COMPRESSED   0x0000000a   Data   RW         6963    .data               hal_nixietube.o
+    0x20000188   COMPRESSED   0x0000000c   Data   RW         6903    .data               hal_key.o
+    0x20000194   COMPRESSED   0x00000003   Data   RW         7031    .data               hal_led.o
+    0x20000197   COMPRESSED   0x0000000a   Data   RW         7112    .data               hal_nixietube.o
     0x200001a1   COMPRESSED   0x00000003   PAD
-    0x200001a4   COMPRESSED   0x00000004   Data   RW         7129    .data               system_apm32f0xx.o
-    0x200001a8   COMPRESSED   0x00000804   Data   RW         1316    no_init             osal_memory.o
-    0x200009ac        -       0x00000164   Zero   RW          260    .bss                iot_app_optical.o
-    0x20000b10        -       0x0000000c   Zero   RW          546    .bss                iot_app_menu_item.o
-    0x20000b1c        -       0x00000034   Zero   RW         6753    .bss                hal_key.o
-    0x20000b50        -       0x00000034   Zero   RW         6881    .bss                hal_led.o
-    0x20000b84        -       0x00000022   Zero   RW         6961    .bss                hal_nixietube.o
+    0x200001a4   COMPRESSED   0x00000004   Data   RW         7278    .data               system_apm32f0xx.o
+    0x200001a8   COMPRESSED   0x00000804   Data   RW         1465    no_init             osal_memory.o
+    0x200009ac        -       0x00000164   Zero   RW          261    .bss                iot_app_optical.o
+    0x20000b10        -       0x0000000c   Zero   RW          695    .bss                iot_app_menu_item.o
+    0x20000b1c        -       0x00000034   Zero   RW         6902    .bss                hal_key.o
+    0x20000b50        -       0x00000034   Zero   RW         7030    .bss                hal_led.o
+    0x20000b84        -       0x00000022   Zero   RW         7110    .bss                hal_nixietube.o
     0x20000ba6   COMPRESSED   0x00000002   PAD
-    0x20000ba8        -       0x00000060   Zero   RW         7338    .bss                c_p.l(libspace.o)
-    0x20000c08        -       0x00000800   Zero   RW         7166    HEAP                startup_apm32f051.o
-    0x20001408        -       0x00000800   Zero   RW         7165    STACK               startup_apm32f051.o
+    0x20000ba8        -       0x00000060   Zero   RW         7487    .bss                c_p.l(libspace.o)
+    0x20000c08        -       0x00000800   Zero   RW         7315    HEAP                startup_apm32f051.o
+    0x20001408        -       0x00000800   Zero   RW         7314    STACK               startup_apm32f051.o
 
 
 ==============================================================================
@@ -3750,39 +3751,39 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   Object Name
 
-       368         28          0          0          0      64620   apm32f0xx_adc.o
-       300         32          0          0          0       3761   apm32f0xx_fmc.o
-       236          0          0          0          0       3847   apm32f0xx_gpio.o
-        24          4          0          0          0       2419   apm32f0xx_int.o
-       156         14          0          0          0       7256   apm32f0xx_misc.o
-       112         28          0          0          0       4169   apm32f0xx_rcm.o
+       368         28          0          0          0      64332   apm32f0xx_adc.o
+       300         32          0          0          0       3569   apm32f0xx_fmc.o
+       236          0          0          0          0       3655   apm32f0xx_gpio.o
+        24          4          0          0          0       2259   apm32f0xx_int.o
+       156         14          0          0          0       7160   apm32f0xx_misc.o
+       112         28          0          0          0       3945   apm32f0xx_rcm.o
         28          0          0          0          0         76   apm32f0xx_rtc.o
-       896         48          0          0          0       9410   apm32f0xx_tmr.o
-        20          0          0          0          0        553   apm32f0xx_wwdt.o
-         4          0          0          0          0        499   hal_assert.o
-       138         12          0          1          0       3013   hal_drivers.o
-       266          0          0          0          0       3179   hal_flash.o
-       616         62          0         12         52       4438   hal_key.o
-       704         64          0          3         52       4844   hal_led.o
-      2226        214        132         10         34      18138   hal_nixietube.o
-       758        198         80         48          0      91958   iot_app_common_data.o
-      9196       1424         60         90          0      42405   iot_app_display.o
-      3424        518          0         72         12      10648   iot_app_menu_item.o
-      6562        620          0        108        356      45677   iot_app_optical.o
-        68          4         13          4          0       2307   iot_app_osal.o
-       592         74          0         28          0       4607   iot_driver_clock.o
-       180         20          0          0          0       1919   iot_driver_gpio.o
-        80          0          0          0          0       1095   main.o
-       680         44          0          5          0      10505   osal.o
-        98          8          0          8          0       1460   osal_clock.o
-       514         58          0       2053          0       4965   osal_memory.o
-      3454        122          0         10          0      20242   osal_nv.o
-       604         30          0          8          0       8717   osal_timers.o
+       896         48          0          0          0       8930   apm32f0xx_tmr.o
+        20          0          0          0          0        521   apm32f0xx_wwdt.o
+         4          0          0          0          0        467   hal_assert.o
+       138         12          0          1          0       2821   hal_drivers.o
+       266          0          0          0          0       3051   hal_flash.o
+       616         62          0         12         52       4246   hal_key.o
+       704         64          0          3         52       4620   hal_led.o
+      2226        214        132         10         34      17434   hal_nixietube.o
+       758        198         80         48          0      86992   iot_app_common_data.o
+      9184       1426         60         90          0      42405   iot_app_display.o
+      3424        518          0         72         12      10264   iot_app_menu_item.o
+      6554        618          0        108        356      63034   iot_app_optical.o
+        68          4         13          4          0       2147   iot_app_osal.o
+       592         74          0         28          0       4415   iot_driver_clock.o
+       180         20          0          0          0       1823   iot_driver_gpio.o
+        80          0          0          0          0       1031   main.o
+       680         44          0          5          0       9993   osal.o
+        98          8          0          8          0       1364   osal_clock.o
+       514         58          0       2053          0       4741   osal_memory.o
+      3454        122          0         10          0      19474   osal_nv.o
+       604         30          0          8          0       8301   osal_timers.o
         56         26        188          0       4096        708   startup_apm32f051.o
-       364         26          0          4          0       2067   system_apm32f0xx.o
+       364         26          0          4          0       1939   system_apm32f0xx.o
 
     ----------------------------------------------------------------------
-     32768       3678        508       2476       4604     379502   Object Totals
+     32748       3678        508       2476       4604     385717   Object Totals
          0          0         32          0          0          0   (incl. Generated)
         44          0          3         12          2          0   (incl. Padding)
 
@@ -3846,15 +3847,15 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   
 
-     34284       3722        508       2476       4700     369162   Grand Totals
-     34284       3722        508        116       4700     369162   ELF Image Totals (compressed)
-     34284       3722        508        116          0          0   ROM Totals
+     34264       3722        508       2476       4700     375377   Grand Totals
+     34264       3722        508        116       4700     375377   ELF Image Totals (compressed)
+     34264       3722        508        116          0          0   ROM Totals
 
 ==============================================================================
 
-    Total RO  Size (Code + RO Data)                34792 (  33.98kB)
+    Total RO  Size (Code + RO Data)                34772 (  33.96kB)
     Total RW  Size (RW Data + ZI Data)              7176 (   7.01kB)
-    Total ROM Size (Code + RO Data + RW Data)      34908 (  34.09kB)
+    Total ROM Size (Code + RO Data + RW Data)      34888 (  34.07kB)
 
 ==============================================================================
 

@@ -82,7 +82,17 @@ uint8_t iot_app_display_stg_disp_flag = 0;                  // disp总标志
 
 uint8_t iot_app_display_stg_fun_dtec_flag = 0;              // 区域检测模式标志
 
-char iot_app_display_peak_reduction_string[] = "        ,,,,,,,,||||||||";
+/**************************************************************************************************
+ * 
+ *                                         饱和消除相关START
+ * 
+ **************************************************************************************************/
+char iot_app_display_peak_reduction_string[] = "        ,,,,,,,,||||||||";      //== 动画帧
+/**************************************************************************************************
+ * 
+ *                                         饱和消除相关END
+ * 
+ **************************************************************************************************/
 
 uint8_t iot_app_display_event_function_state = IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_NORMAL;         // 区分功能事件内的不同事件
 uint8_t iot_app_display_event_set_value = IOT_APP_DISPLAY_EVENT_SET_VALUE_NORMAL;                   // 区分数值设置事件内的不同事件
@@ -1213,7 +1223,11 @@ uint8_t iot_app_display_function_lock(uint8_t hold_keys,uint32_t poll_time_milli
     }
 }
 
-// 饱和消除相关设置
+/**************************************************************************************************
+ * 
+ *                                         饱和消除相关START
+ * 
+ **************************************************************************************************/
 uint8_t iot_app_display_function_peak_reduction(uint8_t cur_keys, uint8_t hold_keys, uint32_t poll_time_milliseconds)
 {
     static uint8_t hold_flag = 0;
@@ -1225,22 +1239,19 @@ uint8_t iot_app_display_function_peak_reduction(uint8_t cur_keys, uint8_t hold_k
         if (!hold_flag)
         {
             hold_flag = 1;
-            iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION;
-            
-            if (iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION)
+            if (iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_NORMAL)      //== 如果处于正常运行状态
             {
-                iot_app_data_peak_reduction_flag = !iot_app_data_peak_reduction_flag;
+                iot_app_data_peak_reduction_flag = !iot_app_data_peak_reduction_flag;       //== 开启/关闭饱和消除功能flag
                 
                 #ifdef _IOT_APP_OPTICAL_H
-                iot_app_optical_peak_reduction_enable(iot_app_data_peak_reduction_flag);
+                iot_app_optical_peak_reduction_enable(iot_app_data_peak_reduction_flag);    //== 开启饱和消除功能的唯一入口，为了调用处于optical.c的饱和消除功能
                 #endif
-                iot_app_data_flash_store();
+                iot_app_data_flash_store();                                                 //== 写入一次flash
                 
-                // 触发显示效果
-                iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION;
-                iot_app_display_event_function_state = IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_PEAK_REDUCTION;
+                iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION;           //== 进入饱和消除状态
+                      
+                iot_app_display_event_function_state = IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_PEAK_REDUCTION;   //== 打开显示动画
                 IOT_APP_DISPLAY_EVENT_FUNCTION_PERIOD_START();
-//                iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_NORMAL;
             }
         }
     }
@@ -1257,7 +1268,11 @@ uint8_t iot_app_display_function_peak_reduction(uint8_t cur_keys, uint8_t hold_k
         return 0;
     }
 }
-
+/**************************************************************************************************
+ * 
+ *                                         饱和消除相关END
+ * 
+ **************************************************************************************************/
 // 区域检测功能相关设置
 uint8_t iot_app_display_function_area_detection_mode(uint8_t cur_keys, uint8_t click_keys, uint8_t hold_keys, uint8_t release_keys, uint32_t poll_time_milliseconds)
 {
@@ -2145,30 +2160,43 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
             state = !state;
         }
 
-        // 饱和消除开启和解除显示
-        if (iot_app_display_event_function_state == IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_PEAK_REDUCTION)
+        /**************************************************************************************************
+         * 
+         *                                         饱和消除相关START
+         * 
+         **************************************************************************************************/
+        if (iot_app_display_event_function_state == IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_PEAK_REDUCTION)    //== 500ms进入一次
         {
-            iot_app_data_display_lux_value_flag = 0;
-            iot_app_data_display_threshold_value_flag = 0;
+            iot_app_data_display_lux_value_flag = 0;           //== 关闭主光强刷新
+            
+            iot_app_data_display_threshold_value_flag = 0;    //== 关闭阈值刷新
             
             static char str[8];
-            static uint8_t count = 0;
+            
+            static uint8_t count = 0;                        //== 记录当前播放到第几帧。
 
-            if (iot_app_data_peak_reduction_flag)
+            if (iot_app_data_peak_reduction_flag)            //== 如果启动了饱和消除，播放“饱和消除正在运行”的移动动画
             {
-                if (count == 17)
+                if (count == 17)     //== 完成帧动画                      
                 {
-                    if (!(++flash_count % 6))
+                    if (!(++flash_count % 6))                   //== 闪烁5次完成结算饱和消除           
                     {
                         count = 0;
+                        
                         flash_count = 0;
+                        
                         IOT_APP_DISPLAY_EVENT_FUNCTION_STOP();
+                        
                         iot_app_display_event_function_state = IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_NORMAL;
+                        
                         iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_NORMAL;
+                        
                         iot_app_data_display_lux_value_flag = 1;
+                        
                         iot_app_data_display_threshold_value_flag = 1;
+                        
                     }
-                    else
+                    else          //== 未闪烁完成继续闪烁
                     {
                         state = !state;
                         if(state)
@@ -2181,28 +2209,38 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
                         }
                     }
                 }
-                else
+                else  //==  饱和消除动画没结束时，一帧一帧刷新
                 {
                     memcpy (str,&iot_app_display_peak_reduction_string[count],sizeof(str));
-                    hal_nixietube_string(str);
-                    count ++;
+                    
+                    hal_nixietube_string(str);     //== 直接刷新
+                    
+                    count ++;                     //== 下一帧
                 }
             }
-            else
+            else                                //== 关闭饱和消除
             {
-                if (!(++flash_count % 6))
+                if (!(++flash_count % 6))         //== 恢复动画初始状态，认为饱和消除已经结束，闪烁 |||||||| 作为完成提示，随后恢复主页。
                 {
                     count = 0;
+                    
                     flash_count = 0;
-                    IOT_APP_DISPLAY_EVENT_FUNCTION_STOP();
-                    iot_app_display_event_function_state = IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_NORMAL;
-                    iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_NORMAL;
-                    iot_app_data_display_lux_value_flag = 1;
-                    iot_app_data_display_threshold_value_flag = 1;
-                    flash_count = 0;
+                    
                     state = 0;
+                    
+                    iot_app_display_event_function_state = IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_NORMAL;      //== 显示选择回正常显示
+                    
+                    IOT_APP_DISPLAY_EVENT_FUNCTION_STOP();                          //== 关闭刷新显示事件
+      
+                    iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_NORMAL;   //== 切回主状态
+                    
+                    iot_app_data_display_lux_value_flag = 1;                       //== 刷新光强
+                    
+                    iot_app_data_display_threshold_value_flag = 1;                 //== 刷新阈值
+
+                    
                 }
-                else
+                else                            //== 闪烁显示完成
                 {
                     state = !state;
                     if(state)
@@ -2216,7 +2254,11 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
                 }
             }
         }
-
+        /**************************************************************************************************
+         * 
+         *                                         饱和消除相关END
+         * 
+         **************************************************************************************************/
         // 区域检测限值显示
         if (iot_app_display_event_function_state == IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_AREA_DETECTION)
         {
