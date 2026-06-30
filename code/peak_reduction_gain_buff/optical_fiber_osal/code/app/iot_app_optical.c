@@ -310,9 +310,29 @@ uint32_t iot_app_optical_peak_reduction_lux = 0;            // 记录最终锁�
  * - 最终 lux 在乘法、除法后才四舍五入为整数。
  * - 新一轮饱和消除开始前必须清零，避免旧增益参与闭环。
  *==========================================================*/
+/*
+ * 饱和消除后的软件增益总开关
+ *
+ * 1：开启软件增益。
+ *    饱和消除结束后，若 ATT 无法继续逼近目标，
+ *    则按 target_lux / best_lux 建立局部映射增益。
+ *
+ * 0：关闭软件增益。
+ *    饱和消除仍会正常搜索 ATT、记录 best_att、
+ *    锁定最终 ATT，但显示值、输出判断、STA 等
+ *    全部保持原始 ADC -> lux 映射结果。
+ */
+#define IOT_APP_OPTICAL_PEAK_GAIN_ENABLE              1U
+
 #define IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_SCALE      10000UL
 
-/* 允许的局部映射补偿范围：70.00% ~ 130.00%。 */
+/*
+ * 允许的局部映射补偿范围：
+ *
+ * 5000  = 50.00%
+ * 10000 = 100.00%
+ * 20000 = 200.00%
+ */
 #define IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MIN         5000UL
 #define IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MAX        20000UL
 
@@ -2321,17 +2341,36 @@ static void iot_app_optical_peak_gain_clear(void)
 static void iot_app_optical_peak_gain_build(uint16_t target_lux,
                                              uint16_t final_lux)
 {
+#if (IOT_APP_OPTICAL_PEAK_GAIN_ENABLE == 0U)
+
+    /*
+     * 软件增益关闭：
+     *
+     * 饱和消除仍会锁定 best_att，
+     * 但不保存任何增益系数。
+     *
+     * 同时先清除，避免之前开启增益时残留的旧系数继续生效。
+     */
+    iot_app_optical_peak_gain_clear();
+
+    (void)target_lux;
+    (void)final_lux;
+
+    return;
+
+#else
+
     uint32_t gain_percent_x100;
 
     /*
-     * 每次计算前都先清除旧值。
-     * 任意异常返回都会保持关闭状态。
+     * 每次计算前都清除旧增益。
+     * 任意异常返回都保持关闭状态。
      */
     iot_app_optical_peak_gain_clear();
 
     /*
-     * final_lux 为 0 时不能除法；
-     * target 为 0 时也没有建立增益的意义。
+     * final_lux 为 0 时不能除法。
+     * target_lux 为 0 时不建立补偿。
      */
     if ((target_lux == 0U) ||
         (final_lux == 0U))
@@ -2340,12 +2379,18 @@ static void iot_app_optical_peak_gain_build(uint16_t target_lux,
     }
 
     /*
-     * 使用百分比 x100 保存：
+     * gain = target_lux / final_lux
      *
-     * 2000 * 10000 / 1800 = 11111
+     * 示例：
+     *
+     * target_lux = 2000
+     * final_lux  = 1800
+     *
+     * gain_percent_x100 =
+     * 2000 * 10000 / 1800
+     * = 11111
+     *
      * 即 111.11%。
-     *
-     * + final_lux / 2 用于四舍五入。
      */
     gain_percent_x100 =
         (((uint32_t)target_lux *
@@ -2354,8 +2399,15 @@ static void iot_app_optical_peak_gain_build(uint16_t target_lux,
         / (uint32_t)final_lux;
 
     /*
-     * 超过允许范围时，不把异常 ATT 行程、光路异常或采样异常
-     * 伪装成映射补偿。
+     * 超出允许补偿范围时不建立增益。
+     *
+     * 例如当前 200、目标 2000：
+     *
+     * 2000 / 200 = 10 倍
+     * gain_percent_x100 = 100000
+     *
+     * 大于当前最大允许值 20000，
+     * 因而不会建立增益。
      */
     if ((gain_percent_x100 <
          IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MIN) ||
@@ -2366,8 +2418,8 @@ static void iot_app_optical_peak_gain_build(uint16_t target_lux,
     }
 
     /*
-     * 刚好为 100.00% 时，等价于不补偿。
-     * 按约定用 0 表示关闭。
+     * 刚好等于 100% 时无需保存。
+     * 0 统一表示“没有启用补偿”。
      */
     if (gain_percent_x100 ==
         IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_SCALE)
@@ -2377,6 +2429,8 @@ static void iot_app_optical_peak_gain_build(uint16_t target_lux,
 
     iot_app_optical_peak_gain_percent_x100 =
         (uint16_t)gain_percent_x100;
+
+#endif
 }
 
 
@@ -2391,11 +2445,28 @@ static void iot_app_optical_peak_gain_build(uint16_t target_lux,
  */
 static uint16_t optical_apply_peak_gain(uint16_t lux)
 {
+#if (IOT_APP_OPTICAL_PEAK_GAIN_ENABLE == 0U)
+
+    /*
+     * 软件增益总开关关闭时：
+     *
+     * 直接返回已经完成：
+     * 1. ADC -> lux 映射；
+     * 2. 零点偏移；
+     * 3. 原始量程限幅；
+     *
+     * 的原始 lux。
+     */
+    return lux;
+
+#else
+
     uint32_t corrected_lux;
     iot_app_optical_adc_to_lux_t *table;
 
     /*
-     * 0 表示关闭补偿，严格保持原版映射。
+     * 当前没有建立增益时，
+     * 严格保持原版映射行为。
      */
     if (iot_app_optical_peak_gain_percent_x100 == 0U)
     {
@@ -2407,15 +2478,14 @@ static uint16_t optical_apply_peak_gain(uint16_t lux)
             iot_app_data_optical_current_mode];
 
     /*
-     * 例：
-     * raw_lux = 1800
-     * gain    = 11111（111.11%）
+     * 已经过零点偏移后的有效 lux 再乘增益。
      *
-     * corrected_lux =
-     * (1800 * 11111 + 5000) / 10000
-     * = 2000
+     * 因此：
      *
-     * 除法前加 5000，保证最终结果四舍五入为整数。
+     * 零点以下 = 0
+     * 增益后仍然 = 0
+     *
+     * 不会把零点噪声放大成有效光强。
      */
     corrected_lux =
         (((uint32_t)lux *
@@ -2424,8 +2494,7 @@ static uint16_t optical_apply_peak_gain(uint16_t lux)
         / IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_SCALE;
 
     /*
-     * 最终显示/逻辑范围仍不能超过当前模式定义的 lux 范围。
-     * 因而增益只会改变曲线斜率，不会突破模式量程上限。
+     * 增益后的最终值仍不允许超过当前模式量程。
      */
     if (corrected_lux > table->lux_max)
     {
@@ -2438,6 +2507,8 @@ static uint16_t optical_apply_peak_gain(uint16_t lux)
     }
 
     return (uint16_t)corrected_lux;
+
+#endif
 }
 
 /**************************************************************************************************
