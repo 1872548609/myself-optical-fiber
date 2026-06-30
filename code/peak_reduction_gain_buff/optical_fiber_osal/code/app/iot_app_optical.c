@@ -1970,9 +1970,9 @@ void iot_app_optical_set_mode(uint8_t auto_next, uint8_t mode)
     iot_app_optical_set_att(mode, current_att);
     
     /*
-     * 模式切换时停止本轮饱和消除并且关闭饱和消除补偿
+     * 模式切换时关闭饱和消除补偿
      */
-    iot_app_optical_peak_reduction_enable(false);
+    iot_app_optical_peak_gain_clear();
 }
 
 void iot_app_optical_adc_dma_init(void)
@@ -3583,8 +3583,7 @@ void iot_app_optical_sta_target_set_enable(bool enable)
      * 先重新设置一次当前 ATT，
      * 再等待快速光强链路稳定。
      */
-    iot_app_optical_peak_apply_att(
-        iot_app_optical_peak_ctrl.current_att);
+    iot_app_optical_peak_apply_att(iot_app_optical_peak_ctrl.current_att);
 
     IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_START();    //== 打开工作事件
 }

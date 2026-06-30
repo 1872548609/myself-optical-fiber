@@ -729,15 +729,15 @@ void iot_app_menu_item_normal_cb_hold_key(void *item, uint8_t keys, uint16_t *ho
 }
 
 // 阈值快速变化相关设置
-void iot_app_display_function_threshold_value(uint8_t cur_keys, uint8_t click_keys, uint8_t hold_keys, uint8_t release_keys, uint32_t poll_time_milliseconds)
+uint8_t iot_app_display_function_threshold_value(uint8_t cur_keys, uint8_t click_keys, uint8_t hold_keys, uint8_t release_keys, uint32_t poll_time_milliseconds)
 {
     if (iot_app_display_stg_fun_dtec_flag)
     {
-        return;
+        return 1;
     }
     if (cur_keys & (HAL_KEY_MODE|HAL_KEY_SET))
     {
-        return;
+        return 1;
     }
     
     // 正常速度改变阈值
@@ -761,6 +761,8 @@ void iot_app_display_function_threshold_value(uint8_t cur_keys, uint8_t click_ke
 
             iot_app_data_flash_store();
         }
+        
+        return 1;
     }
 
     // 长按变速改变阈值
@@ -781,6 +783,8 @@ void iot_app_display_function_threshold_value(uint8_t cur_keys, uint8_t click_ke
 
         //-- 调用此函数算长按阶段状态
         iot_app_display_hold_key_set_value_calculate_stage(hold_keys, hal_key_press_time_count, poll_time_milliseconds);
+        
+        return 1;
     }
 
     if (release_keys & (HAL_KEY_LEFT_ADD|HAL_KEY_RIGHT_SUB))
@@ -795,7 +799,11 @@ void iot_app_display_function_threshold_value(uint8_t cur_keys, uint8_t click_ke
         iot_app_data_display_threshold_value_flag = 1;
 		
 		iot_app_data_flash_store();
+        
+        return 1;
     }
+    
+    return 0;
 }
 
 // 输出模式相关设置
@@ -1552,7 +1560,10 @@ uint8_t iot_app_display_key_callback(uint8_t cur_keys, uint8_t pre_keys, uint32_
 
     if (iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_NORMAL)
     {
-        iot_app_display_function_threshold_value(cur_keys, click_keys, hold_keys, release_keys, poll_time_milliseconds);
+        if(iot_app_display_function_threshold_value(cur_keys, click_keys, hold_keys, release_keys, poll_time_milliseconds))
+        {
+          return scan_flag;
+        }
     }
 
     return scan_flag;
