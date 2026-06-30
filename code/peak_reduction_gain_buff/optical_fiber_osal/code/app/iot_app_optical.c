@@ -2906,8 +2906,6 @@ static void iot_app_optical_peak_finish(void)
     iot_app_data_peak_reduction_finish_flag = 1U;
 
     IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();
-    
-    iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_NORMAL;
 }
 
 
@@ -2959,8 +2957,6 @@ static void iot_app_optical_peak_cancel(void)
     iot_app_data_peak_reduction_finish_flag = 0U;  //== 完成flag清除
 
     IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();  //== 暂停事件
-    
-    iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_NORMAL;
 }
 
 

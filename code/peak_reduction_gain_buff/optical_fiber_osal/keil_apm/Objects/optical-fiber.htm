@@ -3,7 +3,7 @@
 <title>Static Call Graph - [.\Objects\optical-fiber.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image .\Objects\optical-fiber.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Tue Jun 30 14:14:49 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Tue Jun 30 15:34:40 2026
 <BR><P>
 <H3>Maximum Stack Usage =        548 bytes + Unknown(Functions without stacksize, Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -111,8 +111,8 @@ Function Pointers
 Global Symbols
 </H3>
 <P><STRONG><a name="[53]"></a>__main</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, __main.o(!!!main))
-<BR><BR>[Calls]<UL><LI><a href="#[54]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__scatterload
-<LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_entry
+<BR><BR>[Calls]<UL><LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_entry
+<LI><a href="#[54]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__scatterload
 </UL>
 
 <P><STRONG><a name="[54]"></a>__scatterload</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, __scatter.o(!!!scatter))
@@ -212,8 +212,8 @@ Global Symbols
 <P><STRONG><a name="[16b]"></a>__rt_lib_shutdown_user_alloc_1</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, libshutdown2.o(.ARM.Collect$$libshutdown$$0000000E))
 
 <P><STRONG><a name="[55]"></a>__rt_entry</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, __rtentry.o(.ARM.Collect$$rtentry$$00000000))
-<BR><BR>[Called By]<UL><LI><a href="#[56]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__scatterload_rt2
-<LI><a href="#[53]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__main
+<BR><BR>[Called By]<UL><LI><a href="#[53]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__main
+<LI><a href="#[56]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__scatterload_rt2
 </UL>
 
 <P><STRONG><a name="[16c]"></a>__rt_entry_presh_1</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, __rtentry2.o(.ARM.Collect$$rtentry$$00000002))
@@ -367,10 +367,10 @@ Global Symbols
 <P><STRONG><a name="[59]"></a>_printf_int_dec</STRONG> (Thumb, 90 bytes, Stack size 32 bytes, _printf_dec.o(.text))
 <BR><BR>[Stack]<UL><LI>Max Depth = 72<LI>Call Chain = _printf_int_dec &rArr; _printf_int_common
 </UL>
-<BR>[Calls]<UL><LI><a href="#[6a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_truncate_unsigned (Weak Reference)
+<BR>[Calls]<UL><LI><a href="#[6c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_int_common
+<LI><a href="#[6a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_truncate_unsigned (Weak Reference)
 <LI><a href="#[69]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_truncate_signed (Weak Reference)
 <LI><a href="#[6b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_udiv10
-<LI><a href="#[6c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_int_common
 </UL>
 <BR>[Called By]<UL><LI><a href="#[57]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_d
 </UL>
@@ -560,8 +560,8 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[7c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;adc_filter
 <LI><a href="#[7d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;optical_update_lux_from_delta_adc
 <LI><a href="#[7e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;optical_output_control_update
-<LI><a href="#[7b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uidivmod
 <LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
+<LI><a href="#[7b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uidivmod
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> startup_apm32f051.o(RESET)
 </UL>
@@ -1021,11 +1021,11 @@ Global Symbols
 <P><STRONG><a name="[b3]"></a>hal_nixietube_digit_left</STRONG> (Thumb, 96 bytes, Stack size 16 bytes, hal_nixietube.o(i.hal_nixietube_digit_left))
 <BR><BR>[Stack]<UL><LI>Max Depth = 56<LI>Call Chain = hal_nixietube_digit_left &rArr; hal_nixietube_set_sign &rArr; hal_nixietube_next_set
 </UL>
-<BR>[Calls]<UL><LI><a href="#[b6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_sign
+<BR>[Calls]<UL><LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
+<LI><a href="#[b6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_sign
 <LI><a href="#[b5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_digit
 <LI><a href="#[b7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_build_end
 <LI><a href="#[b4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_build_begin
-<LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
 </UL>
 <BR>[Called By]<UL><LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
 <LI><a href="#[d2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_area_detection_mode
@@ -1034,11 +1034,11 @@ Global Symbols
 <P><STRONG><a name="[b8]"></a>hal_nixietube_digit_right</STRONG> (Thumb, 96 bytes, Stack size 16 bytes, hal_nixietube.o(i.hal_nixietube_digit_right))
 <BR><BR>[Stack]<UL><LI>Max Depth = 56<LI>Call Chain = hal_nixietube_digit_right &rArr; hal_nixietube_set_sign &rArr; hal_nixietube_next_set
 </UL>
-<BR>[Calls]<UL><LI><a href="#[b6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_sign
+<BR>[Calls]<UL><LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
+<LI><a href="#[b6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_sign
 <LI><a href="#[b5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_digit
 <LI><a href="#[b7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_build_end
 <LI><a href="#[b4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_build_begin
-<LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
 </UL>
 <BR>[Called By]<UL><LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
 </UL>
@@ -1069,8 +1069,8 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = hal_nixietube_scan &rArr; __ARM_common_switch8
 </UL>
 <BR>[Calls]<UL><LI><a href="#[9b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__ARM_common_switch8
-<LI><a href="#[bc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_commit_if_ready
 <LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
+<LI><a href="#[bc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_commit_if_ready
 </UL>
 <BR>[Called By]<UL><LI><a href="#[1a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;TMR2_IRQHandler
 </UL>
@@ -1287,7 +1287,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[2c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_key_callback
 </UL>
 
-<P><STRONG><a name="[da]"></a>iot_app_display_function_menu</STRONG> (Thumb, 192 bytes, Stack size 40 bytes, iot_app_display.o(i.iot_app_display_function_menu))
+<P><STRONG><a name="[da]"></a>iot_app_display_function_menu</STRONG> (Thumb, 196 bytes, Stack size 40 bytes, iot_app_display.o(i.iot_app_display_function_menu))
 <BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = iot_app_display_function_menu
 </UL>
 <BR>[Calls]<UL><LI><a href="#[db]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_start
@@ -1296,7 +1296,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[2c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_key_callback
 </UL>
 
-<P><STRONG><a name="[dc]"></a>iot_app_display_function_peak_reduction</STRONG> (Thumb, 166 bytes, Stack size 16 bytes, iot_app_display.o(i.iot_app_display_function_peak_reduction))
+<P><STRONG><a name="[dc]"></a>iot_app_display_function_peak_reduction</STRONG> (Thumb, 160 bytes, Stack size 16 bytes, iot_app_display.o(i.iot_app_display_function_peak_reduction))
 <BR><BR>[Stack]<UL><LI>Max Depth = 476<LI>Call Chain = iot_app_display_function_peak_reduction &rArr; iot_app_data_flash_store &rArr; osal_nv_write &rArr; initItem &rArr; compactPage &rArr; writeItem &rArr; writeBuf &rArr; writeWordM &rArr; HalFlashWrite &rArr; FMC_ProgramWord &rArr; FMC_WaitForReady
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_reload_timer
@@ -1426,9 +1426,9 @@ Global Symbols
 <LI><a href="#[be]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_flash_enable
 <LI><a href="#[b8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_digit_right
 <LI><a href="#[b3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_digit_left
+<LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
 <LI><a href="#[7b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uidivmod
 <LI><a href="#[6d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy
-<LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> iot_app_osal.o(.constdata)
 </UL>
@@ -2361,7 +2361,7 @@ Local Symbols
 <LI><a href="#[ce]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_enable
 </UL>
 
-<P><STRONG><a name="[105]"></a>iot_app_optical_peak_cancel</STRONG> (Thumb, 92 bytes, Stack size 8 bytes, iot_app_optical.o(i.iot_app_optical_peak_cancel))
+<P><STRONG><a name="[105]"></a>iot_app_optical_peak_cancel</STRONG> (Thumb, 86 bytes, Stack size 8 bytes, iot_app_optical.o(i.iot_app_optical_peak_cancel))
 <BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = iot_app_optical_peak_cancel &rArr; osal_stop_timerEx
 </UL>
 <BR>[Calls]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
@@ -2386,7 +2386,7 @@ Local Symbols
 <BR>[Called By]<UL><LI><a href="#[112]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_process
 </UL>
 
-<P><STRONG><a name="[108]"></a>iot_app_optical_peak_finish</STRONG> (Thumb, 174 bytes, Stack size 16 bytes, iot_app_optical.o(i.iot_app_optical_peak_finish))
+<P><STRONG><a name="[108]"></a>iot_app_optical_peak_finish</STRONG> (Thumb, 168 bytes, Stack size 16 bytes, iot_app_optical.o(i.iot_app_optical_peak_finish))
 <BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = iot_app_optical_peak_finish &rArr; osal_stop_timerEx
 </UL>
 <BR>[Calls]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx

@@ -1007,6 +1007,8 @@ uint8_t iot_app_display_function_menu(uint8_t cur_keys, uint8_t click_keys, uint
             iot_app_menu_start();
             iot_app_data_display_threshold_value_flag = 0;
             iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_MENU;
+            
+            return 1;
         }
     }
 
@@ -1083,6 +1085,7 @@ uint8_t iot_app_display_function_set_default(uint8_t cur_keys, uint8_t click_key
 
         iot_app_display_event_function_state = IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_SET_DEFAULT;
         IOT_APP_DISPLAY_EVENT_FUNCTION_PERIOD_START();
+
     }
     
     if (iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_SET_DEFAULT)
@@ -1239,16 +1242,18 @@ uint8_t iot_app_display_function_lock(uint8_t hold_keys,uint32_t poll_time_milli
 uint8_t iot_app_display_function_peak_reduction(uint8_t cur_keys, uint8_t hold_keys, uint32_t poll_time_milliseconds)
 {
     static uint8_t hold_flag = 0;
-    if (((hold_keys & (HAL_KEY_SET | HAL_KEY_MODE)) == (HAL_KEY_SET | HAL_KEY_MODE)) && 
+    
+     if (iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_NORMAL)
+    {
+        if (((hold_keys & (HAL_KEY_SET | HAL_KEY_MODE)) == (HAL_KEY_SET | HAL_KEY_MODE)) && 
         (hal_key_press_time_count[HAL_KEY_SET_INDEX] >= 200/poll_time_milliseconds) &&
         (hal_key_press_time_count[HAL_KEY_MODE_INDEX] >= 200/poll_time_milliseconds) &&
         !(cur_keys & (HAL_KEY_RIGHT_SUB|HAL_KEY_LEFT_ADD)))
-    {
-        if (!hold_flag)
         {
-            hold_flag = 1;
-            if (iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_NORMAL)      //== 如果处于正常运行状态
+            if (!hold_flag)
             {
+                hold_flag = 1;
+               
                 iot_app_data_peak_reduction_flag = !iot_app_data_peak_reduction_flag;       //== 开启/关闭饱和消除功能flag
                 
                 #ifdef _IOT_APP_OPTICAL_H
@@ -1256,25 +1261,26 @@ uint8_t iot_app_display_function_peak_reduction(uint8_t cur_keys, uint8_t hold_k
                 #endif
                 iot_app_data_flash_store();                                                 //== 写入一次flash
                 
-                iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION;           //== 进入饱和消除状态
+                iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION;       //== 进入饱和消除状态
                       
                 iot_app_display_event_function_state = IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_PEAK_REDUCTION;   //== 打开显示动画
                 IOT_APP_DISPLAY_EVENT_FUNCTION_PERIOD_START();
+                    
+                return 1;
             }
         }
+        else
+        {
+            hold_flag = 0;
+        }
     }
-    else
-    {
-        hold_flag = 0;
-    }
-    if (iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION || hold_flag)
+    
+    if (iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION)
     {
         return 1;
     }
-    else
-    {
-        return 0;
-    }
+    
+    return 0;
 }
 /**************************************************************************************************
  * 
@@ -1510,7 +1516,7 @@ uint8_t iot_app_display_key_callback(uint8_t cur_keys, uint8_t pre_keys, uint32_
 
     if (iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_NORMAL || iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_MENU)
     {
-        // MODE按键长按3秒，进入基础设置
+        // MODE按键长按，进入基础设置
         if (iot_app_display_function_menu(cur_keys, click_keys, hold_keys, release_keys, poll_time_milliseconds))
         {
             return scan_flag;
