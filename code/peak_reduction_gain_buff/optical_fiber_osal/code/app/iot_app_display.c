@@ -1259,6 +1259,7 @@ uint8_t iot_app_display_function_peak_reduction(uint8_t cur_keys, uint8_t hold_k
                 #ifdef _IOT_APP_OPTICAL_H
                 iot_app_optical_peak_reduction_enable(iot_app_data_peak_reduction_flag);    //== 开启饱和消除功能的唯一入口，为了调用处于optical.c的饱和消除功能
                 #endif
+                
                 iot_app_data_flash_store();                                                 //== 写入一次flash
                 
                 iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION;       //== 进入饱和消除状态
@@ -2186,17 +2187,17 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
         {
             iot_app_data_display_lux_value_flag = 0;           //== 关闭主光强刷新
             
-            iot_app_data_display_threshold_value_flag = 0;    //== 关闭阈值刷新
+            iot_app_data_display_threshold_value_flag = 0;     //== 关闭阈值刷新
             
             static char str[8];
             
-            static uint8_t count = 0;                        //== 记录当前播放到第几帧。
+            static uint8_t count = 0;                          //== 记录当前播放到第几帧。
 
-            if (iot_app_data_peak_reduction_flag)            //== 如果启动了饱和消除，播放“饱和消除正在运行”的移动动画
+            if (iot_app_data_peak_reduction_flag)              //== 如果启动了饱和消除，播放“饱和消除正在运行”的移动动画
             {
                 if (count == 17)     //== 完成帧动画                      
                 {
-                    if (!(++flash_count % 6))                   //== 闪烁5次完成结算饱和消除           
+                    if (!(++flash_count % 6))                  //== 闪烁5次完成结算饱和消除           
                     {
                         count = 0;
                         

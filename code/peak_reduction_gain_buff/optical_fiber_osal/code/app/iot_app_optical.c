@@ -2270,8 +2270,6 @@ uint8_t iot_app_optical_key_callback(uint8_t cur_keys, uint8_t pre_keys, uint32_
                 iot_app_optical_sta_target_set_enable(iot_app_data_peak_reduction_flag);
                 #endif
                 iot_app_data_flash_store();
-                
-                iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION;
             }  
         }
     }
