@@ -47,6 +47,7 @@ extern "C"
 #include "iot_app_menu_item.h"
 #include "iot_app_display.h"
 #include "iot_app_optical.h"
+#include "iot_app_peak_reduction.h"
 
 /***************************************************************************************************
 *                                            MACRO DEFINED

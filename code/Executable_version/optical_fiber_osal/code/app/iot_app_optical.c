@@ -61,7 +61,6 @@ PWM PERIOD : 10khz 100us, ATT 50  : 40us
 PWM PERIOD : 10khz 100us, ATT 100 : 20us
 
 
-
 HSP : ATT
 PWM PERIOD : 10khz 100us, ATT 0   : 60us low + 40us hi
 PWM PERIOD : 10khz 100us, ATT 100 : 40us low + 60us hi
@@ -89,20 +88,19 @@ PWM PERIOD : 10khz 100us, ATT 97  : 40us
 PWM PERIOD : 10khz 100us, ATT 100 : 39us
 
 */
-
 /*
 // 计算每个模式的噪声值，多次无光采集ADC值，对取样数据去平均值和标准差，最后对它们的和取整，得到的就是噪声值（仍需检验和修改）
 */
 
 // MEGA模式的零点值
 #define IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_ZERO                     0
-//#define IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_ZERO                     1000
-//#define IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_ZERO                     2000
+//#define IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_ZERO                   1000
+//#define IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_ZERO                   2000
 
 #define IOT_APP_OPTICAL_MEGA_ATT_ADC_VALUE_MIN                      7
 #define IOT_APP_OPTICAL_MEGA_ATT_ADC_VALUE_MAX                      300      //==100
 #define IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_MIN                      0
-//#define IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_MAX                      9999
+//#define IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_MAX                    9999
 // 不同零点值对应的MEGA模式的最大光强值
 #define IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_MAX                      9999 + IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_ZERO
 #define IOT_APP_OPTICAL_MEGA_ATT_ADC_NOISE_VALUE                    15
@@ -120,7 +118,7 @@ PWM PERIOD : 10khz 100us, ATT 100 : 39us
 #define IOT_APP_OPTICAL_FINE_ATT_ADC_NOISE_VALUE                    16
 
 #define IOT_APP_OPTICAL_HSP_ATT_ADC_VALUE_MIN                       3
-#define IOT_APP_OPTICAL_HSP_ATT_ADC_VALUE_MAX                       950  //== 950
+#define IOT_APP_OPTICAL_HSP_ATT_ADC_VALUE_MAX                       950     //== 950
 #define IOT_APP_OPTICAL_HSP_ATT_LUX_VALUE_MIN                       0
 #define IOT_APP_OPTICAL_HSP_ATT_LUX_VALUE_MAX                       4000
 #define IOT_APP_OPTICAL_HSP_ATT_ADC_NOISE_VALUE                     19
@@ -273,6 +271,7 @@ uint16_t iot_app_optical_adc_interrupt_count = 0;
 int16_t  iot_app_optical_adc_delta_min_data[IOT_APP_OPTICAL_ADC_DELTA_MIN_DATA_BUF_SIZE] = {0};
 uint8_t  iot_app_optical_adc_delta_min_data_index = 0;
 
+//== 光强映射上下限噪声容限
 iot_app_optical_adc_to_lux_t iot_app_optical_adc_to_lux_table[IOT_APP_OPTICAL_MODE_MAX] = 
 {
     {IOT_APP_OPTICAL_MEGA_ATT_ADC_VALUE_MIN , IOT_APP_OPTICAL_MEGA_ATT_ADC_VALUE_MAX    , IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_MIN    , IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_MAX    ,IOT_APP_OPTICAL_MEGA_ATT_ADC_NOISE_VALUE   },
@@ -290,14 +289,171 @@ int16_t  delta_temp[3];
 uint8_t  delta_positive_threshold_count = 0;
 uint8_t  delta_negative_threshold_count = 0;
 
-uint8_t  adjust_match_count = 0;
-uint8_t  adjust_total_count = 0;
 
-uint32_t iot_app_optical_peak_reduction_lux = 0;            // 记录iot_app_optical_peak_reduction_att下的光强值
+uint32_t iot_app_optical_peak_reduction_lux = 0;            // 记录最终锁定 ATT 下、经过映射增益后的光强值
+/*==========================================================
+ * 饱和消除完成后的统一映射增益
+ *
+ * 保存单位：百分比 x100（保留 0.01% 精度）
+ *
+ * 0     ：关闭补偿，完全使用原始 ADC -> lux 映射
+ * 10000 ：100.00%，等同于不补偿
+ * 11111 ：111.11%，映射完成后放大 1.1111 倍
+ *  9000 ： 90.00%，映射完成后缩小 0.9000 倍
+ *
+ * 说明：
+ * - 不使用 float，避免 MCU 浮点运算开销。
+ * - 最终 lux 在乘法、除法后才四舍五入为整数。
+ * - 新一轮饱和消除开始前必须清零，避免旧增益参与闭环。
+ *==========================================================*/
+/*
+ * 饱和消除后的软件增益总开关
+ *
+ * 1：开启软件增益。
+ *    饱和消除结束后，若 ATT 无法继续逼近目标，
+ *    则按 target_lux / best_lux 建立局部映射增益。
+ *
+ * 0：关闭软件增益。
+ *    饱和消除仍会正常搜索 ATT、记录 best_att、
+ *    锁定最终 ATT，但显示值、输出判断、STA 等
+ *    全部保持原始 ADC -> lux 映射结果。
+ */
+#define IOT_APP_OPTICAL_PEAK_GAIN_ENABLE              1U
 
-/*************************************************
+#define IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_SCALE      10000UL
+
+/*
+ * 允许的局部映射补偿范围：
+ *
+ * 5000  = 50.00%
+ * 10000 = 100.00%
+ * 20000 = 200.00%
+ */
+#define IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MIN         5000UL
+#define IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MAX        20000UL
+
+/*
+ * 0：关闭补偿。
+ * 非 0：完整映射完成后需要乘以的百分比 x100。
+ */
+uint16_t iot_app_optical_peak_gain_percent_x100 = 0U;
+
+/*
+ * 这些函数在后文定义；此处声明是因为映射和模式切换函数会提前调用。
+ */
+static void iot_app_optical_peak_gain_clear(void);
+static void iot_app_optical_peak_gain_build(uint16_t target_lux,
+                                             uint16_t final_lux);
+static uint16_t optical_apply_peak_gain(uint16_t lux);
+/**************************************************************************************************
+ * 饱和消除：快速光强闭环参数
+ *
+ * ATT 增大 = 增光 = iot_app_optical_trigger_lux 增大
+ * ATT 减小 = 减光 = iot_app_optical_trigger_lux 减小
+ **************************************************************************************************/
+
+/*
+ * 自动调节允许低于手动 ATT=0。
+ *
+ * 现有 iot_app_optical_set_att() 的负数分支本来就是给自动调节
+ * 使用更低 PWM 光强准备的，因此饱和时允许继续往负 ATT 降光。
+ */
+#define IOT_APP_OPTICAL_PEAK_ATT_MIN                  (-40)
+#define IOT_APP_OPTICAL_PEAK_ATT_MAX                  100
+
+/* 饱和消除事件周期为 10ms；每次改 ATT 后等待约 40ms。 */
+#define IOT_APP_OPTICAL_PEAK_SETTLE_TICK              4U
+
+/* 每个 ATT 点读取 3 次快速光强，取中值。 */
+#define IOT_APP_OPTICAL_PEAK_LUX_SAMPLE_COUNT         3U
+
+/* 同一 ATT 下，三次快速光强的最大允许跨度。*/
+#define IOT_APP_OPTICAL_PEAK_SAMPLE_STABLE_SPAN_MAX   80U
+
+/* 连续两轮落入容差，才真正完成。 */
+#define IOT_APP_OPTICAL_PEAK_MATCH_CONFIRM_COUNT      2U
+
+/* 接近映射最大值时，快速减光。 */
+#define IOT_APP_OPTICAL_PEAK_SATURATION_STEP          8
+
+/* 目标尚未夹住时的粗调步长。 */
+#define IOT_APP_OPTICAL_PEAK_COARSE_STEP              4
+
+/* 插值预测时，限制单次最大 ATT 改变量。 */
+#define IOT_APP_OPTICAL_PEAK_MAX_PREDICT_STEP         6
+
+/* 防止异常光路、异常参数导致无限搜索。 */
+#define IOT_APP_OPTICAL_PEAK_MAX_EVALUATE_COUNT       28U
+
+typedef enum
+{
+    IOT_APP_OPTICAL_PEAK_STATE_IDLE = 0,
+    IOT_APP_OPTICAL_PEAK_STATE_WAIT_SETTLE,
+    IOT_APP_OPTICAL_PEAK_STATE_SAMPLE,
+} iot_app_optical_peak_state_t;
+
+typedef struct
+{
+    uint8_t running;
+    uint8_t mode;
+
+    iot_app_optical_peak_state_t state;
+
+    int8_t current_att;      //== 当前饱和消除后的att
+
+    /*
+     * 搜索过程中的历史最优点。
+     * 无法严格达到目标时，最终保留这个 ATT。
+     */
+    uint8_t best_valid;
+    int8_t best_att;
+    uint16_t best_lux;
+    uint16_t best_error;
+
+    /*
+     * 本次饱和消除的快速光强目标。
+     * 直接来自 STA，不再反算成 ADC。
+     */
+    uint16_t target_lux;
+
+    /*
+     * 快速光强接近模式上限时，认为映射已进入饱和区域。
+     */
+    uint16_t saturation_lux;
+
+    uint16_t lux_tolerance;
+
+    /*
+     * high_lux：快速光强大于目标，光偏强。
+     * low_lux ：快速光强小于目标，光偏弱。
+     *
+     * ATT 增大=增光，因此正常情况下：
+     * high_att > low_att。
+     */
+    uint8_t high_valid;
+    int8_t high_att;
+    uint16_t high_lux;
+
+    uint8_t low_valid;
+    int8_t low_att;
+    uint16_t low_lux;
+
+    uint8_t settle_tick;      //== 设定开始稳定次数tick
+
+    uint8_t sample_count;     //== 采样确认次数
+    uint16_t sample[IOT_APP_OPTICAL_PEAK_LUX_SAMPLE_COUNT];  //== 采到的光强
+
+    uint8_t match_count;
+    uint8_t evaluate_count;
+} iot_app_optical_peak_ctrl_t;
+
+static iot_app_optical_peak_ctrl_t iot_app_optical_peak_ctrl;
+
+/**************************************************************************************************    
+ *
  * 滤波+光强映射转换
- *************************************************/
+ *
+ **************************************************************************************************/
 uint32_t Optical_ADC_To_Lux(uint32_t adc)
 {
     uint32_t lux = 0;
@@ -307,7 +463,7 @@ uint32_t Optical_ADC_To_Lux(uint32_t adc)
         case IOT_APP_OPTICAL_MODE_MEGA:
         {
             //== adc有效范围大约 7~300
-            if (adc <= 30)                 lux = adc * 8;                           // 0~240
+            if (adc <= 30)                lux = adc * 8;                           // 0~240
             else if (adc <= 80)           lux = 30 * 8 + (adc - 30) * 16;          // 240~1040
             else if (adc <= 160)          lux = 30 * 8 + 50 * 16 + (adc - 80) * 32;// 1040~3600
             else if (adc <= 230)          lux = 30 * 8 + 50 * 16 + 80 * 32 + (adc - 160) * 42;
@@ -417,7 +573,6 @@ static uint8_t  optical_display_mode_backup = 0xff;
 
 /*
  * 快速光强：输出判断使用它
- * 注意：不要拿它直接显示
  */
 static uint16_t iot_app_optical_trigger_lux = 0;
 
@@ -488,6 +643,7 @@ static uint16_t optical_lux_limit_and_offset(uint16_t lux)
         adjusted_lux -= IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_ZERO;
     }
 
+    //== 限幅
     if (adjusted_lux < (int32_t)table->lux_min)
     {
         adjusted_lux = table->lux_min;
@@ -497,7 +653,18 @@ static uint16_t optical_lux_limit_and_offset(uint16_t lux)
         adjusted_lux = table->lux_max;
     }
 
-    return (uint16_t)adjusted_lux;
+//    return (uint16_t)adjusted_lux;
+/*
+     * 原始 ADC -> lux 映射、零点偏移、范围限制全部完成后，
+     * 在这里统一乘以饱和消除生成的局部增益百分比。
+     *
+     * 因此后续的显示、输出判断、STA、区域检测和计数，
+     * 读取到的都是同一条“补偿后的映射曲线”。
+     *
+     * 增益为 0 时，optical_apply_peak_gain() 原样返回，
+     * 与原版映射行为完全一致。
+     */
+    return optical_apply_peak_gain((uint16_t)adjusted_lux);
 }
 
 //== 平滑消抖
@@ -550,10 +717,10 @@ static uint32_t optical_display_adc_smooth(uint32_t new_adc)
     {
         step = (abs_diff + 1U) >> 1;       //== 大变化每次跟随 1/2
     }
-    else
+    else   //== 小变化
     {
         abs_diff -= OPTICAL_DISPLAY_ADC_DEADBAND;
-        step = (abs_diff + OPTICAL_DISPLAY_ADC_SLOW_DIV - 1U) / OPTICAL_DISPLAY_ADC_SLOW_DIV;
+        step = (abs_diff + OPTICAL_DISPLAY_ADC_SLOW_DIV - 1U) / OPTICAL_DISPLAY_ADC_SLOW_DIV;      //== adc差值+3/4
 
         if (step == 0U)
         {
@@ -563,7 +730,7 @@ static uint32_t optical_display_adc_smooth(uint32_t new_adc)
 
     if (diff > 0)
     {
-        optical_display_delta_adc += step;
+        optical_display_delta_adc += step;   //== 加上变化步长
     }
     else
     {
@@ -597,13 +764,35 @@ static void optical_update_lux_from_delta_adc(uint32_t delta_adc)
      * 慢速光强：用于数码管显示。
      */
     display_adc = optical_display_adc_smooth(delta_adc);                    //== 多一步平滑抖动
+    
     display_lux = optical_delta_adc_to_lux_raw(display_adc);
     iot_app_data_optical_current_lux = optical_lux_limit_and_offset(display_lux);
 }
 
+//== io输出控制（原版）
+/*
+ * 当前检测逻辑状态：
+ *
+ * 0：当前不满足输出条件
+ * 1：当前满足输出条件
+ *
+ * 注意：
+ * 该变量保存的是“检测逻辑结果”，不是 NPN 引脚电平。
+ * 常开/常闭切换时，使用它重新映射实际输出即可，
+ * 不需要等待下一次光强跨阈值。
+ */
+static uint8_t optical_output_logical_state = 0U;
+
 //== io输出控制
 static void optical_output_set(uint8_t output_on)
 {
+    /*
+     * 无论本次是正常阈值切换、上电首次同步，
+     * 还是常开常闭切换后的强制刷新，
+     * 都记录当前逻辑状态。
+     */
+    optical_output_logical_state = output_on ? 1U : 0U;
+
     if (output_on)
     {
         if (!iot_app_data_output_mode)
@@ -632,7 +821,29 @@ static void optical_output_set(uint8_t output_on)
     }
 }
 
-//== 阈值判断
+/***********************************************************************************************************************
+ * @brief  常开常闭模式切换后，立即按当前检测逻辑状态刷新物理输出
+ * @note   不重新做阈值判断，不影响滞回、计数和消抖状态。
+ ***********************************************************************************************************************/
+void iot_app_optical_output_mode_apply_now(void)
+{
+    /*
+     * 动画未完成时，原程序本来就禁止输出，
+     * 此时不允许菜单切换提前驱动输出。
+     */
+    if (!iot_app_data_animation)
+    {
+        return;
+    }
+
+    /*
+     * 使用已经确认过的逻辑状态，
+     * 根据新的 iot_app_data_output_mode 重映射 NPN 输出和红灯。
+     */
+    optical_output_set(optical_output_logical_state);
+}
+
+//== 阈值判断（原版）
 static void optical_output_control_update(void)
 {
     uint16_t judge_lux;
@@ -864,41 +1075,6 @@ static void optical_output_control_update(void)
 *                                             FUNCTIONS
 **************************************************-*****************^******************************/
  
-//// 非信号期参数，调整以避免残光误差和闪烁
-//#define ANTI_INT_RESIDUAL_DELAY_MS      3       // 残光衰减等待时间 (ms)，避免关闭发射后残留光影响采样
-//#define NON_SIGNAL_SAMPLE_COUNT         32      // 非信号期采样点数，用于解算周期T和参考电平V_dc
-//#define NON_SIGNAL_SAMPLE_INTERVAL_MS   1       // 每个采样点间隔 (ms)，控制采样频率，避免总时长过长导致闪烁
-
-//// 信号修正和比对参数
-//#define IOT_APP_OPTICAL_SAMPLE_COUNT    3       // 信号期采样点数，多个电压比对
-//#define IOT_APP_OPTICAL_V_TH            2500    // 预设阈值 V_th (mV)
-//#define IOT_APP_OPTICAL_N_OFFSET        1       // 偏移周期数 N ,正整数，默认1
-
-//// 环境光结构，存储环境光参数的结构体
-//typedef struct {
-//    uint16_t period_T;       // 环境光周期 (us)
-//    uint16_t ref_level_Vdc;  // 参考电平 (mV)
-//    uint8_t  interfered;     // 是否干扰 (1=是)
-//} iot_app_optical_ambient_t;
-
-//// 状态机枚举，用于管理抗干扰检测的异步状态机
-//typedef enum {
-//    ANTI_INT_STATE_IDLE,              // 空闲状态，检测未开始
-//    ANTI_INT_STATE_WAIT_RESIDUAL,     // 等残光衰减状态，关闭发射后等待残光消失
-//    ANTI_INT_STATE_SAMPLING_NON_SIG,  // 非信号期采样状态，正在采集环境光数据
-//    ANTI_INT_STATE_FINISHED_NON_SIG,  // 非信号期完成，恢复发射状态
-//    ANTI_INT_STATE_CORRECT_SIGNAL     // 信号修正阶段
-//} anti_interference_state_t;
-
-//iot_app_optical_ambient_t ambient_info = {0};                       // 环境光信息结构体
-//uint16_t corrected_adc[IOT_APP_OPTICAL_SAMPLE_COUNT] = {0};         // 修正后信号数组，存储V_r值
-//uint8_t iot_app_data_optical_detection_result = 0;                  // 检测结果 (1=物体存在)
-//anti_interference_state_t anti_int_state = ANTI_INT_STATE_IDLE;     // 状态机初始化为空闲状态
-//int8_t saved_att_before_anti_int = 0;                               // 保存进入检测前ATT值
-//uint8_t non_sig_sample_index = 0;                                   // 非信号期采样索引
-//uint16_t non_signal_adc[NON_SIGNAL_SAMPLE_COUNT] = {0};             // 非信号期采样缓冲数组
-
-//uint8_t signal_sample_index = 0;                                    // 信号修正阶段采样索引
 /*************************************************-*************************************************
 *                                             FUNCTIONS
 **************************************************-*****************^******************************/
@@ -1435,16 +1611,6 @@ IOT_APP_OPTICAL_ATT_PWM_INTERRUPT_FUNC()
 
 IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
 {
-//    //-- channel 1设置的时间为channel 3前面一点，就是LED发光后的一定的时间去读取ADC的值，仅作为触发ADC，没实际控制IO
-//    if (IOT_APP_OPTICAL_TIMER_ATT_PERIOD_CHANNEL_1_INTERRUPT())
-//    {
-//        IOT_APP_OPTICAL_TIMER_ATT_PERIOD_CHANNEL_1_INTERRUPT_CLEAR();
-//        
-//        //memset((uint8_t*)&iot_app_optical_adc_data, 0xff, sizeof(iot_app_optical_adc_data));
-//        //IOT_APP_OPTICAL_TEST_IO_OFF();
-//        //IOT_APP_OPTICAL_ADC_START();
-//    }
-
     if (IOT_APP_OPTICAL_TIMER_ATT_PERIOD_UPDATE_INTERRUPT())
     {
         //-- channel 2和channel 3比较点输出高，周期点输出低，也就是一个周期里面前半段为低电平
@@ -1454,14 +1620,6 @@ IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
         iot_app_optical_timer3_period_count++;
         if (iot_app_optical_timer3_period_count == IOT_APP_OPTICAL_SHORT_PERIOD_START_COUNT)
         {
-        
-//            if (iot_app_optical_adc_data_index == 3 &&
-//                iot_app_optical_adc_interrupt_count == 3 &&
-//                iot_app_optical_adc_read_vdd_count == 1)
-//            {
-//                
-//            }  
-            
             /*
              * 这是时序状态机的一部分，不能搬出去。
              */
@@ -1474,131 +1632,9 @@ IOT_APP_OPTICAL_ATT_PERIOD_INTERRUPT_FUNC()
             IOT_APP_OPTICAL_TIMER_ATT_PERIOD_RELOAD(iot_app_optical_timer3_period_long);
         }
     }
-
-//    //-- PA7 channel 2 for switch ADC to connect VDD, compare to output HI
-//    if (IOT_APP_OPTICAL_TIMER_ATT_PERIOD_CHANNEL_2_INTERRUPT())
-//    {
-//        IOT_APP_OPTICAL_TIMER_ATT_PERIOD_CHANNEL_2_INTERRUPT_CLEAR();
-//        
-//    }
-
-//    //-- PB0 channel 3 for open LED transmit, compare to output HI
-//    if (IOT_APP_OPTICAL_TIMER_ATT_PERIOD_CHANNEL_3_INTERRUPT())
-//    {
-//        IOT_APP_OPTICAL_TIMER_ATT_PERIOD_CHANNEL_3_INTERRUPT_CLEAR();
-//        
-//       
-//    }
-
-//    //-- channel 4设置的时间为channel 3后面一点，就是当PA7控制ADC连接到VDD后一定的时间去读取VDD的ADC的值，仅作为触发ADC，没实际控制IO
-//    if (IOT_APP_OPTICAL_TIMER_ATT_PERIOD_CHANNEL_4_INTERRUPT())
-//    {
-//        IOT_APP_OPTICAL_TIMER_ATT_PERIOD_CHANNEL_4_INTERRUPT_CLEAR();
-
-//        if (iot_app_optical_timer3_period_count == IOT_APP_OPTICAL_LONG_PERIOD_START_COUNT)
-//        {
-//            iot_app_optical_adc_read_vdd_count++;
-//        }
-//    }
 }
 
-
-
-
-//void iot_app_optical_timer1_pwm_init(void)
-//{
-//    GPIO_Config_T  GPIO_ConfigStruct;
-//    TMR_TimeBase_T TMR_TimeBaseStruct;
-//    TMR_OCConfig_T OCcongigStruct;
-//    
-//    /* Enable Clock */
-//    RCM_EnableAHBPeriphClock(RCM_AHB_PERIPH_GPIOA);
-//    RCM_EnableAHBPeriphClock(RCM_AHB_PERIPH_GPIOB);
-//    RCM_EnableAPB2PeriphClock(RCM_APB2_PERIPH_SYSCFG);
-//    RCM_EnableAPB2PeriphClock(RCM_APB2_PERIPH_TMR1);
-
-//    /* Config PA7 for timer1 channel1 output PWM for connect adc to VDD*/
-//    GPIO_ConfigPinAF(GPIOA, GPIO_PIN_SOURCE_7, GPIO_AF_PIN1);
-//    GPIO_ConfigStruct.mode    = GPIO_MODE_AF;
-//    GPIO_ConfigStruct.outtype = GPIO_OUT_TYPE_PP;
-//    GPIO_ConfigStruct.pin     = GPIO_PIN_7;
-//    GPIO_ConfigStruct.pupd    = GPIO_PUPD_NO;
-//    GPIO_ConfigStruct.speed   = GPIO_SPEED_50MHz;
-//    GPIO_Config(GPIOA, &GPIO_ConfigStruct);
-
-//    /* Config PB0 for timer1 channel2 output PWM for open LED to transmit*/
-//    GPIO_ConfigPinAF(GPIOB, GPIO_PIN_SOURCE_0, GPIO_AF_PIN2);
-//    GPIO_ConfigStruct.mode    = GPIO_MODE_AF;
-//    GPIO_ConfigStruct.outtype = GPIO_OUT_TYPE_PP;
-//    GPIO_ConfigStruct.pin     = GPIO_PIN_0;
-//    GPIO_ConfigStruct.pupd    = GPIO_PUPD_NO;
-//    GPIO_ConfigStruct.speed   = GPIO_SPEED_50MHz;
-//    GPIO_Config(GPIOB, &GPIO_ConfigStruct); 
-
-//    /* config TMR3 */
-//    TMR_TimeBaseStruct.clockDivision = TMR_CKD_DIV1;                            /* Set clockDivision = 1 */
-//    TMR_TimeBaseStruct.counterMode = TMR_COUNTER_MODE_UP;                       /* Up-counter */
-//    TMR_TimeBaseStruct.div = 0;                                                 /* Set divider = 0, So TMR1 clock freq = 48MHZ, count 1 means 0.02us */
-//    TMR_TimeBaseStruct.period = IOT_APP_OPTICAL_ATT_PERIOD_VALUE_25US;          /* Set period 100us, 100us / (1/48) = 4800 */
-//    TMR_TimeBaseStruct.repetitionCounter = 0;                                   /* Repetition counter = 0x0 */
-//    TMR_ConfigTimeBase(TMR1, &TMR_TimeBaseStruct);
-
-//    
-//    /* Config PA7 for timer1 channel1 output PWM for connect adc to VDD*/
-//    OCcongigStruct.OC_Mode =  TMR_OC_MODE_PWM1;                     /* PWM1 mode */
-//    OCcongigStruct.OC_OutputState = TMR_OUTPUT_STATE_ENABLE;        /* Enable CH1 ouput */
-//    OCcongigStruct.OC_Polarity  = TMR_OC_POLARITY_LOW;              /* CH1 polarity is high */
-//    //OCcongigStruct.OC_NPolarity = TMR_OC_POLARITY_LOW;
-//    OCcongigStruct.Pulse = 240;                                     /* Set compare value, 240 -> 5us */
-//    TMR_OC1Config(TMR1, &OCcongigStruct);
-//    TMR_OC1PreloadConfig(TMR1, TMR_OC_PRELOAD_DISABLE);
-
-//    /* Config PB0 for timer1 channel2 output PWM for open LED to transmit*/
-//    OCcongigStruct.OC_Mode =  TMR_OC_MODE_PWM1;                     /* PWM1 mode */
-
-//    //OCcongigStruct.OC_OutputState = TMR_OUTPUT_STATE_ENABLE;      /* Enable CH2 ouput */
-//    //OCcongigStruct.OC_Idlestate  = TMR_OCIDLESTATE_RESET;         /* Idle State is reset */
-//    //OCcongigStruct.OC_Polarity  = TMR_OC_POLARITY_LOW;            /* CH2  polarity is low */
-
-//    OCcongigStruct.OC_OutputNState = TMR_OUTPUT_NSTATE_ENABLE;      /* Enable CH2N ouput */
-//    OCcongigStruct.OC_NIdlestate = TMR_OCNIDLESTATE_SET;            /* CH2N NIdle State is set */
-//    OCcongigStruct.OC_NPolarity = TMR_OC_NPOLARITY_HIGH;            /* CH2N polarity is low */
-//    OCcongigStruct.Pulse = 240;                                     /* Set compare value, 240 -> 5us */
-//    TMR_OC2Config(TMR1, &OCcongigStruct);
-//    TMR_OC2PreloadConfig(TMR1, TMR_OC_PRELOAD_DISABLE);
-
-//    /* Configure timer1 channel3 for read signal adc value*/
-//    OCcongigStruct.OC_Mode =  TMR_OC_MODE_PWM1;                     /* PWM1 mode */
-//    OCcongigStruct.OC_OutputState = TMR_OUTPUT_STATE_ENABLE;        /* Enable CH3 ouput */
-//    OCcongigStruct.OC_Polarity  = TMR_OC_POLARITY_LOW;              /* CH1  polarity is high */
-//    OCcongigStruct.Pulse = 480;                                     /* Set compare value, 120 -> 2.5us */
-//    TMR_OC3Config(TMR1, &OCcongigStruct);
-//    TMR_OC3PreloadConfig(TMR1, TMR_OC_PRELOAD_DISABLE);
-
-//    /* Configure channel4 for read VDD adc value*/
-//    OCcongigStruct.OC_Mode =  TMR_OC_MODE_PWM1;                     /* PWM1 mode */
-//    OCcongigStruct.OC_OutputState = TMR_OUTPUT_STATE_ENABLE;        /* Enable CH3 ouput */
-//    OCcongigStruct.OC_Polarity  = TMR_OC_POLARITY_LOW;              /* CH4  polarity is high */
-//    OCcongigStruct.Pulse = 20;                                     /* Set compare value, 480 -> 10us */
-//    TMR_OC4Config(TMR1, &OCcongigStruct);
-//    TMR_OC4PreloadConfig(TMR1, TMR_OC_PRELOAD_DISABLE);
-
-//    TMR_EnableMasterSlaveMode(TMR1);
-//    TMR_SelectOutputTrigger(TMR1, TMR_TRGOSOURCE_UPDATE);
-
-//    /* Enable PWM output */
-//    TMR_EnablePWMOutputs(TMR1);
-
-//    /* Timer1 Commutation Interrupt */
-//    TMR_ClearStatusFlag(TMR1, TMR_INT_UPDATE|TMR_INT_CH1|TMR_INT_CH2|TMR_INT_CH3|TMR_INT_CH4);   //清除产生更新事件的标志位
-//    TMR_EnableInterrupt(TMR1, TMR_INT_UPDATE|TMR_INT_CH1|TMR_INT_CH2|TMR_INT_CH3|TMR_INT_CH4);
-//    NVIC_EnableIRQ(TMR1_CC_IRQn);
-//    NVIC_EnableIRQRequest(TMR1_CC_IRQn, 1);                    //-- 设置中断优先级，数字越大优先级越低
-//    
-//    /* Enable TMR1 */
-//    TMR_Enable(TMR1);
-//}
-
+//== 定时器初始化
 void iot_app_optical_timer_init_att_period(void)
 {
     //-- 此定时器控制att的周期，也就是输出到发射头的周期，芯片经过PWM输出再经过RC过滤成一个电平值后
@@ -1687,7 +1723,7 @@ void iot_app_optical_timer_init_att_period(void)
 
         /* Timer3 Commutation Interrupt */
         TMR_ClearStatusFlag(TMR3, TMR_INT_UPDATE|TMR_INT_CH1|TMR_INT_CH2|TMR_INT_CH3|TMR_INT_CH4);   //清除产生更新事件的标志位
-//        TMR_EnableInterrupt(TMR3, TMR_INT_UPDATE|TMR_INT_CH1|TMR_INT_CH2|TMR_INT_CH3|TMR_INT_CH4);
+//        TMR_EnableInterrupt(TMR3, TMR_INT_UPDATE|TMR_INT_CH1|TMR_INT_CH2|TMR_INT_CH3|TMR_INT_CH4);   //== 不再用那么多中断，影响时序
         TMR_EnableInterrupt(TMR3, TMR_INT_UPDATE);
         NVIC_EnableIRQ(TMR3_IRQn);
         NVIC_EnableIRQRequest(TMR3_IRQn, 0);                    //-- 设置中断优先级，数字越大优先级越低
@@ -1898,8 +1934,8 @@ void iot_app_optical_set_att(uint8_t mode, int8 value) //== 设定ATT映射，PW
 
         if (mode == IOT_APP_OPTICAL_MODE_HIGH_SPEED)
         {
-            //== ATT = 0 时的基准比较值
-            iot_app_optical_timer14_pwm_cc_value = IOT_APP_OPTICAL_HSP_ATT_PWM_CC1_VALUE_MAX;
+            
+            iot_app_optical_timer14_pwm_cc_value = IOT_APP_OPTICAL_HSP_ATT_PWM_CC1_VALUE_MAX;  //== ATT = 0 时的基准比较值
             iot_app_optical_timer14_pwm_cc_value += value * (IOT_APP_OPTICAL_ATT_PWM_CC_VALUE_MAX - IOT_APP_OPTICAL_HSP_ATT_PWM_CC1_VALUE_MAX)/100;
         }
         else
@@ -1975,6 +2011,11 @@ void iot_app_optical_set_mode(uint8_t auto_next, uint8_t mode)
     }
 
     iot_app_optical_set_att(mode, current_att);
+    
+    /*
+     * 模式切换时关闭饱和消除补偿
+     */
+    iot_app_optical_peak_gain_clear();
 }
 
 void iot_app_optical_adc_dma_init(void)
@@ -2195,6 +2236,7 @@ void iot_app_optical_adc_init(void)
     #endif
 }
 
+//== 按键
 uint8_t iot_app_optical_key_callback(uint8_t cur_keys, uint8_t pre_keys, uint32_t poll_time_milliseconds)
 {
     uint8_t  k;
@@ -2259,253 +2301,1337 @@ uint8_t iot_app_optical_key_callback(uint8_t cur_keys, uint8_t pre_keys, uint32_
     {
         //-- 非菜单模式
         
-        // MEGA键处理
+        // preset键处理
         if (click_keys & HAL_KEY_PRESET)
         {
-            adjust_total_count = 0;
-            IOT_APP_OPTICAL_EVENT_AUTO_ADJUST_RELOAD();
+            //== STA设定按钮按下沿用饱和消除的功能，按下STA就是按照STA设定值进行逼夹，按下饱和消除组合键就是按照饱和消除固定值进行饱和消除
+            if (iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_NORMAL)
+            {
+                iot_app_data_peak_reduction_flag = !iot_app_data_peak_reduction_flag;
+                
+                #ifdef _IOT_APP_OPTICAL_H
+                iot_app_optical_sta_target_set_enable(iot_app_data_peak_reduction_flag);
+                #endif
+                iot_app_data_flash_store();
+            }  
         }
     }
     
     return scan_flag;
 }
 
-// 获取饱和消除目标值
+
+
+/**************************************************************************************************
+ * 
+ *                                         饱和消除相关START
+ * 
+ **************************************************************************************************/
+/**************************************************************************************************
+ * 饱和消除后的统一映射增益
+ *
+ * 使用规则：
+ * 1. 新一轮饱和消除开始时，先清除旧增益。
+ * 2. ATT 能直接调入本模式容差时，增益保持 0。
+ * 3. ATT 已经无法更接近目标，且 best_lux 仍有效时，
+ *    计算 gain = target_lux / final_lux。
+ * 4. 增益只在完整 ADC -> lux 映射后统一应用一次。
+ *
+ * 示例：
+ * target_lux = 2000
+ * final_lux  = 1800
+ *
+ * gain = 2000 / 1800 = 1.1111 = 111.11%
+ * 保存值 = 11111
+ *
+ * 后续映射：
+ * corrected_lux = raw_lux * 11111 / 10000
+ **************************************************************************************************/
+ 
+
+/*
+ * 清除局部增益。
+ *
+ * 0 是唯一的“关闭补偿”状态；
+ * 100.00% 不单独保存，构建函数会直接归零。
+ */
+static void iot_app_optical_peak_gain_clear(void)
+{
+    iot_app_optical_peak_gain_percent_x100 = 0U;
+}
+
+
+/*
+ * 根据最终锁定 ATT 的实际光强，建立“直接相乘”的增益百分比。
+ *
+ * 参数：
+ * target_lux：本轮饱和消除实际追踪的目标值。
+ * final_lux ：最终 best_att 下采样得到的光强。
+ *
+ * 计算：
+ * gain_percent_x100 = target_lux / final_lux * 10000
+ *
+ * 注意：
+ * 这里保存的是直接乘到映射结果上的放大系数，
+ * 不是“误差百分比”，也不是 final / target 的倒数形式。
+ */
+static void iot_app_optical_peak_gain_build(uint16_t target_lux,
+                                             uint16_t final_lux)
+{
+#if (IOT_APP_OPTICAL_PEAK_GAIN_ENABLE == 0U)
+
+    /*
+     * 软件增益关闭：
+     *
+     * 饱和消除仍会锁定 best_att，
+     * 但不保存任何增益系数。
+     *
+     * 同时先清除，避免之前开启增益时残留的旧系数继续生效。
+     */
+    iot_app_optical_peak_gain_clear();
+
+    (void)target_lux;
+    (void)final_lux;
+
+    return;
+
+#else
+
+    uint32_t gain_percent_x100;
+
+    /*
+     * 每次计算前都清除旧增益。
+     * 任意异常返回都保持关闭状态。
+     */
+    iot_app_optical_peak_gain_clear();
+
+    /*
+     * final_lux 为 0 时不能除法。
+     * target_lux 为 0 时不建立补偿。
+     */
+    if ((target_lux == 0U) ||
+        (final_lux == 0U))
+    {
+        return;
+    }
+
+    /*
+     * gain = target_lux / final_lux
+     *
+     * 示例：
+     *
+     * target_lux = 2000
+     * final_lux  = 1800
+     *
+     * gain_percent_x100 =
+     * 2000 * 10000 / 1800
+     * = 11111
+     *
+     * 即 111.11%。
+     */
+    gain_percent_x100 =
+        (((uint32_t)target_lux *
+          (uint32_t)IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_SCALE) +
+         ((uint32_t)final_lux / 2U))
+        / (uint32_t)final_lux;
+
+    /*
+     * 超出允许补偿范围时不建立增益。
+     *
+     * 例如当前 200、目标 2000：
+     *
+     * 2000 / 200 = 10 倍
+     * gain_percent_x100 = 100000
+     *
+     * 大于当前最大允许值 20000，
+     * 因而不会建立增益。
+     */
+    if ((gain_percent_x100 <
+         IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MIN) ||
+        (gain_percent_x100 >
+         IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MAX))
+    {
+        return;
+    }
+
+    /*
+     * 刚好等于 100% 时无需保存。
+     * 0 统一表示“没有启用补偿”。
+     */
+    if (gain_percent_x100 ==
+        IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_SCALE)
+    {
+        return;
+    }
+
+    iot_app_optical_peak_gain_percent_x100 =
+        (uint16_t)gain_percent_x100;
+
+#endif
+}
+
+
+/*
+ * 在完整映射完成后应用局部增益。
+ *
+ * 输入 lux：
+ * 已完成原始 ADC -> lux 映射、零点偏移和原始量程限幅。
+ *
+ * 输出 lux：
+ * 所有后续功能统一读取的补偿后光强。
+ */
+static uint16_t optical_apply_peak_gain(uint16_t lux)
+{
+#if (IOT_APP_OPTICAL_PEAK_GAIN_ENABLE == 0U)
+
+    /*
+     * 软件增益总开关关闭时：
+     *
+     * 直接返回已经完成：
+     * 1. ADC -> lux 映射；
+     * 2. 零点偏移；
+     * 3. 原始量程限幅；
+     *
+     * 的原始 lux。
+     */
+    return lux;
+
+#else
+
+    uint32_t corrected_lux;
+    iot_app_optical_adc_to_lux_t *table;
+
+    /*
+     * 当前没有建立增益时，
+     * 严格保持原版映射行为。
+     */
+    if (iot_app_optical_peak_gain_percent_x100 == 0U)
+    {
+        return lux;
+    }
+
+    table =
+        &iot_app_optical_adc_to_lux_table[
+            iot_app_data_optical_current_mode];
+
+    /*
+     * 已经过零点偏移后的有效 lux 再乘增益。
+     *
+     * 因此：
+     *
+     * 零点以下 = 0
+     * 增益后仍然 = 0
+     *
+     * 不会把零点噪声放大成有效光强。
+     */
+    corrected_lux =
+        (((uint32_t)lux *
+          (uint32_t)iot_app_optical_peak_gain_percent_x100) +
+         (IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_SCALE / 2U))
+        / IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_SCALE;
+
+    /*
+     * 增益后的最终值仍不允许超过当前模式量程。
+     */
+    if (corrected_lux > table->lux_max)
+    {
+        corrected_lux = table->lux_max;
+    }
+
+    if (corrected_lux < table->lux_min)
+    {
+        corrected_lux = table->lux_min;
+    }
+
+    return (uint16_t)corrected_lux;
+
+#endif
+}
+
+/**************************************************************************************************
+ * 饱和消除：使用快速输出光强 iot_app_optical_trigger_lux
+ *
+ * 使用：iot_app_optical_trigger_lux
+ **************************************************************************************************/
+//== 绝对值
+static uint16_t iot_app_optical_peak_abs_diff_u16(uint16_t a, uint16_t b)
+{
+    if (a >= b)
+    {
+        return a - b;
+    }
+
+    return b - a;
+}
+
+//== att上限
+static int8_t iot_app_optical_peak_limit_att(int16_t att)
+{
+    if (att < IOT_APP_OPTICAL_PEAK_ATT_MIN)
+    {
+        att = IOT_APP_OPTICAL_PEAK_ATT_MIN;
+    }
+    else if (att > IOT_APP_OPTICAL_PEAK_ATT_MAX)
+    {
+        att = IOT_APP_OPTICAL_PEAK_ATT_MAX;
+    }
+
+    return (int8_t)att;
+}
+
+
+/*
+ * 快速光强容差。
+ *
+ * 这不是显示容差，而是 ATT 闭环允许误差。
+ * MEGA 的映射跨度最大，因此容差相对更大。
+ */
+static uint16_t iot_app_optical_peak_get_lux_tolerance(void)
+{
+    switch (iot_app_data_optical_current_mode)
+    {
+    case IOT_APP_OPTICAL_MODE_MEGA:
+        return 120U;
+
+    case IOT_APP_OPTICAL_MODE_SUPER:
+        return 50U;
+
+    case IOT_APP_OPTICAL_MODE_FINE:
+        return 30U;
+
+    case IOT_APP_OPTICAL_MODE_HIGH_SPEED:
+        return 30U;
+
+    default:
+        return 50U;
+    }
+}
+
+
+/*
+ * 快速光强达到模式最大值附近时，
+ * 原始映射已经接近封顶，无法继续做可靠逼近。
+ *
+ * 预留 5% 动态范围作为饱和余量。
+ */
+static uint16_t iot_app_optical_peak_get_saturation_lux(void)
+{
+    uint16_t lux_max;
+    uint16_t margin;
+    uint16_t tolerance;
+    iot_app_optical_adc_to_lux_t *table;
+
+    table = &iot_app_optical_adc_to_lux_table[
+        iot_app_data_optical_current_mode];
+
+    lux_max = table->lux_max;
+
+    margin = lux_max / 20U;  //=== 百分之5的预留量
+    
+    tolerance = iot_app_optical_peak_get_lux_tolerance();
+
+    if (margin < (uint16_t)(tolerance * 2U))     //== 预留量小于两倍容差太小，防止超出顶端映射
+    {
+        margin = tolerance * 2U;
+    }
+
+    if (margin >= lux_max)                       //== 大于上限改为四分之一，此时是参数配置异常，正常不会达到
+    {
+        margin = lux_max / 4U;
+    }
+
+    return lux_max - margin;
+}
+
+
+/*
+ * 获得本轮目标快速光强。
+ *
+ * STA 太接近模式最大光强时，不允许继续追到映射顶端，
+ * 否则会反复推入饱和区。
+ */
+static uint16_t iot_app_optical_peak_get_target_lux(void)
+{
+    uint16_t target_lux;
+    uint16_t saturation_lux;
+    uint16_t tolerance;
+    iot_app_optical_adc_to_lux_t *table;
+
+    table = &iot_app_optical_adc_to_lux_table[
+        iot_app_data_optical_current_mode];
+
+    /*
+     * 这里沿用你当前 STA 设定值。
+     * 若你的变量名不是 current_sta，只改这一行。
+     */
+    target_lux = iot_app_data_optical_current_sta;
+
+    saturation_lux = iot_app_optical_peak_get_saturation_lux();
+    tolerance = iot_app_optical_peak_get_lux_tolerance();
+
+    if (target_lux < table->lux_min)
+    {
+        target_lux = table->lux_min;
+    }
+
+    /*
+     * STA 若设到接近最大映射值，
+     * 将实际闭环目标压到饱和边界下方。
+     */
+    if (target_lux >= saturation_lux)
+    {
+        if (saturation_lux > tolerance)
+        {
+            target_lux = saturation_lux - tolerance;
+        }
+        else
+        {
+            target_lux = table->lux_min;
+        }
+    }
+
+    return target_lux;
+}
+
+
+/*
+ * 三个快速光强取中值。
+ *
+ * 不是显示滤波；
+ * 只在 ATT 调整期间用于抑制单次尖峰。
+ */
+static uint16_t iot_app_optical_peak_median3(uint16_t a,
+                                             uint16_t b,
+                                             uint16_t c)
+{
+    uint16_t temp;
+
+    if (a > b)
+    {
+        temp = a;
+        a = b;
+        b = temp;
+    }
+
+    if (b > c)
+    {
+        temp = b;
+        b = c;
+        c = temp;
+    }
+
+    if (a > b)
+    {
+        temp = a;
+        a = b;
+        b = temp;
+    }
+
+    return b;
+}
+
+
+/*
+ * 返回三次样本的最大值 - 最小值。
+ *
+ * 用来判断当前 ATT 下的快速光强是否已经稳定。
+ */
+static uint16_t iot_app_optical_peak_span3(uint16_t a,
+                                            uint16_t b,
+                                            uint16_t c)
+{
+    uint16_t min_value;
+    uint16_t max_value;
+
+    min_value = a;
+    max_value = a;
+
+    if (b < min_value)
+    {
+        min_value = b;
+    }
+
+    if (b > max_value)
+    {
+        max_value = b;
+    }
+
+    if (c < min_value)
+    {
+        min_value = c;
+    }
+
+    if (c > max_value)
+    {
+        max_value = c;
+    }
+
+    return max_value - min_value;
+}
+/*
+ * 统一 ATT 写入入口。
+ */
+static void iot_app_optical_peak_apply_att(int8_t att)
+{
+    att = iot_app_optical_peak_limit_att(att);        //== 上限
+
+    iot_app_optical_peak_ctrl.current_att = att;
+
+    //== 自动att和手动att同进退，负值借用自动att拓展
+    iot_app_data_optical_auto_adjust_att = att;
+    
+    if (att < 0)
+    {
+        iot_app_data_optical_current_att = 0;
+    }
+    else
+    {
+        iot_app_data_optical_current_att = att;
+    }
+
+    iot_app_optical_set_att(
+        iot_app_data_optical_current_mode,
+        att);
+
+    iot_app_optical_peak_ctrl.settle_tick = 0U;
+    iot_app_optical_peak_ctrl.sample_count = 0U;
+    iot_app_optical_peak_ctrl.match_count = 0U;
+
+    iot_app_optical_peak_ctrl.state =               //== 可进入饱和消除状态
+        IOT_APP_OPTICAL_PEAK_STATE_WAIT_SETTLE;
+}
+
+
+/*
+ * 更新历史最优 ATT。
+ *
+ * 饱和区域的数据不参与最优点评价。
+ * 就是看这个光强下误差是不是比上个更小，更小就认为更接近，此处是最优点
+ * 也就是不管操作到哪里始终记录着当前距离最小的那个点
+ */
+static void iot_app_optical_peak_update_best(uint16_t fast_lux)
+{
+    uint16_t error;
+
+    if (fast_lux >= iot_app_optical_peak_ctrl.saturation_lux)
+    {
+        return;
+    }
+
+    error = iot_app_optical_peak_abs_diff_u16(
+        fast_lux,
+        iot_app_optical_peak_ctrl.target_lux);
+
+    if ((!iot_app_optical_peak_ctrl.best_valid) ||
+        (error < iot_app_optical_peak_ctrl.best_error))
+    {
+        iot_app_optical_peak_ctrl.best_valid = 1U;     //== 找到最优点
+        iot_app_optical_peak_ctrl.best_att =           //== 最优点att
+            iot_app_optical_peak_ctrl.current_att;
+        iot_app_optical_peak_ctrl.best_lux = fast_lux;  //== 最优点光强
+        iot_app_optical_peak_ctrl.best_error = error;   //== 最优点差
+    }
+}
+
+
+/*
+ * 完成饱和消除。
+ *
+ * 不恢复进入前 ATT。
+ * 始终锁定 best_att
+ */
+static void iot_app_optical_peak_finish(void)
+{
+    int8_t final_att;
+    uint16_t finish_lux;
+    uint16_t finish_error;
+
+    /*
+     * 本轮搜索期间，启动函数已保证增益为 0；
+     * 因而 best_lux 一定是原始固定映射值，可直接用于计算新增益。
+     */
+    if (iot_app_optical_peak_ctrl.best_valid)
+    {
+        final_att = iot_app_optical_peak_ctrl.best_att;
+        finish_lux = iot_app_optical_peak_ctrl.best_lux;
+    }
+    else
+    {
+        /*
+         * 没有有效 best 点通常意味着始终处在映射饱和区，
+         * 或采样一直异常。此时禁止建立软件增益。
+         */
+        final_att = iot_app_optical_peak_ctrl.current_att;
+        finish_lux = iot_app_optical_trigger_lux;
+    }
+
+    /*
+     * 始终锁定历史最优 ATT，而不是恢复进入前 ATT。
+     */
+    final_att = iot_app_optical_peak_limit_att(final_att);
+
+    if (final_att != iot_app_data_optical_auto_adjust_att)
+    {
+    
+         //== 自动att和手动att同进退，负值借用自动att拓展
+        iot_app_data_optical_auto_adjust_att = final_att;
+        
+        if (final_att < 0)
+        {
+            iot_app_data_optical_current_att = 0;
+        }
+        else
+        {
+            iot_app_data_optical_current_att = final_att;
+        }
+        
+        iot_app_optical_set_att(
+            iot_app_data_optical_current_mode,
+            final_att);
+    }
+
+    iot_app_optical_peak_ctrl.current_att = final_att;
+
+    /*
+     * 只有 ATT 本身无法调入本模式的闭环容差时，才开启补偿。
+     *
+     * 这里必须使用 peak_ctrl.lux_tolerance：
+     * 它是当前模式的饱和消除容差；
+     * 不能误用 AUTO_ADJUST_INTENSITY_TOLERANCE（固定 10 lux）。
+     */
+    if (iot_app_optical_peak_ctrl.best_valid)
+    {
+        finish_error = iot_app_optical_peak_abs_diff_u16(
+            finish_lux,
+            iot_app_optical_peak_ctrl.target_lux);
+
+        if (finish_error <=
+            iot_app_optical_peak_ctrl.lux_tolerance)
+        {
+            /*
+             * ATT 已可直接完成目标，不引入映射增益。
+             */
+            iot_app_optical_peak_gain_clear();
+        }
+        else
+        {
+            /*
+             * ATT 已到可达到的最优点，但仍未进入容差：
+             * 建立 gain = target / final 的直接百分比增益。
+             */
+            iot_app_optical_peak_gain_build(
+                iot_app_optical_peak_ctrl.target_lux,
+                finish_lux);
+        }
+    }
+    else
+    {
+        iot_app_optical_peak_gain_clear();
+    }
+
+    /*
+     * 记录“最终映射后的”锁定光强，便于调试时直接看到
+     * 补偿是否把 final_lux 拉回目标附近。
+     * 应用一次局部增益
+     */
+    iot_app_optical_peak_reduction_lux =
+        optical_apply_peak_gain(finish_lux);
+
+    /* 恢复空闲状态，保留本次成功建立的增益。 */
+    iot_app_optical_peak_ctrl.running = 0U;
+
+    iot_app_optical_peak_ctrl.state =
+        IOT_APP_OPTICAL_PEAK_STATE_IDLE;
+
+    iot_app_data_peak_reduction_flag = 0U;
+    iot_app_data_peak_reduction_finish_flag = 1U;
+
+    IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();
+}
+
+
+/*
+ * 取消时保留已找到的 best_att。
+ */
+static void iot_app_optical_peak_cancel(void)
+{
+    int8_t final_att;
+
+    if (iot_app_optical_peak_ctrl.best_valid)    //== 找到有效就设置有效
+    {
+        final_att = iot_app_optical_peak_ctrl.best_att;
+
+        if (final_att != iot_app_data_optical_auto_adjust_att)  //== 确实是有效变化过的就设定att
+        {
+             //== 自动att和手动att同进退，负值借用自动att拓展
+            iot_app_data_optical_auto_adjust_att = final_att;
+            
+            if (final_att < 0)
+            {
+                iot_app_data_optical_current_att = 0;
+            }
+            else
+            {
+                iot_app_data_optical_current_att = final_att;
+            }
+
+            iot_app_optical_set_att(
+                iot_app_data_optical_current_mode,
+                final_att);
+        }
+    }
+
+    /*
+     * 取消、功能关闭、模式切换或异常退出都不保留补偿。
+     * 正常完成路径 iot_app_optical_peak_finish() 不会调用这里，
+     * 因而正常完成后建立的增益可以继续生效。
+     */
+    iot_app_optical_peak_gain_clear();
+
+    iot_app_optical_peak_ctrl.running = 0U;        //== 关闭运行
+
+    iot_app_optical_peak_ctrl.state =              //== 状态机恢复
+        IOT_APP_OPTICAL_PEAK_STATE_IDLE;
+
+    iot_app_data_peak_reduction_flag = 0U;         //== 包和消除关闭
+
+    iot_app_data_peak_reduction_finish_flag = 0U;  //== 完成flag清除
+
+    IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();  //== 暂停事件
+}
+
+
+/*
+ * 两点夹住目标后，预测下一 ATT。
+ *
+ * 条件：
+ *     low_lux  < target_lux < high_lux
+ *     low_att  < high_att
+ *
+ * 因 ATT 增加会增光，所以 ATT 与 fast_lux 在局部应同方向。
+ */
+static uint8_t iot_app_optical_peak_predict_att(int8_t *next_att)
+{
+    int32_t numerator;
+    int32_t denominator;
+    int32_t predict_att;
+    int16_t move;
+
+    if (next_att == NULL)
+    {
+        return 0U;
+    }
+
+    if ((!iot_app_optical_peak_ctrl.high_valid) ||
+        (!iot_app_optical_peak_ctrl.low_valid))
+    {
+        return 0U;
+    }
+
+    /*
+     * 说明本次采样中 ATT -> 快速光强关系不单调。
+     * 不做插值，退回小步搜索。
+     */
+    if (iot_app_optical_peak_ctrl.high_att <=
+        iot_app_optical_peak_ctrl.low_att)
+    {
+        return 0U;
+    }
+
+    if (iot_app_optical_peak_ctrl.high_lux <=
+        iot_app_optical_peak_ctrl.low_lux)
+    {
+        return 0U;
+    }
+
+    denominator =
+        (int32_t)iot_app_optical_peak_ctrl.high_lux -
+        (int32_t)iot_app_optical_peak_ctrl.low_lux;
+
+    numerator =
+        ((int32_t)iot_app_optical_peak_ctrl.target_lux -
+         (int32_t)iot_app_optical_peak_ctrl.low_lux) *
+        ((int32_t)iot_app_optical_peak_ctrl.high_att -
+         (int32_t)iot_app_optical_peak_ctrl.low_att);
+
+    /*
+     * 正数四舍五入。
+     */
+    predict_att =
+        (int32_t)iot_app_optical_peak_ctrl.low_att +
+        (numerator + denominator / 2) / denominator;
+
+    /*
+     * 限制单次移动范围。
+     */
+    move =
+        (int16_t)predict_att -
+        (int16_t)iot_app_optical_peak_ctrl.current_att;
+
+    if (move > IOT_APP_OPTICAL_PEAK_MAX_PREDICT_STEP)
+    {
+        predict_att =
+            (int16_t)iot_app_optical_peak_ctrl.current_att +
+            IOT_APP_OPTICAL_PEAK_MAX_PREDICT_STEP;
+    }
+    else if (move < -IOT_APP_OPTICAL_PEAK_MAX_PREDICT_STEP)
+    {
+        predict_att =
+            (int16_t)iot_app_optical_peak_ctrl.current_att -
+            IOT_APP_OPTICAL_PEAK_MAX_PREDICT_STEP;
+    }
+
+    *next_att = iot_app_optical_peak_limit_att(predict_att);
+
+    return 1U;
+}
+
+
+/*
+ * 对当前 ATT 的稳定快速光强进行一次决策核心。
+ */
+static void iot_app_optical_peak_decide(uint16_t fast_lux)
+{
+    int32_t signed_error;
+    uint16_t abs_error;
+    uint16_t saved_side_error;
+    uint16_t current_side_error;
+    int16_t next_att;
+    int16_t att_distance;
+    int8_t predict_att;
+    uint8_t predict_ok;
+
+    //== 最大判断次数上限
+    if (iot_app_optical_peak_ctrl.evaluate_count >=
+        IOT_APP_OPTICAL_PEAK_MAX_EVALUATE_COUNT)
+    {
+        iot_app_optical_peak_finish();
+        return;
+    }
+
+    iot_app_optical_peak_ctrl.evaluate_count++;
+
+    /*
+     * 第一优先级：快速脱离映射饱和区。
+     *
+     * ATT 增加 = 增光；
+     * 因此快速光强过高时，ATT 必须减小。
+     * 实在脱离不了直接完成
+     */
+    if (fast_lux >= iot_app_optical_peak_ctrl.saturation_lux)
+    {
+        next_att =
+            (int16_t)iot_app_optical_peak_ctrl.current_att -
+            IOT_APP_OPTICAL_PEAK_SATURATION_STEP;   //==快速减光步长
+
+        next_att = iot_app_optical_peak_limit_att(next_att);   //== 限幅
+
+        if (next_att ==                              //== 变不动了
+            iot_app_optical_peak_ctrl.current_att)
+        {
+            iot_app_optical_peak_finish();   //== 直接完成饱和退出状态机
+            return;
+        }
+
+        iot_app_optical_peak_apply_att((int8_t)next_att);     //== 变化后设置att
+        return;
+    }
+
+    signed_error =
+        (int32_t)fast_lux -
+        (int32_t)iot_app_optical_peak_ctrl.target_lux;          //== 目标差
+
+    abs_error = iot_app_optical_peak_abs_diff_u16(              //== 绝对差
+        fast_lux,
+        iot_app_optical_peak_ctrl.target_lux);
+
+    iot_app_optical_peak_update_best(fast_lux);                 //== 更新最佳光强，更接近的光强点att更新
+
+    /*
+     * 已进入目标容差完成。
+     * 当前 ATT 不动，再用下一组三点中值确认一次。
+     * 进入需要消抖，这段就是为了消抖确认
+     */
+    if (abs_error <= iot_app_optical_peak_ctrl.lux_tolerance)
+    {
+        //== 落入容差确认
+        if (iot_app_optical_peak_ctrl.match_count <
+            IOT_APP_OPTICAL_PEAK_MATCH_CONFIRM_COUNT)
+        {
+            iot_app_optical_peak_ctrl.match_count++;
+        }
+
+        //== 落入就完成
+        if (iot_app_optical_peak_ctrl.match_count >=
+            IOT_APP_OPTICAL_PEAK_MATCH_CONFIRM_COUNT)
+        {
+            iot_app_optical_peak_finish();
+            return;
+        }
+
+        iot_app_optical_peak_ctrl.sample_count = 0U;           //== 清除计数重新再采三个点
+
+        iot_app_optical_peak_ctrl.state =
+            IOT_APP_OPTICAL_PEAK_STATE_SAMPLE;
+
+        return;
+    }
+
+    iot_app_optical_peak_ctrl.match_count = 0U;                 //== 有一次未落入容差清除计数重新计数
+
+    /*
+     * 保存目标两侧最接近的采样点。
+     */
+    if (signed_error > 0)   //== 高侧点
+    {
+        /*
+         * fast_lux 高于目标：光偏强。
+         */
+        current_side_error = (uint16_t)signed_error;        //== 得到当前点高出目标多少
+
+        if (iot_app_optical_peak_ctrl.high_valid)      //== 如果之前已经保存过一个偏强点
+        {
+            saved_side_error =
+                iot_app_optical_peak_ctrl.high_lux -
+                iot_app_optical_peak_ctrl.target_lux;        //== 之前这个点距离目标多少
+        }
+        else                                               //== 未保存就按最大计算
+        {
+            saved_side_error = 0xffffU;                  //== 未保存用最大值保证第一次当前点能被保存
+        }
+
+        if ((!iot_app_optical_peak_ctrl.high_valid) ||
+            (current_side_error < saved_side_error))    //== 更接近的高侧点保存
+        {
+            iot_app_optical_peak_ctrl.high_valid = 1U;
+
+            iot_app_optical_peak_ctrl.high_att =
+                iot_app_optical_peak_ctrl.current_att;
+
+            iot_app_optical_peak_ctrl.high_lux = fast_lux;
+        }
+    }
+    else      //== 底侧点同理
+    {
+        /*
+         * fast_lux 低于目标：光偏弱。
+         */
+        current_side_error = (uint16_t)(-signed_error);
+
+        if (iot_app_optical_peak_ctrl.low_valid)
+        {
+            saved_side_error =
+                iot_app_optical_peak_ctrl.target_lux -
+                iot_app_optical_peak_ctrl.low_lux;
+        }
+        else
+        {
+            saved_side_error = 0xffffU;
+        }
+
+        if ((!iot_app_optical_peak_ctrl.low_valid) ||
+            (current_side_error < saved_side_error))
+        {
+            iot_app_optical_peak_ctrl.low_valid = 1U;
+
+            iot_app_optical_peak_ctrl.low_att =
+                iot_app_optical_peak_ctrl.current_att;
+
+            iot_app_optical_peak_ctrl.low_lux = fast_lux;
+        }
+    }
+
+    /*
+     * 已经夹住目标则不会进入后面的未夹住粗调，这里面就回退出
+     *
+     * low_att / low_lux   ：偏弱侧
+     * high_att / high_lux ：偏强侧
+     *
+     * 进入局部插值预测。
+     */
+    if (iot_app_optical_peak_ctrl.high_valid &&
+        iot_app_optical_peak_ctrl.low_valid)
+    {
+        //== 获取夹住差
+        att_distance =
+            (int16_t)iot_app_optical_peak_ctrl.high_att -
+            (int16_t)iot_app_optical_peak_ctrl.low_att;
+
+        if (att_distance < 0)
+        {
+            att_distance = -att_distance;
+        }
+
+        /*
+         * 两个 ATT 相邻，目标落在硬件无法细分的两个点之间。
+         * 停在 best_att，不再来回跳。
+         */
+        if (att_distance <= 1)
+        {
+            iot_app_optical_peak_finish();
+            return;
+        }
+
+        predict_ok =
+            iot_app_optical_peak_predict_att(&predict_att);
+
+        if (predict_ok)     //== 预测成功按预测调差
+        {
+            next_att = predict_att;
+        }
+        else                 //== 失败就单步调
+        {
+            /*
+             * 曲线局部不单调或采样异常时，
+             * 退回 1 步搜索，避免插值方向错误。
+             */
+            if (signed_error > 0)
+            {
+                next_att =
+                    (int16_t)iot_app_optical_peak_ctrl.current_att - 1;
+            }
+            else
+            {
+                next_att =
+                    (int16_t)iot_app_optical_peak_ctrl.current_att + 1;
+            }
+        }
+
+        /*
+         * 插值整数化后可能预测回当前 ATT 也按单步调整
+         */
+        if (next_att ==
+            iot_app_optical_peak_ctrl.current_att)
+        {
+            if (signed_error > 0)
+            {
+                /*
+                 * 光偏强，减 ATT。
+                 */
+                next_att--;
+            }
+            else
+            {
+                /*
+                 * 光偏弱，加 ATT。
+                 */
+                next_att++;
+            }
+        }
+
+
+        //== 预测完重新设定att
+        next_att = iot_app_optical_peak_limit_att(next_att);
+
+        if (next_att ==
+        iot_app_optical_peak_ctrl.current_att)     //== 预测上下限不动直接完成
+        {
+            iot_app_optical_peak_finish();
+            return;
+        }
+
+        iot_app_optical_peak_apply_att((int8_t)next_att);      //== 设定att
+        return;
+    }
+
+    /*
+     * 还没有获得目标另一侧点，只能粗调。
+     *
+     * 光强偏强：ATT 减小。
+     * 光强偏弱：ATT 增大。
+     */
+    if (signed_error > 0)
+    {
+        next_att =
+            (int16_t)iot_app_optical_peak_ctrl.current_att -
+            IOT_APP_OPTICAL_PEAK_COARSE_STEP;
+    }
+    else
+    {
+        next_att =
+            (int16_t)iot_app_optical_peak_ctrl.current_att +
+            IOT_APP_OPTICAL_PEAK_COARSE_STEP;
+    }
+
+    next_att = iot_app_optical_peak_limit_att(next_att);
+
+    if (next_att ==
+        iot_app_optical_peak_ctrl.current_att)
+    {
+        iot_app_optical_peak_finish();
+        return;
+    }
+
+    iot_app_optical_peak_apply_att((int8_t)next_att);
+}
+
+
+/*
+ * 饱和消除 10ms 事件处理。
+ */
+static void iot_app_optical_peak_reduction_process(void)
+{
+    uint16_t fast_lux;
+
+    if (!iot_app_optical_peak_ctrl.running)       
+    {
+        IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();
+        return;
+    }
+
+    /*
+     * 调节期间切换模式，旧目标失效。
+     */
+    if (iot_app_optical_peak_ctrl.mode !=
+        iot_app_data_optical_current_mode)
+    {
+        iot_app_optical_peak_cancel();
+        return;
+    }
+
+    switch (iot_app_optical_peak_ctrl.state)
+    {
+    case IOT_APP_OPTICAL_PEAK_STATE_WAIT_SETTLE:
+
+        //== 等待20ms稳定
+        if (iot_app_optical_peak_ctrl.settle_tick <
+            IOT_APP_OPTICAL_PEAK_SETTLE_TICK)
+        {
+            iot_app_optical_peak_ctrl.settle_tick++;
+            return;
+        }
+
+        //== 清除采样次数
+        iot_app_optical_peak_ctrl.sample_count = 0U;
+            
+        //== 进入采样阶段
+        iot_app_optical_peak_ctrl.state =
+            IOT_APP_OPTICAL_PEAK_STATE_SAMPLE;
+
+        return;
+
+    case IOT_APP_OPTICAL_PEAK_STATE_SAMPLE:
+
+        //== 按次数采样
+        if (iot_app_optical_peak_ctrl.sample_count <
+            IOT_APP_OPTICAL_PEAK_LUX_SAMPLE_COUNT)
+        {
+            /*
+             * 直接读快速输出光强。
+             */
+            iot_app_optical_peak_ctrl.sample[
+                iot_app_optical_peak_ctrl.sample_count] =
+                iot_app_optical_trigger_lux;
+
+            iot_app_optical_peak_ctrl.sample_count++;
+        }
+
+        //== 未达到次数返回
+        if (iot_app_optical_peak_ctrl.sample_count <
+            IOT_APP_OPTICAL_PEAK_LUX_SAMPLE_COUNT)
+        {
+            return;
+        }
+
+        uint16_t sample_span;
+
+        fast_lux = iot_app_optical_peak_median3(
+            iot_app_optical_peak_ctrl.sample[0],
+            iot_app_optical_peak_ctrl.sample[1],
+            iot_app_optical_peak_ctrl.sample[2]);
+
+        /*
+         * 三次样本波动过大，说明当前 ATT 改动后的 ADC 链路
+         * 还没有稳定。
+         */
+        sample_span = iot_app_optical_peak_span3(
+            iot_app_optical_peak_ctrl.sample[0],
+            iot_app_optical_peak_ctrl.sample[1],
+            iot_app_optical_peak_ctrl.sample[2]);
+
+        if (sample_span > IOT_APP_OPTICAL_PEAK_SAMPLE_STABLE_SPAN_MAX)
+        {
+            /*
+             * ATT 不变，只重新等待后再采样。
+             *
+             * 不调用 decide()，
+             * 因而不会污染 best_lux、best_att、high_lux、low_lux。
+             */
+            iot_app_optical_peak_ctrl.sample_count = 0U;
+            iot_app_optical_peak_ctrl.settle_tick = 0U;
+            iot_app_optical_peak_ctrl.state = IOT_APP_OPTICAL_PEAK_STATE_WAIT_SETTLE;
+
+            return;
+        }
+
+        /*
+         * 三点稳定后，才允许进入 best/high/low 更新与 ATT 决策。
+         */
+        iot_app_optical_peak_decide(fast_lux);
+        return;
+    default:
+        iot_app_optical_peak_cancel();      //== 未知情况取消包和消除
+        return;
+    }
+}
+
+/*
+ *获取饱和消除目标值，饱和消除功能的目标值
+ */
 static uint16_t iot_app_optical_get_peak_reduction_target(void)
 {
     switch(iot_app_data_optical_current_mode)
     {
         case IOT_APP_OPTICAL_MODE_FINE:
         case IOT_APP_OPTICAL_MODE_HIGH_SPEED:
-            return 2000;                        // 目标值2000，范围1650-2350
+            return 2000;                        // 目标值2000
         case IOT_APP_OPTICAL_MODE_SUPER:
-            return 4000;                        // 目标值4000，范围3500-4500
+            return 4000;                        // 目标值4000
         case IOT_APP_OPTICAL_MODE_MEGA:
-            return 5000;                        // 目标值5000，范围4400-5600
+            return 5000;                        // 目标值5000
         default:
             return 4000;
     }
 }
-
-// 获取饱和消除容差
-static uint16_t iot_app_optical_get_peak_reduction_tolerance(void)
-{
-    switch(iot_app_data_optical_current_mode)
-    {
-        case IOT_APP_OPTICAL_MODE_FINE:
-        case IOT_APP_OPTICAL_MODE_HIGH_SPEED:
-            return 350;                         // ±350
-        case IOT_APP_OPTICAL_MODE_SUPER:
-            return 500;                         // ±500
-        case IOT_APP_OPTICAL_MODE_MEGA:
-            return 600;                         // ±600
-        default:
-            return 500;
-    }
-}
-
-//== 饱和消除唯一入口
+/*
+ * 进入退出饱和消除
+ */
 void iot_app_optical_peak_reduction_enable(bool enable)
 {
-    if (enable)
+    if (!enable)
     {
-        if (!iot_app_data_peak_reduction_finish_flag)                               // 如果没有完成饱和消除
-        {
-            // 未完成饱和消除，则记录进入前的ATT值
-            iot_app_data_peak_reduction_last_att = iot_app_data_optical_auto_adjust_att;    // 记录当前ATT值
-            iot_app_optical_peak_reduction_lux = iot_app_data_optical_current_lux;          // 记录当前光强值
-            
-            iot_app_data_optical_current_att = (iot_app_data_optical_auto_adjust_att < 0)?0:iot_app_data_optical_auto_adjust_att;
-            iot_app_data_flash_store();
-        }
-        else
-        {
-            iot_app_optical_set_mode(0, iot_app_data_optical_current_mode);
-        }
-        
-        adjust_match_count = 0;
-        adjust_total_count = 0;
-        IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_START();            //== 启动事件处理包和消除
+        /*
+         * cancel() 会同时停止状态机并清除映射增益。
+         */
+        iot_app_optical_peak_cancel();
+        return;
     }
-    else
-    {
-        iot_app_data_peak_reduction_finish_flag = 0;                                // 清除饱和消除完成标志
-        IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();
-        iot_app_data_optical_auto_adjust_att = iot_app_data_peak_reduction_last_att;    //返回开启前的ATT
-        iot_app_data_optical_current_att = (iot_app_data_optical_auto_adjust_att < 0)?0:iot_app_data_optical_auto_adjust_att;
-        iot_app_optical_set_mode(0, iot_app_data_optical_current_mode);
-        iot_app_data_flash_store();
-    }
-}
 
-// 自动调整光强
-int iot_app_optical_auto_adjust_intensity(int current_intensity) 
+    /*
+     * 新一轮饱和消除必须从原始固定映射开始。
+     * 否则上一轮残留的增益会参与本轮 fast_lux 闭环，
+     * 使 target / final 的新系数计算失真。
+     */
+    iot_app_optical_peak_gain_clear();
+
+     /*
+     * 饱和消除功能的对象初始化
+     */
+    memset((uint8_t *)&iot_app_optical_peak_ctrl,
+           0,
+           sizeof(iot_app_optical_peak_ctrl));
+
+    iot_app_optical_peak_ctrl.running = 1U;   //== 运行中
+
+    iot_app_optical_peak_ctrl.mode =
+        iot_app_data_optical_current_mode;    //== 记录当前功率模式
+
+    iot_app_optical_peak_ctrl.current_att =   //== 当前att记录，iot_app_data_optical_auto_adjust_att
+        iot_app_optical_peak_limit_att(
+            iot_app_data_optical_auto_adjust_att);
+
+    iot_app_optical_peak_ctrl.best_att =      //== 最佳att记录为当前att
+        iot_app_optical_peak_ctrl.current_att;
+
+    iot_app_optical_peak_ctrl.best_error = 0xffffU;   //== 错误
+
+    iot_app_optical_peak_ctrl.lux_tolerance =
+        iot_app_optical_peak_get_lux_tolerance();     //== 达到目标容差获取
+
+    iot_app_optical_peak_ctrl.saturation_lux =        //== 饱和余量
+        iot_app_optical_peak_get_saturation_lux();
+
+    iot_app_optical_peak_ctrl.target_lux =            //== 目标光强
+        iot_app_optical_get_peak_reduction_target();
+
+    iot_app_data_peak_reduction_last_att = iot_app_optical_peak_ctrl.current_att;   //== 记录进入前的当前att，单纯记录，测试用，不参与实际工作过程
+
+    iot_app_data_peak_reduction_flag = 1U;             //== 运行饱和，在按键按下的地方也会打开一次，此处可以去掉
+                                                            
+    iot_app_data_peak_reduction_finish_flag = 0U;      //== 清除完成flag，初始化
+
+    /*
+     * 先重新设置一次当前 ATT，
+     * 再等待快速光强链路稳定。
+     */
+    iot_app_optical_peak_apply_att(
+        iot_app_optical_peak_ctrl.current_att);
+
+    IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_START();    //== 打开工作事件
+}
+/*
+ * 进入退出STA设定目标值
+ */
+void iot_app_optical_sta_target_set_enable(bool enable)
 {
-    uint8_t  adjust_finish = 0;
-    uint32_t target_sta;
-    uint16_t tolerance = 0;
-
-    //== 判断包和消除匹配完成
-    if (iot_app_data_peak_reduction_flag)
+    if (!enable)
     {
-        target_sta = iot_app_optical_get_peak_reduction_target();
-        tolerance = iot_app_optical_get_peak_reduction_tolerance();
-        
-        // 死区为容量的一半多次匹配
-        if (abs(current_intensity - (int32)target_sta) <=  (tolerance / 2))
-        {
-            if (++adjust_match_count > 10)
-            {
-                adjust_finish = 1;
-            }
-            return adjust_finish;
-        }
-        else 
-        {
-            adjust_match_count = 0;
-        }
-        // 检查是否在允许的误差范围内10次
-        if (abs(current_intensity - (int32)target_sta) <= tolerance)
-        {
-            if (++adjust_match_count > 10) // 10次匹配就认为完成
-            {
-                adjust_finish = 1;
-            }
-        }
-        else
-        {
-            adjust_match_count = 0;
-        }
-    }
-    else 
-    {
-        target_sta = IOT_APP_OPTICAL_AUTO_ADJUST_INTENSITY_TOLERANCE;
-        
-        if (iot_app_data_optical_current_sta > IOT_APP_OPTICAL_AUTO_ADJUST_INTENSITY_TOLERANCE)
-        {
-            target_sta = iot_app_data_optical_current_sta - IOT_APP_OPTICAL_AUTO_ADJUST_INTENSITY_TOLERANCE;
-        }
-        // 检查是否在允许的误差范围内
-        if (abs(current_intensity - (int32)iot_app_data_optical_current_sta) <= IOT_APP_OPTICAL_AUTO_ADJUST_INTENSITY_TOLERANCE) 
-        {
-            if (++adjust_match_count > 10)
-            {
-                adjust_finish = 1;
-            }
-        }
-        else
-        {
-            adjust_match_count = 0;
-        }
+        /*
+         * cancel() 会同时停止状态机并清除映射增益。
+         */
+        iot_app_optical_peak_cancel();
+        return;
     }
 
-    // 调整光强按步长增加减少
-    if (current_intensity < target_sta)
-    {
-        // 光强不足，增加到sta
-        if (iot_app_data_optical_auto_adjust_att == 100)
-        {
-            adjust_finish = 1;
-        }
-        
-        iot_app_data_optical_auto_adjust_att += IOT_APP_OPTICAL_AUTO_ADJUST_INTENSITY_STEP;
-        
-        if (iot_app_data_optical_auto_adjust_att > 100)
-        {
-            iot_app_data_optical_auto_adjust_att = 100;
-        }
+    /*
+     * 新一轮饱和消除必须从原始固定映射开始。
+     * 否则上一轮残留的增益会参与本轮 fast_lux 闭环，
+     * 使 target / final 的新系数计算失真。
+     */
+    iot_app_optical_peak_gain_clear();
 
-        iot_app_optical_set_att(iot_app_data_optical_current_mode, iot_app_data_optical_auto_adjust_att);
-    } 
-    else if (current_intensity > target_sta)
-    {
-        // 光强过大，减少到sta
-        if (iot_app_data_optical_auto_adjust_att == -100)
-        {
-            adjust_finish = 1;
-        }
-        
-        iot_app_data_optical_auto_adjust_att -= IOT_APP_OPTICAL_AUTO_ADJUST_INTENSITY_STEP;
-        
-        if (iot_app_data_optical_auto_adjust_att < -100)
-        {
-            iot_app_data_optical_auto_adjust_att = -100;
-        }
-        
-        iot_app_optical_set_att(iot_app_data_optical_current_mode, iot_app_data_optical_auto_adjust_att);
-    }
-    //== 判断自动设置att值不能小于0
-    iot_app_data_optical_current_att = (iot_app_data_optical_auto_adjust_att < 0)?0:iot_app_data_optical_auto_adjust_att;
+     /*
+     * 饱和消除功能的对象初始化
+     */
+    memset((uint8_t *)&iot_app_optical_peak_ctrl,
+           0,
+           sizeof(iot_app_optical_peak_ctrl));
 
-    //== 总共进入自动设置次数不能大于200次
-    if (++adjust_total_count >= 200)
-    {
-        adjust_finish = 1;
-    }
+    iot_app_optical_peak_ctrl.running = 1U;   //== 运行中
 
-    return adjust_finish;
+    iot_app_optical_peak_ctrl.mode =
+        iot_app_data_optical_current_mode;    //== 记录当前功率模式
+
+    iot_app_optical_peak_ctrl.current_att =   //== 当前att记录，iot_app_data_optical_auto_adjust_att
+        iot_app_optical_peak_limit_att(
+            iot_app_data_optical_auto_adjust_att);
+
+    iot_app_optical_peak_ctrl.best_att =      //== 最佳att记录为当前att
+        iot_app_optical_peak_ctrl.current_att;
+
+    iot_app_optical_peak_ctrl.best_error = 0xffffU;   //== 错误
+
+    iot_app_optical_peak_ctrl.lux_tolerance =
+        iot_app_optical_peak_get_lux_tolerance();     //== 达到目标容差获取
+
+    iot_app_optical_peak_ctrl.saturation_lux =        //== 饱和余量
+        iot_app_optical_peak_get_saturation_lux();
+
+    iot_app_optical_peak_ctrl.target_lux =            //== 目标光强
+        iot_app_optical_peak_get_target_lux();
+
+    iot_app_data_peak_reduction_last_att = iot_app_optical_peak_ctrl.current_att;   //== 记录进入前的当前att，单纯记录，测试用，不参与实际工作过程
+
+    iot_app_data_peak_reduction_flag = 1U;             //== 运行饱和，在按键按下的地方也会打开一次，此处可以去掉
+                                                            
+    iot_app_data_peak_reduction_finish_flag = 0U;      //== 清除完成flag，初始化
+
+    /*
+     * 先重新设置一次当前 ATT，
+     * 再等待快速光强链路稳定。
+     */
+    iot_app_optical_peak_apply_att(iot_app_optical_peak_ctrl.current_att);
+
+    IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_START();    //== 打开工作事件
 }
 
-// 饱和消除调整
-void iot_app_optical_peak_reduction_adjust(void)
-{
-    uint16_t max_lux = iot_app_optical_adc_to_lux_table[iot_app_data_optical_current_mode].lux_max;
-    uint16_t target = iot_app_optical_get_peak_reduction_target();
-    uint16_t tolerance = iot_app_optical_get_peak_reduction_tolerance();
-    
 
-    // 未完成饱和消除
-    if (!iot_app_data_peak_reduction_finish_flag)
-    {
-        if (
-            // 当前光强值低于当前模式的光强最大值的一半，不进行饱和消除
-            (iot_app_optical_peak_reduction_lux <= (max_lux / 2)) || 
-            // 检查ATT是否已经达到极限但仍无法满足要求视为光强值过大，不进行饱和消除
-            ((iot_app_data_optical_auto_adjust_att == 100) && (iot_app_data_optical_current_lux < (target - tolerance))) || 
-            ((iot_app_data_optical_auto_adjust_att == -100) && (iot_app_data_optical_current_lux > (target + tolerance)))
-            )
-        {
-            // 如果已经接近目标值，即使ATT达到极限也认为完成
-            if (abs(iot_app_data_optical_current_lux - target) <= tolerance * 2) 
-            {
-                iot_app_data_peak_reduction_finish_flag = 1;
-            }
-            else //== 结果不满足恢复之前ATT
-            {
-                iot_app_data_optical_auto_adjust_att = iot_app_data_peak_reduction_last_att;                        //返回进入功能前的ATT
-                iot_app_data_peak_reduction_finish_flag = 0;
-            }
-            
-            iot_app_data_optical_current_att = (iot_app_data_optical_auto_adjust_att < 0)?0:iot_app_data_optical_auto_adjust_att;
-            iot_app_optical_set_mode(0, iot_app_data_optical_current_mode);
-            
-            adjust_match_count = 0;
-            adjust_total_count = 0;
-            
-            iot_app_data_flash_store();
-            return ;
-        }
-        if (iot_app_optical_auto_adjust_intensity(iot_app_data_optical_current_lux))        // 进行饱和消除
-        {
-            // 完成饱和消除
-            iot_app_data_peak_reduction_finish_flag = 1;
-            
-            adjust_match_count = 0;
-            adjust_total_count = 0;
-            
-            iot_app_data_optical_current_att = (iot_app_data_optical_auto_adjust_att < 0)?0:iot_app_data_optical_auto_adjust_att;
-            iot_app_data_flash_store();
-            
-        }
-    }
 
-    //完成饱和消除
-    else
-    {
-    }
-}
-
-  
+/**************************************************************************************************
+ * 
+ *                                         饱和消除相关END
+ * 
+ **************************************************************************************************/ 
 uint16_t iot_app_optical_process_event(uint8_t task_id, uint16_t events)
 {
     (void)task_id; // 显式忽略未引用参数（避免编译器警告）
@@ -2529,23 +3655,12 @@ uint16_t iot_app_optical_process_event(uint8_t task_id, uint16_t events)
         return (events ^ SYS_EVENT_MSG);
     }
 
-    // 自动调整光强
-    if(events & IOT_APP_OPTICAL_EVENT_AUTO_ADJUST_EVT)
-    {
-        if (iot_app_optical_auto_adjust_intensity(iot_app_data_optical_current_lux))
-        {
-            IOT_APP_OPTICAL_EVENT_AUTO_ADJUST_STOP();
-            iot_app_data_optical_current_att = (iot_app_data_optical_auto_adjust_att < 0)?0:iot_app_data_optical_auto_adjust_att;
-            iot_app_data_flash_store();
-        }
-
-        return (events ^ IOT_APP_OPTICAL_EVENT_AUTO_ADJUST_EVT);
-    }
-
-    // 饱和消除调整
+    
+      // 饱和消除调整
     if(events & IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_EVT)
     {
-        iot_app_optical_peak_reduction_adjust();
+        iot_app_optical_peak_reduction_process();     
+        
         return (events ^ IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_EVT);
     }
     // 丢弃未知事件

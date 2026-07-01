@@ -51,9 +51,12 @@ uint16_t iot_app_data_vdd_adc_value = 4095;
 
 uint8_t  iot_app_data_output_mode = 0 ; // 输出模式切换，0 入光 1遮光
 
+//== 饱和消除的att相关变量
 int8_t   iot_app_data_optical_current_att = 100;                                //-- 0 - 100, 需要存储到flash
+int8_t   iot_app_data_optical_auto_adjust_att = 100;                            //--  -40 - 100 需要存储到flash
+
 int8_t   iot_app_data_optical_current_att_backup = 100;
-int8_t   iot_app_data_optical_auto_adjust_att = 100;                            //-- 需要存储到flash
+
 uint8_t  iot_app_data_optical_current_mode = IOT_APP_OPTICAL_MODE_HIGH_SPEED;   //-- 需要存储到flash
 uint32_t iot_app_data_optical_current_sta = 0;                                  // 0~ 9999
 uint8_t  iot_app_data_stg_disp_acct_flag = 0;
