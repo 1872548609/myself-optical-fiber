@@ -2307,9 +2307,6 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
                         iot_app_data_display_lux_value_flag = 1;
                         
                         iot_app_data_display_threshold_value_flag = 1;
-                        
-                        iot_app_data_flash_store();
-                        
                     }
                     else          //== 未闪烁完成继续闪烁
                     {
@@ -2352,8 +2349,6 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
                     iot_app_data_display_lux_value_flag = 1;                       //== 刷新光强
                     
                     iot_app_data_display_threshold_value_flag = 1;                 //== 刷新阈值
-
-                    iot_app_data_flash_store();
                 }
                 else                            //== 闪烁显示完成
                 {

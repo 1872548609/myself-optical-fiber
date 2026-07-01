@@ -2307,12 +2307,11 @@ uint8_t iot_app_optical_key_callback(uint8_t cur_keys, uint8_t pre_keys, uint32_
             //== STA设定按钮按下沿用饱和消除的功能，按下STA就是按照STA设定值进行逼夹，按下饱和消除组合键就是按照饱和消除固定值进行饱和消除
             if (iot_app_data_system_state == IOT_APP_DATA_SYSTEM_STATE_NORMAL)
             {
-                iot_app_data_peak_reduction_flag = !iot_app_data_peak_reduction_flag;
+                iot_app_data_peak_reduction_flag = 1;
                 
                 #ifdef _IOT_APP_OPTICAL_H
                 iot_app_optical_sta_target_set_enable(iot_app_data_peak_reduction_flag);
                 #endif
-                iot_app_data_flash_store();
             }  
         }
     }
@@ -2963,6 +2962,8 @@ static void iot_app_optical_peak_finish(void)
     iot_app_data_peak_reduction_finish_flag = 1U;
 
     IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();
+    
+    iot_app_data_flash_store();
 }
 
 
@@ -3014,6 +3015,8 @@ static void iot_app_optical_peak_cancel(void)
     iot_app_data_peak_reduction_finish_flag = 0U;  //== 完成flag清除
 
     IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();  //== 暂停事件
+    
+    iot_app_data_flash_store();
 }
 
 
