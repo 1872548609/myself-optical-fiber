@@ -50,7 +50,7 @@ uint8_t iot_app_display_reset_return_count = 0;
 uint8_t iot_app_display_key_count = 0;
 
 const char iot_app_display_boot_animation_string[] = "        88888888";        // 开机文字
-const char iot_app_display_version_number_string[] = "8888T015";                // 版本号
+const char iot_app_display_version_number_string[] = "8888T016";                // 版本号
 
 uint8_t iot_app_display_set_default_flag = 0; // 是否恢复出厂设置 0 否 1 是
 
@@ -2464,7 +2464,6 @@ void iot_app_display_init(uint8_t task_id)
     IOT_APP_DISPLAY_EVENT_DISPLAY_BOOT_ANIMATION_START();       // 开机动画事件
 
     iot_app_menu_item_init();
-    iot_app_data_flash_restore();                               // 初始化存储内容
     IOT_APP_DISPLAY_EVENT_FLASH_PERIOD_START();
 
 

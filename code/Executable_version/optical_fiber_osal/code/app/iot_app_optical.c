@@ -2011,11 +2011,6 @@ void iot_app_optical_set_mode(uint8_t auto_next, uint8_t mode)
     }
 
     iot_app_optical_set_att(mode, current_att);
-    
-    /*
-     * 模式切换时关闭饱和消除补偿
-     */
-    iot_app_optical_peak_gain_clear();
 }
 
 void iot_app_optical_adc_dma_init(void)
