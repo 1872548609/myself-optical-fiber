@@ -383,7 +383,7 @@ static uint16_t optical_apply_peak_gain(uint16_t lux);
 #define IOT_APP_OPTICAL_PEAK_MAX_PREDICT_STEP         6
 
 /* 防止异常光路、异常参数导致无限搜索。 */
-#define IOT_APP_OPTICAL_PEAK_MAX_EVALUATE_COUNT       28U
+#define IOT_APP_OPTICAL_PEAK_MAX_EVALUATE_COUNT       100U
 
 typedef enum
 {
@@ -2361,6 +2361,22 @@ static void iot_app_optical_peak_gain_clear(void)
 }
 
 
+uint16_t iot_app_optical_peak_gain_get(void)
+{
+    return iot_app_optical_peak_gain_percent_x100;
+}
+
+void iot_app_optical_peak_gain_restore(uint16_t gain_percent_x100)
+{
+    if (gain_percent_x100 == 0U)
+    {
+        iot_app_optical_peak_gain_clear();
+    }
+    else
+    {
+        iot_app_optical_peak_gain_percent_x100 = gain_percent_x100;
+    }
+}
 /*
  * 根据最终锁定 ATT 的实际光强，建立“直接相乘”的增益百分比。
  *

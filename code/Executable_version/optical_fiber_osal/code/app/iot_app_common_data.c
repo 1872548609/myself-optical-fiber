@@ -130,6 +130,7 @@ void iot_app_data_flash_store(void)
         (uint32_t)iot_app_data_optical_mega_lock_flag,
         (uint32_t)iot_app_data_optical_current_mode_record,
         (uint32_t)iot_app_data_optical_stg_disp_acct_count,
+        (uint32_t)iot_app_optical_peak_gain_get(),    /* data[18]：STA 完成后计算出的显示增益 */
     };
 
     if (iot_app_data_optical_mega_lock_flag)
@@ -167,21 +168,19 @@ void iot_app_data_flash_restore(void)
             IOT_APP_DATA_DEFAULT_LOCK_KEY_FLAG,
             IOT_APP_DATA_DEFAULT_MEGA_LOCK_FLAG,
             IOT_APP_DATA_DEFAULT_CURRENT_MODE_RECORD,
-            0,
+            0,  
+            0U, /* data[18]：默认无增益 */
         };
-
+        
         osal_nv_item_init(IOT_APP_DATA_NV_ID, IOT_APP_DATA_NV_LEN, (uint8_t *)data);
-        //osal_nv_write(IOT_APP_DATA_NV_ID, 0, IOT_APP_DATA_NV_LEN, (uint8_t *)data);
         osal_nv_read(IOT_APP_DATA_NV_ID, 0, IOT_APP_DATA_NV_LEN, (uint8_t *)read_buf);
     }
 
     iot_app_data_optical_current_att = (int8_t)read_buf[0];
-    
     iot_app_data_optical_lux_threshold_value =  (uint32)read_buf[1];
-    
     iot_app_data_output_mode = (uint8_t)read_buf[2];
-    
     iot_app_data_optical_current_mode = (uint8_t)read_buf[3];
+    
     if (iot_app_data_optical_current_mode >= IOT_APP_OPTICAL_MODE_MAX)
     {
         iot_app_data_optical_current_mode = 0;
@@ -217,11 +216,10 @@ void iot_app_data_flash_restore(void)
         }
         break;
     }
+
     
     iot_app_data_optical_current_sta = (uint32_t)read_buf[4];
-
     iot_app_data_optical_auto_adjust_att = (int8)read_buf[5];
-
     iot_app_data_stg_disp_acct_flag = (uint8_t)read_buf[6];
     iot_app_data_stg_disp_rev_flag = (uint8_t)read_buf[7];
     iot_app_data_stg_fun_dtec_flag = (uint8_t)read_buf[8];
@@ -230,23 +228,22 @@ void iot_app_data_flash_restore(void)
     iot_app_data_peak_reduction_finish_flag = (uint8_t)read_buf[11];
     iot_app_data_peak_reduction_flag = (uint8_t)read_buf[12];
     iot_app_data_peak_reduction_last_att = (int8_t)read_buf[13];
-    // 避免未开启饱和消除功能时，修改ATT后重新上电导致ATT恢复为iot_app_data_peak_reduction_last_att
-    if (iot_app_data_peak_reduction_flag)
-    {
-        #ifdef _IOT_APP_OPTICAL_H
-        iot_app_optical_peak_reduction_enable(iot_app_data_peak_reduction_flag);
-        #endif
-    }
-//    if (iot_app_data_peak_reduction_flag)
-//    {
-//        #ifdef _IOT_APP_OPTICAL_H
-//        iot_app_optical_set_att(iot_app_data_optical_current_mode, iot_app_data_peak_reduction_att);
-//        #endif
-//    }
     iot_app_data_lock_key_flag = (uint8_t)read_buf[14];
     iot_app_data_optical_mega_lock_flag = (uint8_t)read_buf[15];
     iot_app_data_optical_current_mode_record = (uint8_t)read_buf[16];
     iot_app_data_optical_stg_disp_acct_count = (uint16_t)read_buf[17];
+    
+    //== 上电判断恢复设定att与增益
+    if (iot_app_data_optical_auto_adjust_att < 0)
+    {
+        iot_app_data_optical_current_att = 0;
+    }
+    else
+    {
+        iot_app_data_optical_current_att = iot_app_data_optical_auto_adjust_att;
+    }
+    iot_app_optical_set_att(iot_app_data_optical_current_mode,iot_app_data_optical_auto_adjust_att);
+    iot_app_optical_peak_gain_restore((uint16_t)read_buf[18]);
 }
 
 void iot_app_data_to_display_string(uint32 data, char *str)

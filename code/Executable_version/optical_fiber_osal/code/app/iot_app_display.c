@@ -1343,8 +1343,6 @@ uint8_t iot_app_display_function_peak_reduction(uint8_t cur_keys, uint8_t hold_k
                     iot_app_optical_peak_reduction_enable(iot_app_data_peak_reduction_flag);    //== 开启饱和消除功能的唯一入口，为了调用处于optical.c的饱和消除功能
                     #endif
                     
-                    iot_app_data_flash_store();                                                 //== 写入一次flash
-                    
                     iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION;       //== 进入饱和消除状态
                           
                     iot_app_display_event_function_state = IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_PEAK_REDUCTION;   //== 打开显示动画
@@ -1353,7 +1351,9 @@ uint8_t iot_app_display_function_peak_reduction(uint8_t cur_keys, uint8_t hold_k
                 else
                 {
                     iot_app_data_peak_reduction_flag = 0;
-                     
+
+                    iot_app_optical_peak_reduction_enable(iot_app_data_peak_reduction_flag);    //== 开启饱和消除功能的唯一入口，为了调用处于optical.c的饱和消除功能
+                    
                     iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION;       //== 进入饱和消除状态
                           
                     iot_app_display_event_function_state = IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_PEAK_REDUCTION;   //== 打开显示动画
@@ -2308,6 +2308,8 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
                         
                         iot_app_data_display_threshold_value_flag = 1;
                         
+                        iot_app_data_flash_store();
+                        
                     }
                     else          //== 未闪烁完成继续闪烁
                     {
@@ -2351,7 +2353,7 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
                     
                     iot_app_data_display_threshold_value_flag = 1;                 //== 刷新阈值
 
-                    
+                    iot_app_data_flash_store();
                 }
                 else                            //== 闪烁显示完成
                 {

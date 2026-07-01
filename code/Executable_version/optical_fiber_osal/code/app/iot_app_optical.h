@@ -46,6 +46,9 @@ extern void     iot_app_optical_set_att(uint8_t mode, int8_t value);
 extern void     iot_app_optical_set_mode(uint8_t auto_next, uint8_t mode);
 extern void     iot_app_optical_peak_reduction_enable(bool enable);
 extern void     iot_app_optical_sta_target_set_enable(bool enable);
+
+extern uint16_t iot_app_optical_peak_gain_get(void);
+extern void iot_app_optical_peak_gain_restore(uint16_t gain_percent_x100);
                                                                         /*
  * 常开/常闭模式切换后立即刷新物理输出。
  */
