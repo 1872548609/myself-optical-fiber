@@ -2953,7 +2953,6 @@ static void iot_app_optical_peak_finish(void)
     iot_app_optical_peak_ctrl.state =
         IOT_APP_OPTICAL_PEAK_STATE_IDLE;
 
-    iot_app_data_peak_reduction_flag = 0U;
     iot_app_data_peak_reduction_finish_flag = 1U;
 
     IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();
