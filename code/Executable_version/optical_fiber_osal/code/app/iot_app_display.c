@@ -50,7 +50,7 @@ uint8_t iot_app_display_reset_return_count = 0;
 uint8_t iot_app_display_key_count = 0;
 
 const char iot_app_display_boot_animation_string[] = "        88888888";        // 开机文字
-const char iot_app_display_version_number_string[] = "8888T016";                // 版本号
+const char iot_app_display_version_number_string[] = "8888T017";                // 版本号
 
 uint8_t iot_app_display_set_default_flag = 0; // 是否恢复出厂设置 0 否 1 是
 
@@ -2355,7 +2355,7 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
                     state = !state;
                     if(state)
                     {
-                        hal_nixietube_string("||||||||");
+                        hal_nixietube_string("|| || ||");
                     }
                     else
                     {

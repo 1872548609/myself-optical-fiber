@@ -3,7 +3,7 @@
 <title>Static Call Graph - [.\Objects\optical-fiber.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image .\Objects\optical-fiber.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Wed Jul 01 17:10:02 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Wed Jul 01 19:04:24 2026
 <BR><P>
 <H3>Maximum Stack Usage =        548 bytes + Unknown(Functions without stacksize, Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -1231,6 +1231,8 @@ Global Symbols
 <LI><a href="#[36]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_att_cb_click_key
 <LI><a href="#[44]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_level_4_cb_click_key
 <LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
+<LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_sta_target_set_enable
+<LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_enable
 <LI><a href="#[10e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_finish
 <LI><a href="#[10b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_cancel
 <LI><a href="#[e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_threshold_value
@@ -1307,7 +1309,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[e0]"></a>iot_app_display_function_peak_reduction</STRONG> (Thumb, 194 bytes, Stack size 16 bytes, iot_app_display.o(i.iot_app_display_function_peak_reduction))
-<BR><BR>[Stack]<UL><LI>Max Depth = 492<LI>Call Chain = iot_app_display_function_peak_reduction &rArr; iot_app_optical_peak_reduction_enable &rArr; iot_app_optical_peak_cancel &rArr; iot_app_data_flash_store &rArr; osal_nv_write &rArr; initItem &rArr; compactPage &rArr; writeItem &rArr; writeBuf &rArr; writeWordM &rArr; HalFlashWrite &rArr; FMC_ProgramWord &rArr; FMC_WaitForReady
+<BR><BR>[Stack]<UL><LI>Max Depth = 484<LI>Call Chain = iot_app_display_function_peak_reduction &rArr; iot_app_optical_peak_reduction_enable &rArr; iot_app_data_flash_store &rArr; osal_nv_write &rArr; initItem &rArr; compactPage &rArr; writeItem &rArr; writeBuf &rArr; writeWordM &rArr; HalFlashWrite &rArr; FMC_ProgramWord &rArr; FMC_WaitForReady
 </UL>
 <BR>[Calls]<UL><LI><a href="#[d8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_reload_timer
 <LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_enable
@@ -1828,7 +1830,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[4f]"></a>iot_app_optical_key_callback</STRONG> (Thumb, 268 bytes, Stack size 48 bytes, iot_app_optical.o(i.iot_app_optical_key_callback))
-<BR><BR>[Stack]<UL><LI>Max Depth = 524<LI>Call Chain = iot_app_optical_key_callback &rArr; iot_app_optical_sta_target_set_enable &rArr; iot_app_optical_peak_cancel &rArr; iot_app_data_flash_store &rArr; osal_nv_write &rArr; initItem &rArr; compactPage &rArr; writeItem &rArr; writeBuf &rArr; writeWordM &rArr; HalFlashWrite &rArr; FMC_ProgramWord &rArr; FMC_WaitForReady
+<BR><BR>[Stack]<UL><LI>Max Depth = 516<LI>Call Chain = iot_app_optical_key_callback &rArr; iot_app_optical_sta_target_set_enable &rArr; iot_app_data_flash_store &rArr; osal_nv_write &rArr; initItem &rArr; compactPage &rArr; writeItem &rArr; writeBuf &rArr; writeWordM &rArr; HalFlashWrite &rArr; FMC_ProgramWord &rArr; FMC_WaitForReady
 </UL>
 <BR>[Calls]<UL><LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_is_active
 <LI><a href="#[94]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;WWDT_Reset
@@ -1857,17 +1859,19 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[ca]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_data_flash_restore
 </UL>
 
-<P><STRONG><a name="[e1]"></a>iot_app_optical_peak_reduction_enable</STRONG> (Thumb, 134 bytes, Stack size 8 bytes, iot_app_optical.o(i.iot_app_optical_peak_reduction_enable))
-<BR><BR>[Stack]<UL><LI>Max Depth = 476<LI>Call Chain = iot_app_optical_peak_reduction_enable &rArr; iot_app_optical_peak_cancel &rArr; iot_app_data_flash_store &rArr; osal_nv_write &rArr; initItem &rArr; compactPage &rArr; writeItem &rArr; writeBuf &rArr; writeWordM &rArr; HalFlashWrite &rArr; FMC_ProgramWord &rArr; FMC_WaitForReady
+<P><STRONG><a name="[e1]"></a>iot_app_optical_peak_reduction_enable</STRONG> (Thumb, 218 bytes, Stack size 8 bytes, iot_app_optical.o(i.iot_app_optical_peak_reduction_enable))
+<BR><BR>[Stack]<UL><LI>Max Depth = 468<LI>Call Chain = iot_app_optical_peak_reduction_enable &rArr; iot_app_data_flash_store &rArr; osal_nv_write &rArr; initItem &rArr; compactPage &rArr; writeItem &rArr; writeBuf &rArr; writeWordM &rArr; HalFlashWrite &rArr; FMC_ProgramWord &rArr; FMC_WaitForReady
 </UL>
-<BR>[Calls]<UL><LI><a href="#[d8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_reload_timer
+<BR>[Calls]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
+<LI><a href="#[d8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_reload_timer
 <LI><a href="#[10a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_limit_att
 <LI><a href="#[114]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_get_saturation_lux
 <LI><a href="#[115]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_get_lux_tolerance
 <LI><a href="#[10c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_gain_clear
-<LI><a href="#[10b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_cancel
 <LI><a href="#[109]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_apply_att
 <LI><a href="#[117]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_get_peak_reduction_target
+<LI><a href="#[cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_set_att
+<LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_data_flash_store
 <LI><a href="#[73]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr
 </UL>
 <BR>[Called By]<UL><LI><a href="#[e0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_peak_reduction
@@ -1896,7 +1900,9 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[11c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;TMR_SetCompare1
 <LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
 </UL>
-<BR>[Called By]<UL><LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_poll
+<BR>[Called By]<UL><LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_sta_target_set_enable
+<LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_poll
+<LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_enable
 <LI><a href="#[10e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_finish
 <LI><a href="#[10b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_cancel
 <LI><a href="#[109]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_apply_att
@@ -1916,17 +1922,19 @@ Global Symbols
 <LI><a href="#[dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_mega
 </UL>
 
-<P><STRONG><a name="[107]"></a>iot_app_optical_sta_target_set_enable</STRONG> (Thumb, 134 bytes, Stack size 8 bytes, iot_app_optical.o(i.iot_app_optical_sta_target_set_enable))
-<BR><BR>[Stack]<UL><LI>Max Depth = 476<LI>Call Chain = iot_app_optical_sta_target_set_enable &rArr; iot_app_optical_peak_cancel &rArr; iot_app_data_flash_store &rArr; osal_nv_write &rArr; initItem &rArr; compactPage &rArr; writeItem &rArr; writeBuf &rArr; writeWordM &rArr; HalFlashWrite &rArr; FMC_ProgramWord &rArr; FMC_WaitForReady
+<P><STRONG><a name="[107]"></a>iot_app_optical_sta_target_set_enable</STRONG> (Thumb, 218 bytes, Stack size 8 bytes, iot_app_optical.o(i.iot_app_optical_sta_target_set_enable))
+<BR><BR>[Stack]<UL><LI>Max Depth = 468<LI>Call Chain = iot_app_optical_sta_target_set_enable &rArr; iot_app_data_flash_store &rArr; osal_nv_write &rArr; initItem &rArr; compactPage &rArr; writeItem &rArr; writeBuf &rArr; writeWordM &rArr; HalFlashWrite &rArr; FMC_ProgramWord &rArr; FMC_WaitForReady
 </UL>
-<BR>[Calls]<UL><LI><a href="#[d8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_reload_timer
+<BR>[Calls]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
+<LI><a href="#[d8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_reload_timer
 <LI><a href="#[10a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_limit_att
 <LI><a href="#[116]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_get_target_lux
 <LI><a href="#[114]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_get_saturation_lux
 <LI><a href="#[115]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_get_lux_tolerance
 <LI><a href="#[10c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_gain_clear
-<LI><a href="#[10b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_cancel
 <LI><a href="#[109]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_apply_att
+<LI><a href="#[cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_set_att
+<LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_data_flash_store
 <LI><a href="#[73]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr
 </UL>
 <BR>[Called By]<UL><LI><a href="#[4f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_key_callback
@@ -2350,6 +2358,8 @@ Global Symbols
 <LI><a href="#[44]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_level_4_cb_click_key
 <LI><a href="#[4e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_end_end_cb_exit
 <LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
+<LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_sta_target_set_enable
+<LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_enable
 <LI><a href="#[118]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_process
 <LI><a href="#[10e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_finish
 <LI><a href="#[10b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_cancel
@@ -2399,9 +2409,7 @@ Local Symbols
 <LI><a href="#[cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_set_att
 <LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_data_flash_store
 </UL>
-<BR>[Called By]<UL><LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_sta_target_set_enable
-<LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_enable
-<LI><a href="#[118]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_process
+<BR>[Called By]<UL><LI><a href="#[118]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_process
 </UL>
 
 <P><STRONG><a name="[10d]"></a>iot_app_optical_peak_decide</STRONG> (Thumb, 558 bytes, Stack size 40 bytes, iot_app_optical.o(i.iot_app_optical_peak_decide))

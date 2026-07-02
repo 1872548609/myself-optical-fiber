@@ -400,6 +400,7 @@ typedef struct
     iot_app_optical_peak_state_t state;
 
     int8_t current_att;      //== 当前饱和消除后的att
+    int8_t pre_att;
 
     /*
      * 搜索过程中的历史最优点。
@@ -3514,9 +3515,37 @@ void iot_app_optical_peak_reduction_enable(bool enable)
     if (!enable)
     {
         /*
-         * cancel() 会同时停止状态机并清除映射增益。
+         * 取消、功能关闭、模式切换或异常退出都不保留补偿。
+         * 正常完成路径 iot_app_optical_peak_finish() 不会调用这里，
+         * 因而正常完成后建立的增益可以继续生效。
          */
-        iot_app_optical_peak_cancel();
+        if (iot_app_optical_peak_ctrl.pre_att < 0)
+        {
+            iot_app_data_optical_current_att = 0;
+        }
+        else
+        {
+            iot_app_data_optical_current_att = iot_app_optical_peak_ctrl.pre_att;
+        }
+
+        iot_app_optical_set_att(
+            iot_app_data_optical_current_mode,
+            iot_app_data_optical_current_att);
+         
+        iot_app_optical_peak_gain_clear();
+
+        iot_app_optical_peak_ctrl.running = 0U;        //== 关闭运行
+
+        iot_app_optical_peak_ctrl.state =              //== 状态机恢复
+            IOT_APP_OPTICAL_PEAK_STATE_IDLE;
+
+        iot_app_data_peak_reduction_flag = 0U;         //== 包和消除关闭
+
+        iot_app_data_peak_reduction_finish_flag = 0U;  //== 完成flag清除
+
+        IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();  //== 暂停事件
+        
+        iot_app_data_flash_store();
         return;
     }
 
@@ -3538,6 +3567,10 @@ void iot_app_optical_peak_reduction_enable(bool enable)
 
     iot_app_optical_peak_ctrl.mode =
         iot_app_data_optical_current_mode;    //== 记录当前功率模式
+        
+    iot_app_optical_peak_ctrl.pre_att =         //== 当前att记录，iot_app_data_optical_auto_adjust_att
+        iot_app_optical_peak_limit_att(
+            iot_app_data_optical_auto_adjust_att);
 
     iot_app_optical_peak_ctrl.current_att =   //== 当前att记录，iot_app_data_optical_auto_adjust_att
         iot_app_optical_peak_limit_att(
@@ -3580,9 +3613,37 @@ void iot_app_optical_sta_target_set_enable(bool enable)
     if (!enable)
     {
         /*
-         * cancel() 会同时停止状态机并清除映射增益。
+         * 取消、功能关闭、模式切换或异常退出都不保留补偿。
+         * 正常完成路径 iot_app_optical_peak_finish() 不会调用这里，
+         * 因而正常完成后建立的增益可以继续生效。
          */
-        iot_app_optical_peak_cancel();
+         if (iot_app_optical_peak_ctrl.pre_att < 0)
+        {
+            iot_app_data_optical_current_att = 0;
+        }
+        else
+        {
+            iot_app_data_optical_current_att = iot_app_optical_peak_ctrl.pre_att;
+        }
+
+        iot_app_optical_set_att(
+            iot_app_data_optical_current_mode,
+            iot_app_data_optical_current_att);
+         
+        iot_app_optical_peak_gain_clear();
+
+        iot_app_optical_peak_ctrl.running = 0U;        //== 关闭运行
+
+        iot_app_optical_peak_ctrl.state =              //== 状态机恢复
+            IOT_APP_OPTICAL_PEAK_STATE_IDLE;
+
+        iot_app_data_peak_reduction_flag = 0U;         //== 包和消除关闭
+
+        iot_app_data_peak_reduction_finish_flag = 0U;  //== 完成flag清除
+
+        IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();  //== 暂停事件
+        
+        iot_app_data_flash_store();
         return;
     }
 
@@ -3604,6 +3665,10 @@ void iot_app_optical_sta_target_set_enable(bool enable)
 
     iot_app_optical_peak_ctrl.mode =
         iot_app_data_optical_current_mode;    //== 记录当前功率模式
+        
+    iot_app_optical_peak_ctrl.pre_att =         //== 当前att记录，iot_app_data_optical_auto_adjust_att
+        iot_app_optical_peak_limit_att(
+            iot_app_data_optical_auto_adjust_att);
 
     iot_app_optical_peak_ctrl.current_att =   //== 当前att记录，iot_app_data_optical_auto_adjust_att
         iot_app_optical_peak_limit_att(
