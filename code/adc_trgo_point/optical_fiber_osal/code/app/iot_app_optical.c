@@ -1672,6 +1672,16 @@ void iot_app_optical_timer_init_att_period(void)
         GPIO_Config(GPIOB, &GPIO_ConfigStruct);
         GPIO_ConfigPinAF(GPIOB, GPIO_PIN_SOURCE_0, GPIO_AF_PIN1);
         
+        /* PA6: TMR3_CH1, used to observe ADC TRGO point */
+        GPIO_ConfigStruct.mode    = GPIO_MODE_AF;
+        GPIO_ConfigStruct.outtype = GPIO_OUT_TYPE_PP;
+        GPIO_ConfigStruct.pin     = GPIO_PIN_6;
+        GPIO_ConfigStruct.pupd    = GPIO_PUPD_NO;
+        GPIO_ConfigStruct.speed   = GPIO_SPEED_50MHz;
+        GPIO_Config(GPIOA, &GPIO_ConfigStruct);
+        GPIO_ConfigPinAF(GPIOA, GPIO_PIN_SOURCE_6, GPIO_AF_PIN1);
+
+        
 
         /* config TMR3 */
         TMR_TimeBaseStruct.clockDivision = TMR_CKD_DIV1;                    /* Set clockDivision = 1 */

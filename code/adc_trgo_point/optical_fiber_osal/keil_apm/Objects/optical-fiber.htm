@@ -3,7 +3,7 @@
 <title>Static Call Graph - [.\Objects\optical-fiber.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image .\Objects\optical-fiber.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Wed Jul 08 16:13:49 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060960: Last Updated: Wed Jul 08 16:34:05 2026
 <BR><P>
 <H3>Maximum Stack Usage =        548 bytes + Unknown(Functions without stacksize, Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -111,8 +111,8 @@ Function Pointers
 Global Symbols
 </H3>
 <P><STRONG><a name="[53]"></a>__main</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, __main.o(!!!main))
-<BR><BR>[Calls]<UL><LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_entry
-<LI><a href="#[54]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__scatterload
+<BR><BR>[Calls]<UL><LI><a href="#[54]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__scatterload
+<LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_entry
 </UL>
 
 <P><STRONG><a name="[54]"></a>__scatterload</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, __scatter.o(!!!scatter))
@@ -137,8 +137,8 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 72 + Unknown Stack Size
 <LI>Call Chain = _printf_d &rArr; _printf_int_dec &rArr; _printf_int_common
 </UL>
-<BR>[Calls]<UL><LI><a href="#[59]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_int_dec
-<LI><a href="#[58]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_percent_end
+<BR>[Calls]<UL><LI><a href="#[58]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_percent_end
+<LI><a href="#[59]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_int_dec
 </UL>
 
 <P><STRONG><a name="[58]"></a>_printf_percent_end</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, _printf_percent_end.o(.ARM.Collect$$_printf_percent$$00000017))
@@ -212,8 +212,8 @@ Global Symbols
 <P><STRONG><a name="[16f]"></a>__rt_lib_shutdown_user_alloc_1</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, libshutdown2.o(.ARM.Collect$$libshutdown$$0000000E))
 
 <P><STRONG><a name="[55]"></a>__rt_entry</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, __rtentry.o(.ARM.Collect$$rtentry$$00000000))
-<BR><BR>[Called By]<UL><LI><a href="#[53]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__main
-<LI><a href="#[56]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__scatterload_rt2
+<BR><BR>[Called By]<UL><LI><a href="#[56]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__scatterload_rt2
+<LI><a href="#[53]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__main
 </UL>
 
 <P><STRONG><a name="[170]"></a>__rt_entry_presh_1</STRONG> (Thumb, 0 bytes, Stack size unknown bytes, __rtentry2.o(.ARM.Collect$$rtentry$$00000002))
@@ -367,10 +367,10 @@ Global Symbols
 <P><STRONG><a name="[59]"></a>_printf_int_dec</STRONG> (Thumb, 90 bytes, Stack size 32 bytes, _printf_dec.o(.text))
 <BR><BR>[Stack]<UL><LI>Max Depth = 72<LI>Call Chain = _printf_int_dec &rArr; _printf_int_common
 </UL>
-<BR>[Calls]<UL><LI><a href="#[6a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_truncate_unsigned (Weak Reference)
-<LI><a href="#[69]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_truncate_signed (Weak Reference)
-<LI><a href="#[6b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_udiv10
+<BR>[Calls]<UL><LI><a href="#[6b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_udiv10
 <LI><a href="#[6c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_int_common
+<LI><a href="#[6a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_truncate_unsigned (Weak Reference)
+<LI><a href="#[69]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_truncate_signed (Weak Reference)
 </UL>
 <BR>[Called By]<UL><LI><a href="#[57]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_printf_d
 </UL>
@@ -425,9 +425,9 @@ Global Symbols
 <P><STRONG><a name="[176]"></a>__rt_memclr</STRONG> (Thumb, 0 bytes, Stack size 0 bytes, rt_memclr.o(.text), UNUSED)
 
 <P><STRONG><a name="[ca]"></a>__aeabi_memclr4</STRONG> (Thumb, 0 bytes, Stack size 0 bytes, rt_memclr.o(.text))
-<BR><BR>[Called By]<UL><LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_create_all_item
-<LI><a href="#[d0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_data_flash_store
+<BR><BR>[Called By]<UL><LI><a href="#[d0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_data_flash_store
 <LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_data_flash_restore
+<LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_create_all_item
 </UL>
 
 <P><STRONG><a name="[177]"></a>__aeabi_memclr8</STRONG> (Thumb, 0 bytes, Stack size 0 bytes, rt_memclr.o(.text), UNUSED)
@@ -439,9 +439,7 @@ Global Symbols
 <P><STRONG><a name="[178]"></a>__aeabi_uidiv</STRONG> (Thumb, 0 bytes, Stack size 0 bytes, aeabi_sdiv.o(.text), UNUSED)
 
 <P><STRONG><a name="[7b]"></a>__aeabi_uidivmod</STRONG> (Thumb, 20 bytes, Stack size 0 bytes, aeabi_sdiv.o(.text))
-<BR><BR>[Called By]<UL><LI><a href="#[37]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_att_cb_hold_key
-<LI><a href="#[2d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_root_cb_hold_key
-<LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
+<BR><BR>[Called By]<UL><LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
 <LI><a href="#[eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_poll
 <LI><a href="#[4f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_key_callback
 <LI><a href="#[7c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;adc_filter
@@ -449,7 +447,6 @@ Global Symbols
 <LI><a href="#[112]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;optical_apply_peak_gain
 <LI><a href="#[113]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_get_saturation_lux
 <LI><a href="#[111]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_gain_build
-<LI><a href="#[129]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_driver_clock_update_osal_time
 <LI><a href="#[2c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_key_callback
 <LI><a href="#[d8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_hold_key_set_value_calculate_stage
 <LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_set_default
@@ -457,8 +454,11 @@ Global Symbols
 <LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_menu
 <LI><a href="#[da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_lock
 <LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_auto_set_threshold
-<LI><a href="#[c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;init_systick_with_no_interrupt
+<LI><a href="#[37]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_att_cb_hold_key
+<LI><a href="#[2d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_root_cb_hold_key
+<LI><a href="#[129]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_driver_clock_update_osal_time
 <LI><a href="#[9d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HalLedUpdate
+<LI><a href="#[c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;init_systick_with_no_interrupt
 </UL>
 
 <P><STRONG><a name="[179]"></a>__aeabi_idiv</STRONG> (Thumb, 0 bytes, Stack size 8 bytes, aeabi_sdiv.o(.text), UNUSED)
@@ -466,17 +466,17 @@ Global Symbols
 <P><STRONG><a name="[7f]"></a>__aeabi_idivmod</STRONG> (Thumb, 326 bytes, Stack size 8 bytes, aeabi_sdiv.o(.text))
 <BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = __aeabi_idivmod
 </UL>
-<BR>[Called By]<UL><LI><a href="#[f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_switch_prev
-<LI><a href="#[f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_switch_next
-<LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
+<BR>[Called By]<UL><LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
 <LI><a href="#[17]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;ADC1_COMP_IRQHandler
 <LI><a href="#[7e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;optical_output_control_update
 <LI><a href="#[110]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_predict_att
 <LI><a href="#[ce]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_set_att
-<LI><a href="#[139]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalClockUpdate
 <LI><a href="#[a4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_scan
 <LI><a href="#[b8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_digit_right
 <LI><a href="#[b3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_digit_left
+<LI><a href="#[f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_switch_prev
+<LI><a href="#[f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_switch_next
+<LI><a href="#[139]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalClockUpdate
 </UL>
 
 <P><STRONG><a name="[17a]"></a>__use_two_region_memory</STRONG> (Thumb, 2 bytes, Stack size 0 bytes, heapauxi.o(.text), UNUSED)
@@ -746,9 +746,9 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
 <LI><a href="#[94]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;WWDT_Reset
-<LI><a href="#[95]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_timerEx
 <LI><a href="#[97]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_clear_event
 <LI><a href="#[93]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;GPIO_ReadInputBit
+<LI><a href="#[95]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_timerEx
 </UL>
 <BR>[Called By]<UL><LI><a href="#[50]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Hal_ProcessEvent
 </UL>
@@ -758,8 +758,8 @@ Global Symbols
 <LI>Call Chain = HalLedBlink &rArr;  HalLedSet (Cycle)
 </UL>
 <BR>[Calls]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
-<LI><a href="#[99]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_GetSystemClock
 <LI><a href="#[90]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_set_event
+<LI><a href="#[99]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_GetSystemClock
 <LI><a href="#[9a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HalLedSet
 </UL>
 <BR>[Called By]<UL><LI><a href="#[9a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HalLedSet
@@ -795,9 +795,9 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[95]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_timerEx
 <LI><a href="#[99]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_GetSystemClock
-<LI><a href="#[7b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uidivmod
 <LI><a href="#[9a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HalLedSet
 <LI><a href="#[9c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HalLedOnOff
+<LI><a href="#[7b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uidivmod
 </UL>
 <BR>[Called By]<UL><LI><a href="#[50]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Hal_ProcessEvent
 </UL>
@@ -1021,11 +1021,11 @@ Global Symbols
 <P><STRONG><a name="[b3]"></a>hal_nixietube_digit_left</STRONG> (Thumb, 96 bytes, Stack size 16 bytes, hal_nixietube.o(i.hal_nixietube_digit_left))
 <BR><BR>[Stack]<UL><LI>Max Depth = 56<LI>Call Chain = hal_nixietube_digit_left &rArr; hal_nixietube_set_sign &rArr; hal_nixietube_next_set
 </UL>
-<BR>[Calls]<UL><LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
-<LI><a href="#[b6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_sign
+<BR>[Calls]<UL><LI><a href="#[b6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_sign
 <LI><a href="#[b5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_digit
 <LI><a href="#[b7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_build_end
 <LI><a href="#[b4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_build_begin
+<LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
 </UL>
 <BR>[Called By]<UL><LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
 <LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_area_detection_mode
@@ -1034,11 +1034,11 @@ Global Symbols
 <P><STRONG><a name="[b8]"></a>hal_nixietube_digit_right</STRONG> (Thumb, 96 bytes, Stack size 16 bytes, hal_nixietube.o(i.hal_nixietube_digit_right))
 <BR><BR>[Stack]<UL><LI>Max Depth = 56<LI>Call Chain = hal_nixietube_digit_right &rArr; hal_nixietube_set_sign &rArr; hal_nixietube_next_set
 </UL>
-<BR>[Calls]<UL><LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
-<LI><a href="#[b6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_sign
+<BR>[Calls]<UL><LI><a href="#[b6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_sign
 <LI><a href="#[b5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_digit
 <LI><a href="#[b7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_build_end
 <LI><a href="#[b4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_build_begin
+<LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
 </UL>
 <BR>[Called By]<UL><LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
 </UL>
@@ -1053,7 +1053,8 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[ea]"></a>hal_nixietube_mode_set</STRONG> (Thumb, 6 bytes, Stack size 0 bytes, hal_nixietube.o(i.hal_nixietube_mode_set))
-<BR><BR>[Called By]<UL><LI><a href="#[43]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_fun_dtec_cb_exit
+<BR><BR>[Called By]<UL><LI><a href="#[e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_nixietube_flash_stop
+<LI><a href="#[43]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_fun_dtec_cb_exit
 <LI><a href="#[42]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_fun_dtec_cb_enter
 <LI><a href="#[48]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_rev_cb_exit
 <LI><a href="#[47]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_rev_cb_enter
@@ -1062,15 +1063,14 @@ Global Symbols
 <LI><a href="#[30]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_normal_cb_enter
 <LI><a href="#[44]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_level_4_cb_click_key
 <LI><a href="#[3e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_end_cb_enter
-<LI><a href="#[e6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_nixietube_flash_stop
 </UL>
 
 <P><STRONG><a name="[a4]"></a>hal_nixietube_scan</STRONG> (Thumb, 778 bytes, Stack size 32 bytes, hal_nixietube.o(i.hal_nixietube_scan))
 <BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = hal_nixietube_scan &rArr; __ARM_common_switch8
 </UL>
 <BR>[Calls]<UL><LI><a href="#[9b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__ARM_common_switch8
-<LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
 <LI><a href="#[bc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_commit_if_ready
+<LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
 </UL>
 <BR>[Called By]<UL><LI><a href="#[1a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;TMR2_IRQHandler
 </UL>
@@ -1139,7 +1139,9 @@ Global Symbols
 <LI><a href="#[b7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_build_end
 <LI><a href="#[b4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_build_begin
 </UL>
-<BR>[Called By]<UL><LI><a href="#[4b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_sys_cb_enter
+<BR>[Called By]<UL><LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
+<LI><a href="#[e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_set_outmode
+<LI><a href="#[4b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_sys_cb_enter
 <LI><a href="#[42]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_fun_dtec_cb_enter
 <LI><a href="#[40]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_fun_cb_enter
 <LI><a href="#[47]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_rev_cb_enter
@@ -1148,8 +1150,6 @@ Global Symbols
 <LI><a href="#[30]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_normal_cb_enter
 <LI><a href="#[4d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_end_end_cb_enter
 <LI><a href="#[3e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_end_cb_enter
-<LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
-<LI><a href="#[e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_set_outmode
 </UL>
 
 <P><STRONG><a name="[c3]"></a>hal_nixietube_string_by_area</STRONG> (Thumb, 200 bytes, Stack size 32 bytes, hal_nixietube.o(i.hal_nixietube_string_by_area))
@@ -1161,16 +1161,16 @@ Global Symbols
 <LI><a href="#[b7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_build_end
 <LI><a href="#[b4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_frame_build_begin
 </UL>
-<BR>[Called By]<UL><LI><a href="#[42]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_fun_dtec_cb_enter
+<BR>[Called By]<UL><LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
+<LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_set_default
+<LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_auto_set_threshold
+<LI><a href="#[42]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_fun_dtec_cb_enter
 <LI><a href="#[47]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_rev_cb_enter
 <LI><a href="#[49]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_acct_cb_enter
 <LI><a href="#[39]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_sta_cb_enter
 <LI><a href="#[34]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_att_cb_enter
 <LI><a href="#[30]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_normal_cb_enter
 <LI><a href="#[44]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_level_4_cb_click_key
-<LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
-<LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_set_default
-<LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_auto_set_threshold
 </UL>
 
 <P><STRONG><a name="[128]"></a>init_system_clk</STRONG> (Thumb, 306 bytes, Stack size 0 bytes, iot_driver_clock.o(i.init_system_clk))
@@ -1215,13 +1215,7 @@ Global Symbols
 <LI><a href="#[d1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_gain_get
 <LI><a href="#[ca]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
 </UL>
-<BR>[Called By]<UL><LI><a href="#[33]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_setting_power_child_cb_click_key
-<LI><a href="#[3d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_sta_cb_release_key
-<LI><a href="#[3b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_sta_cb_click_key
-<LI><a href="#[38]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_att_cb_release_key
-<LI><a href="#[36]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_att_cb_click_key
-<LI><a href="#[44]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_level_4_cb_click_key
-<LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
+<BR>[Called By]<UL><LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
 <LI><a href="#[106]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_sta_target_set_enable
 <LI><a href="#[e0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_enable
 <LI><a href="#[10d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_finish
@@ -1232,6 +1226,12 @@ Global Symbols
 <LI><a href="#[da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_lock
 <LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_auto_set_threshold
 <LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_area_detection_mode
+<LI><a href="#[33]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_setting_power_child_cb_click_key
+<LI><a href="#[3d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_sta_cb_release_key
+<LI><a href="#[3b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_sta_cb_click_key
+<LI><a href="#[38]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_att_cb_release_key
+<LI><a href="#[36]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_att_cb_click_key
+<LI><a href="#[44]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_level_4_cb_click_key
 </UL>
 
 <P><STRONG><a name="[d3]"></a>iot_app_data_to_display_string</STRONG> (Thumb, 92 bytes, Stack size 16 bytes, iot_app_common_data.o(i.iot_app_data_to_display_string))
@@ -1281,11 +1281,11 @@ Global Symbols
 <P><STRONG><a name="[db]"></a>iot_app_display_function_mega</STRONG> (Thumb, 120 bytes, Stack size 8 bytes, iot_app_display.o(i.iot_app_display_function_mega))
 <BR><BR>[Stack]<UL><LI>Max Depth = 468<LI>Call Chain = iot_app_display_function_mega &rArr; iot_app_data_flash_store &rArr; osal_nv_write &rArr; initItem &rArr; compactPage &rArr; writeItem &rArr; writeBuf &rArr; writeWordM &rArr; HalFlashWrite &rArr; FMC_ProgramWord &rArr; FMC_WaitForReady
 </UL>
-<BR>[Calls]<UL><LI><a href="#[30]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_normal_cb_enter
-<LI><a href="#[dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_is_active
+<BR>[Calls]<UL><LI><a href="#[dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_is_active
 <LI><a href="#[cd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_set_mode
 <LI><a href="#[d0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_data_flash_store
 <LI><a href="#[93]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;GPIO_ReadInputBit
+<LI><a href="#[30]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_normal_cb_enter
 </UL>
 <BR>[Called By]<UL><LI><a href="#[2c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_key_callback
 </UL>
@@ -1312,15 +1312,15 @@ Global Symbols
 <P><STRONG><a name="[e1]"></a>iot_app_display_function_set_default</STRONG> (Thumb, 330 bytes, Stack size 24 bytes, iot_app_display.o(i.iot_app_display_function_set_default))
 <BR><BR>[Stack]<UL><LI>Max Depth = 500<LI>Call Chain = iot_app_display_function_set_default &rArr; iot_app_data_flash_restore &rArr; osal_nv_item_init &rArr; initItem &rArr; compactPage &rArr; writeItem &rArr; writeBuf &rArr; writeWordM &rArr; HalFlashWrite &rArr; FMC_ProgramWord &rArr; FMC_WaitForReady
 </UL>
-<BR>[Calls]<UL><LI><a href="#[d4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_factory_reset_close_acct_mode
-<LI><a href="#[e2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_stop
-<LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
+<BR>[Calls]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
 <LI><a href="#[d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_reload_timer
 <LI><a href="#[cd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_set_mode
 <LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_data_flash_restore
 <LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_data_flash_erase
 <LI><a href="#[c3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_string_by_area
 <LI><a href="#[93]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;GPIO_ReadInputBit
+<LI><a href="#[d4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_factory_reset_close_acct_mode
+<LI><a href="#[e2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_stop
 <LI><a href="#[7b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uidivmod
 </UL>
 <BR>[Called By]<UL><LI><a href="#[2c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_key_callback
@@ -1356,18 +1356,18 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[7b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uidivmod
 </UL>
-<BR>[Called By]<UL><LI><a href="#[3c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_sta_cb_hold_key
-<LI><a href="#[e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_threshold_value
+<BR>[Called By]<UL><LI><a href="#[e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_threshold_value
 <LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_area_detection_mode
+<LI><a href="#[3c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_sta_cb_hold_key
 </UL>
 
 <P><STRONG><a name="[e7]"></a>iot_app_display_init</STRONG> (Thumb, 82 bytes, Stack size 8 bytes, iot_app_display.o(i.iot_app_display_init))
 <BR><BR>[Stack]<UL><LI>Max Depth = 96<LI>Call Chain = iot_app_display_init &rArr; osal_start_reload_timer &rArr; osalAddTimer &rArr; osal_mem_alloc
 </UL>
-<BR>[Calls]<UL><LI><a href="#[e9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_init
-<LI><a href="#[d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_reload_timer
+<BR>[Calls]<UL><LI><a href="#[d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_reload_timer
 <LI><a href="#[8f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HalKeyCallbackRegister
 <LI><a href="#[e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_timer_pwm_init_nixietube_scan
+<LI><a href="#[e9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_init
 </UL>
 <BR>[Called By]<UL><LI><a href="#[13a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalInitTasks
 </UL>
@@ -1398,11 +1398,11 @@ Global Symbols
 <LI><a href="#[bf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_left_area_flash_enable
 <LI><a href="#[ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_mode_set
 </UL>
-<BR>[Called By]<UL><LI><a href="#[3a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_sta_cb_exit
+<BR>[Called By]<UL><LI><a href="#[e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_threshold_value
+<LI><a href="#[3a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_sta_cb_exit
 <LI><a href="#[35]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_att_cb_exit
 <LI><a href="#[31]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_normal_cb_exit
 <LI><a href="#[3f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_end_cb_exit
-<LI><a href="#[e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_threshold_value
 </UL>
 
 <P><STRONG><a name="[eb]"></a>iot_app_display_poll</STRONG> (Thumb, 130 bytes, Stack size 24 bytes, iot_app_display.o(i.iot_app_display_poll))
@@ -1417,8 +1417,7 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 492 + Unknown Stack Size
 <LI>Call Chain = iot_app_display_process_event &rArr; iot_app_data_flash_store &rArr; osal_nv_write &rArr; initItem &rArr; compactPage &rArr; writeItem &rArr; writeBuf &rArr; writeWordM &rArr; HalFlashWrite &rArr; FMC_ProgramWord &rArr; FMC_WaitForReady
 </UL>
-<BR>[Calls]<UL><LI><a href="#[e2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_stop
-<LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
+<BR>[Calls]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
 <LI><a href="#[d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_reload_timer
 <LI><a href="#[dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_is_active
 <LI><a href="#[d3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_data_to_display_string
@@ -1429,6 +1428,7 @@ Global Symbols
 <LI><a href="#[be]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_set_flash_enable
 <LI><a href="#[b8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_digit_right
 <LI><a href="#[b3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_digit_left
+<LI><a href="#[e2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_stop
 <LI><a href="#[7f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_idivmod
 <LI><a href="#[7b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uidivmod
 <LI><a href="#[6d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy
@@ -1505,8 +1505,8 @@ Global Symbols
 <P><STRONG><a name="[4e]"></a>iot_app_menu_item_end_end_cb_exit</STRONG> (Thumb, 62 bytes, Stack size 8 bytes, iot_app_display.o(i.iot_app_menu_item_end_end_cb_exit))
 <BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = iot_app_menu_item_end_end_cb_exit &rArr; osal_stop_timerEx
 </UL>
-<BR>[Calls]<UL><LI><a href="#[e2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_stop
-<LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
+<BR>[Calls]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
+<LI><a href="#[e2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_stop
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> iot_app_menu_item.o(i.iot_app_menu_create_all_item)
 </UL>
@@ -1547,13 +1547,13 @@ Global Symbols
 <P><STRONG><a name="[44]"></a>iot_app_menu_item_level_4_cb_click_key</STRONG> (Thumb, 342 bytes, Stack size 16 bytes, iot_app_display.o(i.iot_app_menu_item_level_4_cb_click_key))
 <BR><BR>[Stack]<UL><LI>Max Depth = 476<LI>Call Chain = iot_app_menu_item_level_4_cb_click_key &rArr; iot_app_data_flash_store &rArr; osal_nv_write &rArr; initItem &rArr; compactPage &rArr; writeItem &rArr; writeBuf &rArr; writeWordM &rArr; HalFlashWrite &rArr; FMC_ProgramWord &rArr; FMC_WaitForReady
 </UL>
-<BR>[Calls]<UL><LI><a href="#[f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_switch_next
-<LI><a href="#[f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_designative_menu
-<LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
+<BR>[Calls]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
 <LI><a href="#[d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_reload_timer
 <LI><a href="#[d0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_data_flash_store
 <LI><a href="#[c3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_string_by_area
 <LI><a href="#[ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hal_nixietube_mode_set
+<LI><a href="#[f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_switch_next
+<LI><a href="#[f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_designative_menu
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> iot_app_menu_item.o(i.iot_app_menu_create_all_item)
 </UL>
@@ -1762,9 +1762,9 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[e2]"></a>iot_app_menu_stop</STRONG> (Thumb, 22 bytes, Stack size 0 bytes, iot_app_menu_item.o(i.iot_app_menu_stop))
-<BR><BR>[Called By]<UL><LI><a href="#[4e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_end_end_cb_exit
-<LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
+<BR><BR>[Called By]<UL><LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
 <LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_set_default
+<LI><a href="#[4e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_end_end_cb_exit
 </UL>
 
 <P><STRONG><a name="[f3]"></a>iot_app_menu_switch_next</STRONG> (Thumb, 130 bytes, Stack size 16 bytes, iot_app_menu_item.o(i.iot_app_menu_switch_next))
@@ -1906,11 +1906,11 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[ce]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_set_att
 </UL>
-<BR>[Called By]<UL><LI><a href="#[30]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_normal_cb_enter
-<LI><a href="#[103]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_init
+<BR>[Called By]<UL><LI><a href="#[103]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_init
 <LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_data_flash_restore
 <LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_set_default
 <LI><a href="#[db]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_mega
+<LI><a href="#[30]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_normal_cb_enter
 </UL>
 
 <P><STRONG><a name="[106]"></a>iot_app_optical_sta_target_set_enable</STRONG> (Thumb, 218 bytes, Stack size 8 bytes, iot_app_optical.o(i.iot_app_optical_sta_target_set_enable))
@@ -1931,7 +1931,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[4f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_key_callback
 </UL>
 
-<P><STRONG><a name="[105]"></a>iot_app_optical_timer_init_att_period</STRONG> (Thumb, 304 bytes, Stack size 40 bytes, iot_app_optical.o(i.iot_app_optical_timer_init_att_period))
+<P><STRONG><a name="[105]"></a>iot_app_optical_timer_init_att_period</STRONG> (Thumb, 350 bytes, Stack size 40 bytes, iot_app_optical.o(i.iot_app_optical_timer_init_att_period))
 <BR><BR>[Stack]<UL><LI>Max Depth = 64<LI>Call Chain = iot_app_optical_timer_init_att_period &rArr; NVIC_EnableIRQRequest &rArr; NVIC_SetPriority
 </UL>
 <BR>[Calls]<UL><LI><a href="#[124]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;TMR_SelectOutputTrigger
@@ -2041,8 +2041,8 @@ Global Symbols
 
 <P><STRONG><a name="[138]"></a>osalFindTimer</STRONG> (Thumb, 32 bytes, Stack size 0 bytes, osal_timers.o(i.osalFindTimer))
 <BR><BR>[Called By]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
-<LI><a href="#[137]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalAddTimer
 <LI><a href="#[d6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_get_timeoutEx
+<LI><a href="#[137]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalAddTimer
 </UL>
 
 <P><STRONG><a name="[13a]"></a>osalInitTasks</STRONG> (Thumb, 52 bytes, Stack size 8 bytes, iot_app_osal.o(i.osalInitTasks))
@@ -2067,7 +2067,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[13e]"></a>osalTimeUpdate</STRONG> (Thumb, 26 bytes, Stack size 8 bytes, osal_clock.o(i.osalTimeUpdate))
-<BR><BR>[Stack]<UL><LI>Max Depth = 48<LI>Call Chain = osalTimeUpdate &rArr; osalTimerUpdate &rArr; osal_mem_free
+<BR><BR>[Stack]<UL><LI>Max Depth = 48<LI>Call Chain = osalTimeUpdate &rArr; osalTimerUpdate &rArr; osal_set_event
 </UL>
 <BR>[Calls]<UL><LI><a href="#[129]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_driver_clock_update_osal_time
 <LI><a href="#[139]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalClockUpdate
@@ -2081,11 +2081,11 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[13f]"></a>osalTimerUpdate</STRONG> (Thumb, 198 bytes, Stack size 24 bytes, osal_timers.o(i.osalTimerUpdate))
-<BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = osalTimerUpdate &rArr; osal_mem_free
+<BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = osalTimerUpdate &rArr; osal_set_event
 </UL>
-<BR>[Calls]<UL><LI><a href="#[140]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__set_PRIMASK
+<BR>[Calls]<UL><LI><a href="#[90]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_set_event
+<LI><a href="#[140]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__set_PRIMASK
 <LI><a href="#[141]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_mem_free
-<LI><a href="#[90]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_set_event
 </UL>
 <BR>[Called By]<UL><LI><a href="#[13e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalTimeUpdate
 </UL>
@@ -2148,8 +2148,8 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[146]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__set_PRIMASK
 </UL>
-<BR>[Called By]<UL><LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_create_all_item
-<LI><a href="#[13a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalInitTasks
+<BR>[Called By]<UL><LI><a href="#[13a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalInitTasks
+<LI><a href="#[f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_create_all_item
 <LI><a href="#[137]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalAddTimer
 <LI><a href="#[145]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_mem_kick
 </UL>
@@ -2263,12 +2263,12 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[14a]"></a>osal_run_system</STRONG> (Thumb, 164 bytes, Stack size 16 bytes, osal.o(i.osal_run_system))
-<BR><BR>[Stack]<UL><LI>Max Depth = 64<LI>Call Chain = osal_run_system &rArr; osalTimeUpdate &rArr; osalTimerUpdate &rArr; osal_mem_free
+<BR><BR>[Stack]<UL><LI>Max Depth = 64<LI>Call Chain = osal_run_system &rArr; osalTimeUpdate &rArr; osalTimerUpdate &rArr; osal_set_event
 </UL>
 <BR>[Calls]<UL><LI><a href="#[13d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalPoll
-<LI><a href="#[13e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalTimeUpdate
 <LI><a href="#[14b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Hal_ProcessPoll
 <LI><a href="#[142]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__set_PRIMASK
+<LI><a href="#[13e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalTimeUpdate
 </UL>
 <BR>[Called By]<UL><LI><a href="#[12e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_system
 </UL>
@@ -2290,16 +2290,7 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[137]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalAddTimer
 <LI><a href="#[140]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__set_PRIMASK
 </UL>
-<BR>[Called By]<UL><LI><a href="#[42]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_fun_dtec_cb_enter
-<LI><a href="#[47]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_rev_cb_enter
-<LI><a href="#[49]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_acct_cb_enter
-<LI><a href="#[39]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_sta_cb_enter
-<LI><a href="#[34]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_att_cb_enter
-<LI><a href="#[30]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_normal_cb_enter
-<LI><a href="#[44]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_level_4_cb_click_key
-<LI><a href="#[4d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_end_end_cb_enter
-<LI><a href="#[3e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_end_cb_enter
-<LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
+<BR>[Called By]<UL><LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
 <LI><a href="#[e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_init
 <LI><a href="#[106]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_sta_target_set_enable
 <LI><a href="#[e0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_enable
@@ -2311,10 +2302,19 @@ Global Symbols
 <LI><a href="#[da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_lock
 <LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_auto_set_threshold
 <LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_area_detection_mode
+<LI><a href="#[42]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_fun_dtec_cb_enter
+<LI><a href="#[47]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_rev_cb_enter
+<LI><a href="#[49]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_acct_cb_enter
+<LI><a href="#[39]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_sta_cb_enter
+<LI><a href="#[34]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_att_cb_enter
+<LI><a href="#[30]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_normal_cb_enter
+<LI><a href="#[44]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_level_4_cb_click_key
+<LI><a href="#[4d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_end_end_cb_enter
+<LI><a href="#[3e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_end_cb_enter
 </UL>
 
 <P><STRONG><a name="[12e]"></a>osal_start_system</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, osal.o(i.osal_start_system))
-<BR><BR>[Stack]<UL><LI>Max Depth = 64<LI>Call Chain = osal_start_system &rArr; osal_run_system &rArr; osalTimeUpdate &rArr; osalTimerUpdate &rArr; osal_mem_free
+<BR><BR>[Stack]<UL><LI>Max Depth = 64<LI>Call Chain = osal_start_system &rArr; osal_run_system &rArr; osalTimeUpdate &rArr; osalTimerUpdate &rArr; osal_set_event
 </UL>
 <BR>[Calls]<UL><LI><a href="#[14a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_run_system
 </UL>
@@ -2338,16 +2338,7 @@ Global Symbols
 <LI><a href="#[14c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalDeleteTimer
 <LI><a href="#[140]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__set_PRIMASK
 </UL>
-<BR>[Called By]<UL><LI><a href="#[d4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_factory_reset_close_acct_mode
-<LI><a href="#[43]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_fun_dtec_cb_exit
-<LI><a href="#[48]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_rev_cb_exit
-<LI><a href="#[4a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_acct_cb_exit
-<LI><a href="#[49]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_acct_cb_enter
-<LI><a href="#[3a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_sta_cb_exit
-<LI><a href="#[35]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_att_cb_exit
-<LI><a href="#[44]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_level_4_cb_click_key
-<LI><a href="#[4e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_end_end_cb_exit
-<LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
+<BR>[Called By]<UL><LI><a href="#[51]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_process_event
 <LI><a href="#[106]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_sta_target_set_enable
 <LI><a href="#[e0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_enable
 <LI><a href="#[117]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_optical_peak_reduction_process
@@ -2358,6 +2349,15 @@ Global Symbols
 <LI><a href="#[e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_set_outmode
 <LI><a href="#[e1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_set_default
 <LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_function_area_detection_mode
+<LI><a href="#[d4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_display_factory_reset_close_acct_mode
+<LI><a href="#[43]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_fun_dtec_cb_exit
+<LI><a href="#[48]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_rev_cb_exit
+<LI><a href="#[4a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_acct_cb_exit
+<LI><a href="#[49]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_stg_disp_acct_cb_enter
+<LI><a href="#[3a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_sta_cb_exit
+<LI><a href="#[35]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_set_att_cb_exit
+<LI><a href="#[44]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_level_4_cb_click_key
+<LI><a href="#[4e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;iot_app_menu_item_end_end_cb_exit
 <LI><a href="#[98]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HalLedBlink
 <LI><a href="#[92]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HalKeyPoll
 </UL>
@@ -2623,9 +2623,9 @@ Local Symbols
 <P><STRONG><a name="[140]"></a>__set_PRIMASK</STRONG> (Thumb, 6 bytes, Stack size 0 bytes, osal_timers.o(i.__set_PRIMASK))
 <BR><BR>[Called By]<UL><LI><a href="#[96]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_stop_timerEx
 <LI><a href="#[d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_reload_timer
+<LI><a href="#[d6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_get_timeoutEx
 <LI><a href="#[95]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_start_timerEx
 <LI><a href="#[13f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osalTimerUpdate
-<LI><a href="#[d6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osal_get_timeoutEx
 </UL>
 
 <P><STRONG><a name="[139]"></a>osalClockUpdate</STRONG> (Thumb, 64 bytes, Stack size 8 bytes, osal_clock.o(i.osalClockUpdate))
