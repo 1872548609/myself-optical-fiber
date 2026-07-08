@@ -158,7 +158,7 @@
 //#define HAL_LED3_TOGGLE()                                           st(if (HAL_LED3_STATE()){HAL_LED3_TURN_OFF();}else{HAL_LED3_TURN_ON();})
 //#define HAL_LED3_STATE()                                            (HAL_LED3_POLARITY(GPIO_ReadInputBit(HAL_LED3_PORT, HAL_LED3_PIN)))
 
-//#define IOT_DEBUG_PIN  1
+#define IOT_DEBUG_PIN  1
 /*************************************************-*************************************************
 *                                            NIXIE TUBE
 **************************************************-*****************^******************************/

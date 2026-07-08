@@ -1496,6 +1496,7 @@ IOT_APP_OPTICAL_ADC_INTERRUPT_FUNC()
 
                 optical_update_lux_from_delta_adc(iot_app_data_optical_delta_adc_value);
             }
+//            iot_app_data_optical_current_lux = iot_app_data_optical_current_adc_value;
 
 
             /*

@@ -158,22 +158,22 @@
         <Ww>
           <count>0</count>
           <WinNumber>1</WinNumber>
-          <ItemText>iot_app_optical_peak_gain_percent_x100,0x0A</ItemText>
+          <ItemText>iot_app_optical_adc_data,0x0A</ItemText>
         </Ww>
         <Ww>
           <count>1</count>
           <WinNumber>1</WinNumber>
-          <ItemText>iot_app_data_optical_auto_adjust_att,0x0A</ItemText>
+          <ItemText>iot_app_data_optical_delta_adc_value,0x0A</ItemText>
         </Ww>
         <Ww>
           <count>2</count>
           <WinNumber>1</WinNumber>
-          <ItemText>iot_app_data_optical_current_att,0x0A</ItemText>
+          <ItemText>iot_app_data_optical_current_adc_value,0x0A</ItemText>
         </Ww>
         <Ww>
           <count>3</count>
           <WinNumber>1</WinNumber>
-          <ItemText>read_buf[18],0x0A</ItemText>
+          <ItemText>iot_app_data_optical_current_lux,0x0A</ItemText>
         </Ww>
       </WatchWindow1>
       <MemoryWindow1>
@@ -259,7 +259,7 @@
       <GroupNumber>1</GroupNumber>
       <FileNumber>2</FileNumber>
       <FileType>1</FileType>
-      <tvExp>1</tvExp>
+      <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
       <PathWithFileName>..\code\app\iot_app_optical.c</PathWithFileName>
