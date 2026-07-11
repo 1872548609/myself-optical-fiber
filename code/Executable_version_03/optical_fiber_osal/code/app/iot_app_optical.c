@@ -266,7 +266,9 @@ uint32_t iot_app_optical_timer3_period_long  = IOT_APP_OPTICAL_ATT_PERIOD_VALUE_
 
 uint8_t  iot_app_optical_adc_init_flag = 0;
 uint8_t  iot_app_optical_adc_data_index = 0;
+uint8_t  iot_app_optical_fliter_adc_data_index = 0;
 uint16_t iot_app_optical_adc_data[IOT_APP_OPTICAL_ADC_DATA_BUF_SIZE] = {0};
+uint16_t iot_app_optical_fliter_adc_data[IOT_APP_OPTICAL_ADC_DATA_BUF_SIZE] = {0};
 uint16_t iot_app_optical_adc_read_vdd_count = 0;
 uint16_t iot_app_optical_adc_interrupt_count = 0;
 int16_t  iot_app_optical_adc_delta_min_data[IOT_APP_OPTICAL_ADC_DELTA_MIN_DATA_BUF_SIZE] = {0};
@@ -279,9 +281,9 @@ uint8_t  iot_app_optical_adc_delta_min_data_index = 0;
  */
 #define IOT_APP_OPTICAL_ADC_PHASE_COUNT    3U
 
-static trim_filter_t iot_app_optical_adc_trim_filter_0;
-static trim_filter_t iot_app_optical_adc_trim_filter_1;
-static trim_filter_t iot_app_optical_adc_trim_filter_2;
+trim_filter_t iot_app_optical_adc_trim_filter_0;
+trim_filter_t iot_app_optical_adc_trim_filter_1;
+trim_filter_t iot_app_optical_adc_trim_filter_2;
 
 static uint16_t iot_app_optical_adc_trim_value[IOT_APP_OPTICAL_ADC_PHASE_COUNT] = {0};
 static uint8_t  iot_app_optical_adc_phase_index = 0U;
@@ -1488,6 +1490,19 @@ IOT_APP_OPTICAL_ADC_INTERRUPT_FUNC()
         phase = iot_app_optical_adc_phase_index;
         filtered_adc = iot_app_optical_adc_trim_filter_update(phase, raw_adc);
         iot_app_optical_adc_trim_value[phase] = filtered_adc;
+        
+        /* 保留滤波后采样环形缓冲区，便于调试观察。 */
+        if(phase==2)
+        {
+            iot_app_optical_fliter_adc_data[iot_app_optical_adc_data_index] = filtered_adc;
+            iot_app_optical_fliter_adc_data_index++;
+            
+             if (iot_app_optical_fliter_adc_data_index >= IOT_APP_OPTICAL_ADC_DATA_BUF_SIZE)
+            {
+                iot_app_optical_fliter_adc_data_index = 0U;
+            }
+        }
+       
 
         phase++;
 

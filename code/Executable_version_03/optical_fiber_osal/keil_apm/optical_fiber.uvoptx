@@ -158,22 +158,7 @@
         <Ww>
           <count>0</count>
           <WinNumber>1</WinNumber>
-          <ItemText>iot_app_optical_adc_data,0x0A</ItemText>
-        </Ww>
-        <Ww>
-          <count>1</count>
-          <WinNumber>1</WinNumber>
-          <ItemText>iot_app_data_optical_delta_adc_value,0x0A</ItemText>
-        </Ww>
-        <Ww>
-          <count>2</count>
-          <WinNumber>1</WinNumber>
-          <ItemText>iot_app_data_optical_current_adc_value,0x0A</ItemText>
-        </Ww>
-        <Ww>
-          <count>3</count>
-          <WinNumber>1</WinNumber>
-          <ItemText>iot_app_data_optical_current_lux,0x0A</ItemText>
+          <ItemText>iot_app_optical_fliter_adc_data,0x0A</ItemText>
         </Ww>
       </WatchWindow1>
       <MemoryWindow1>
