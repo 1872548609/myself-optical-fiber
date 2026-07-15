@@ -388,7 +388,22 @@ typedef struct
     iot_app_optical_peak_state_t state;
 
     int8_t current_att;      //== 当前饱和消除后的att
+
+    /*
+     * 进入本轮饱和消除/STA 前的历史状态。
+     *
+     * pre_att：保存完整自动 ATT，允许为负数；
+     *           退出时必须把该负值重新写回 auto_adjust_att，
+     *           并直接用该值下发硬件，不能改成 0 后再下发。
+     *
+     * pre_gain_percent_x100：保存进入前已经生效的软件增益；
+     *                        本轮搜索期间可临时清零，退出时恢复。
+     *
+     * history_valid：防止未进入功能时调用关闭接口，误用默认 0 覆盖当前值。
+     */
     int8_t pre_att;
+    uint16_t pre_gain_percent_x100;
+    uint8_t history_valid;
 
     /*
      * 搜索过程中的历史最优点。
@@ -2672,6 +2687,56 @@ void iot_app_optical_peak_gain_restore(uint16_t gain_percent_x100)
         iot_app_optical_peak_gain_percent_x100 = gain_percent_x100;
     }
 }
+
+/*
+ * 恢复进入本轮饱和消除/STA 前的历史 ATT 和历史增益。
+ *
+ * 注意：
+ * 1. auto_adjust_att 保存完整 ATT，允许为负数；
+ * 2. current_att 仍只保存菜单可显示的 0~100，负 ATT 时显示 0；
+ * 3. 真正下发硬件时必须使用 restore_att，不能使用被钳位为 0 的 current_att；
+ * 4. 增益恢复进入前的值，不再无条件清零。
+ */
+static void iot_app_optical_peak_restore_history(void)
+{
+    int8_t restore_att;
+
+    /* 没有有效备份时不允许用结构体默认 0 覆盖当前参数。 */
+    if (!iot_app_optical_peak_ctrl.history_valid)
+    {
+        return;
+    }
+
+    restore_att = iot_app_optical_peak_ctrl.pre_att;
+
+    /* 恢复完整自动 ATT，负值不能被 0 覆盖。 */
+    iot_app_data_optical_auto_adjust_att = restore_att;
+
+    /* 手动 ATT/菜单显示仍保持原有 0~100 规则。 */
+    if (restore_att < 0)
+    {
+        iot_app_data_optical_current_att = 0;
+    }
+    else
+    {
+        iot_app_data_optical_current_att = restore_att;
+    }
+
+    /* 硬件必须恢复真实历史 ATT，包括负值。 */
+    iot_app_optical_set_att(
+        iot_app_data_optical_current_mode,
+        restore_att);
+
+    iot_app_optical_peak_ctrl.current_att = restore_att;
+
+    /* 恢复进入前的软件增益，而不是直接清掉。 */
+    iot_app_optical_peak_gain_restore(
+        iot_app_optical_peak_ctrl.pre_gain_percent_x100);
+
+    /* 防止重复关闭时再次使用已经消费过的历史备份。 */
+    iot_app_optical_peak_ctrl.history_valid = 0U;
+}
+
 /*
  * 根据最终锁定 ATT 的实际光强，建立“直接相乘”的增益百分比。
  *
@@ -3801,27 +3866,19 @@ static uint16_t iot_app_optical_get_peak_reduction_target(void)
  */
 void iot_app_optical_peak_reduction_enable(bool enable)
 {
+    int8_t history_att;
+    uint16_t history_gain_percent_x100;
+    uint16_t peak_target_lux;
+
     if (!enable)
     {
         /*
-         * 取消、功能关闭、模式切换或异常退出都不保留补偿。
-         * 正常完成路径 iot_app_optical_peak_finish() 不会调用这里，
-         * 因而正常完成后建立的增益可以继续生效。
+         * 饱和消除关闭后恢复进入前的历史状态：
+         * - 完整恢复历史 auto ATT，包括负值；
+         * - 硬件直接重新下发历史 ATT，不用 0 覆盖负值；
+         * - 恢复历史增益，不再直接清零。
          */
-        if (iot_app_optical_peak_ctrl.pre_att < 0)
-        {
-            iot_app_data_optical_current_att = 0;
-        }
-        else
-        {
-            iot_app_data_optical_current_att = iot_app_optical_peak_ctrl.pre_att;
-        }
-
-        iot_app_optical_set_att(
-            iot_app_data_optical_current_mode,
-            iot_app_data_optical_current_att);
-         
-        iot_app_optical_peak_gain_clear();
+        iot_app_optical_peak_restore_history();
 
         iot_app_optical_peak_ctrl.running = 0U;        //== 关闭运行
 
@@ -3839,9 +3896,41 @@ void iot_app_optical_peak_reduction_enable(bool enable)
     }
 
     /*
-     * 新一轮饱和消除必须从原始固定映射开始。
-     * 否则上一轮残留的增益会参与本轮 fast_lux 闭环，
-     * 使 target / final 的新系数计算失真。
+     * 仅对“饱和消除”入口做启动条件判断，STA 入口不使用此判断。
+     *
+     * 当前快速光强低于本模式的饱和消除目标时，说明当前并不存在
+     * 需要向下压制的饱和光强，直接拒绝启动：
+     * - 不备份/修改 ATT；
+     * - 不清除或修改历史增益；
+     * - 不初始化、启动逼近状态机；
+     * - 不启动饱和消除动画。
+     *
+     * 这里只清除饱和消除显示标志，不修改共用的 running/state/event，
+     * 避免在极端情况下影响正在运行的 STA 功能。
+     */
+    peak_target_lux = iot_app_optical_get_peak_reduction_target();
+
+    if (iot_app_optical_trigger_lux < peak_target_lux)
+    {
+        iot_app_data_peak_reduction_flag = 0U;
+        iot_app_data_peak_reduction_finish_flag = 0U;
+        return;
+    }
+
+    /*
+     * 先保存进入本轮前的完整历史状态。
+     * 必须在 gain_clear() 和 memset() 之前保存。
+     */
+    history_att = iot_app_optical_peak_limit_att(
+        iot_app_data_optical_auto_adjust_att);
+
+    history_gain_percent_x100 =
+        iot_app_optical_peak_gain_get();
+
+    /*
+     * 新一轮饱和消除仍从原始固定映射开始，
+     * 但旧增益只是临时停用，已保存到 history_gain_percent_x100，
+     * 关闭功能时会重新恢复。
      */
     iot_app_optical_peak_gain_clear();
 
@@ -3854,16 +3943,16 @@ void iot_app_optical_peak_reduction_enable(bool enable)
 
     iot_app_optical_peak_ctrl.running = 1U;   //== 运行中
 
+    iot_app_optical_peak_ctrl.pre_att = history_att;
+    iot_app_optical_peak_ctrl.pre_gain_percent_x100 =
+        history_gain_percent_x100;
+    iot_app_optical_peak_ctrl.history_valid = 1U;
+
     iot_app_optical_peak_ctrl.mode =
         iot_app_data_optical_current_mode;    //== 记录当前功率模式
         
-    iot_app_optical_peak_ctrl.pre_att =         //== 当前att记录，iot_app_data_optical_auto_adjust_att
-        iot_app_optical_peak_limit_att(
-            iot_app_data_optical_auto_adjust_att);
-
-    iot_app_optical_peak_ctrl.current_att =   //== 当前att记录，iot_app_data_optical_auto_adjust_att
-        iot_app_optical_peak_limit_att(
-            iot_app_data_optical_auto_adjust_att);
+    iot_app_optical_peak_ctrl.current_att =   //== 从进入前历史 ATT 开始搜索
+        history_att;
 
     iot_app_optical_peak_ctrl.best_att =      //== 最佳att记录为当前att
         iot_app_optical_peak_ctrl.current_att;
@@ -3899,27 +3988,13 @@ void iot_app_optical_peak_reduction_enable(bool enable)
  */
 void iot_app_optical_sta_target_set_enable(bool enable)
 {
+    int8_t history_att;
+    uint16_t history_gain_percent_x100;
+
     if (!enable)
     {
-        /*
-         * 取消、功能关闭、模式切换或异常退出都不保留补偿。
-         * 正常完成路径 iot_app_optical_peak_finish() 不会调用这里，
-         * 因而正常完成后建立的增益可以继续生效。
-         */
-         if (iot_app_optical_peak_ctrl.pre_att < 0)
-        {
-            iot_app_data_optical_current_att = 0;
-        }
-        else
-        {
-            iot_app_data_optical_current_att = iot_app_optical_peak_ctrl.pre_att;
-        }
-
-        iot_app_optical_set_att(
-            iot_app_data_optical_current_mode,
-            iot_app_data_optical_current_att);
-         
-        iot_app_optical_peak_gain_clear();
+        /* STA 与饱和消除共用逼近逻辑，退出时同样恢复历史状态。 */
+        iot_app_optical_peak_restore_history();
 
         iot_app_optical_peak_ctrl.running = 0U;        //== 关闭运行
 
@@ -3937,10 +4012,15 @@ void iot_app_optical_sta_target_set_enable(bool enable)
     }
 
     /*
-     * 新一轮饱和消除必须从原始固定映射开始。
-     * 否则上一轮残留的增益会参与本轮 fast_lux 闭环，
-     * 使 target / final 的新系数计算失真。
+     * 先保存进入 STA 前的完整历史状态。
+     * 本轮搜索临时清除增益，退出时再恢复。
      */
+    history_att = iot_app_optical_peak_limit_att(
+        iot_app_data_optical_auto_adjust_att);
+
+    history_gain_percent_x100 =
+        iot_app_optical_peak_gain_get();
+
     iot_app_optical_peak_gain_clear();
 
      /*
@@ -3952,16 +4032,16 @@ void iot_app_optical_sta_target_set_enable(bool enable)
 
     iot_app_optical_peak_ctrl.running = 1U;   //== 运行中
 
+    iot_app_optical_peak_ctrl.pre_att = history_att;
+    iot_app_optical_peak_ctrl.pre_gain_percent_x100 =
+        history_gain_percent_x100;
+    iot_app_optical_peak_ctrl.history_valid = 1U;
+
     iot_app_optical_peak_ctrl.mode =
         iot_app_data_optical_current_mode;    //== 记录当前功率模式
         
-    iot_app_optical_peak_ctrl.pre_att =         //== 当前att记录，iot_app_data_optical_auto_adjust_att
-        iot_app_optical_peak_limit_att(
-            iot_app_data_optical_auto_adjust_att);
-
-    iot_app_optical_peak_ctrl.current_att =   //== 当前att记录，iot_app_data_optical_auto_adjust_att
-        iot_app_optical_peak_limit_att(
-            iot_app_data_optical_auto_adjust_att);
+    iot_app_optical_peak_ctrl.current_att =   //== 从进入前历史 ATT 开始搜索
+        history_att;
 
     iot_app_optical_peak_ctrl.best_att =      //== 最佳att记录为当前att
         iot_app_optical_peak_ctrl.current_att;
