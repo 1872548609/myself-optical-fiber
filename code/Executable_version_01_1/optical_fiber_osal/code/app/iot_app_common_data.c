@@ -131,6 +131,7 @@ void iot_app_data_flash_store(void)
         (uint32_t)iot_app_data_optical_current_mode_record,
         (uint32_t)iot_app_data_optical_stg_disp_acct_count,
         (uint32_t)iot_app_optical_peak_gain_get(),    /* data[18]：STA 完成后计算出的显示增益 */
+        (uint32_t)iot_app_optical_peak_history_nv_get(),        /* data[19] */
     };
 
     if (iot_app_data_optical_mega_lock_flag)
@@ -151,25 +152,26 @@ void iot_app_data_flash_restore(void)
     {
         uint32_t data[IOT_APP_DATA_NV_LEN/4] = 
         {
-            IOT_APP_DATA_DEFAULT_ATT,
-            IOT_APP_DATA_DEFAULT_LUX_THRESHOLD,
-            IOT_APP_DATA_DEFAULT_OUTPUT_MODE,
-            IOT_APP_DATA_DEFAULT_OPTICAL_MODE,
-            IOT_APP_DATA_DEFAULT_STA,
-            IOT_APP_DATA_DEFAULT_AUTO_ADJUST_ATT,
-            IOT_APP_DATA_DEFAULT_STG_DISPLAY_ACCT,
-            IOT_APP_DATA_DEFAULT_STG_DISPLAY_REV,
-            IOT_APP_DATA_DEFAULT_FUN_DTEC_FLAG,
-            IOT_APP_DATA_DEFAULT_DTEC_HIGH_VALUE,
-            IOT_APP_DATA_DEFAULT_DTEC_LOW_VALUE,
-            IOT_APP_DATA_DEFAULT_PEAK_REDUCTION_FINISH_FLAG,
-            IOT_APP_DATA_DEFAULT_PEAK_REDUCTION_FLAG,
-            IOT_APP_DATA_DEFAULT_PEAK_REDUCTION_LAST_ATT,
-            IOT_APP_DATA_DEFAULT_LOCK_KEY_FLAG,
-            IOT_APP_DATA_DEFAULT_MEGA_LOCK_FLAG,
-            IOT_APP_DATA_DEFAULT_CURRENT_MODE_RECORD,
-            0,  
-            0U, /* data[18]：默认无增益 */
+            IOT_APP_DATA_DEFAULT_ATT,                         /* data[0]  */
+            IOT_APP_DATA_DEFAULT_LUX_THRESHOLD,               /* data[1]  */
+            IOT_APP_DATA_DEFAULT_OUTPUT_MODE,                 /* data[2]  */
+            IOT_APP_DATA_DEFAULT_OPTICAL_MODE,                /* data[3]  */
+            IOT_APP_DATA_DEFAULT_STA,                         /* data[4]  */
+            IOT_APP_DATA_DEFAULT_AUTO_ADJUST_ATT,             /* data[5]  */
+            IOT_APP_DATA_DEFAULT_STG_DISPLAY_ACCT,            /* data[6]  */
+            IOT_APP_DATA_DEFAULT_STG_DISPLAY_REV,             /* data[7]  */
+            IOT_APP_DATA_DEFAULT_FUN_DTEC_FLAG,               /* data[8]  */
+            IOT_APP_DATA_DEFAULT_DTEC_HIGH_VALUE,             /* data[9]  */
+            IOT_APP_DATA_DEFAULT_DTEC_LOW_VALUE,              /* data[10] */
+            IOT_APP_DATA_DEFAULT_PEAK_REDUCTION_FINISH_FLAG,  /* data[11] */
+            IOT_APP_DATA_DEFAULT_PEAK_REDUCTION_FLAG,         /* data[12] */
+            IOT_APP_DATA_DEFAULT_PEAK_REDUCTION_LAST_ATT,     /* data[13] */
+            IOT_APP_DATA_DEFAULT_LOCK_KEY_FLAG,               /* data[14] */
+            IOT_APP_DATA_DEFAULT_MEGA_LOCK_FLAG,              /* data[15] */
+            IOT_APP_DATA_DEFAULT_CURRENT_MODE_RECORD,         /* data[16] */
+            0U,                                               /* data[17] */
+            0U,                                               /* data[18] */
+            0U,                                               /* data[19] */
         };
         
         osal_nv_item_init(IOT_APP_DATA_NV_ID, IOT_APP_DATA_NV_LEN, (uint8_t *)data);
@@ -215,6 +217,9 @@ void iot_app_data_flash_restore(void)
             iot_app_menu_item_setting_power->child_menu = iot_app_menu_item_mode_mega;
         }
         break;
+
+        default:
+        break;
     }
 
     
@@ -243,7 +248,14 @@ void iot_app_data_flash_restore(void)
         iot_app_data_optical_current_att = iot_app_data_optical_auto_adjust_att;
     }
     iot_app_optical_set_att(iot_app_data_optical_current_mode,iot_app_data_optical_auto_adjust_att);
+    /* data[18]：恢复当前正在生效的软件增益。 */
     iot_app_optical_peak_gain_restore((uint16_t)read_buf[18]);
+
+    /*
+     * data[19]：恢复进入饱和消除前的历史 ATT 和历史增益。
+     * 这样掉电重启后再次关闭饱和消除，restore_history() 仍有有效备份。
+     */
+    iot_app_optical_peak_history_nv_restore(read_buf[19]);
 }
 
 void iot_app_data_to_display_string(uint32 data, char *str)

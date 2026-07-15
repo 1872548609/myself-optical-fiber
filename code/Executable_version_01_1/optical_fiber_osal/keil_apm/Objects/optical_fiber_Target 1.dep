@@ -1,6 +1,6 @@
 Dependencies for Project 'optical_fiber', Target 'Target 1': (DO NOT MODIFY !)
 CompilerVersion: 5060960::V5.06 update 7 (build 960)::.\ARMCC
-F (..\code\app\iot_app_common_data.c)(0x6A4DAF79)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\iot_app_common_data.o --omf_browse .\objects\iot_app_common_data.crf --depend .\objects\iot_app_common_data.d)
+F (..\code\app\iot_app_common_data.c)(0x6A570550)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\iot_app_common_data.o --omf_browse .\objects\iot_app_common_data.crf --depend .\objects\iot_app_common_data.d)
 I (..\code\main\main.h)(0x6A4DAF7A)
 I (D:\long\Keil_v5\ARM\ARMCC\include\stdint.h)(0x5E8E3CC2)
 I (D:\long\Keil_v5\ARM\ARMCC\include\stdio.h)(0x5E8E3CC2)
@@ -52,9 +52,9 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
-F (..\code\app\iot_app_optical.c)(0x6A56FB94)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\iot_app_optical.o --omf_browse .\objects\iot_app_optical.crf --depend .\objects\iot_app_optical.d)
+F (..\code\app\iot_app_optical.c)(0x6A5705C7)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\iot_app_optical.o --omf_browse .\objects\iot_app_optical.crf --depend .\objects\iot_app_optical.d)
 I (..\code\main\main.h)(0x6A4DAF7A)
 I (D:\long\Keil_v5\ARM\ARMCC\include\stdint.h)(0x5E8E3CC2)
 I (D:\long\Keil_v5\ARM\ARMCC\include\stdio.h)(0x5E8E3CC2)
@@ -106,7 +106,7 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 F (..\code\app\iot_app_osal.c)(0x6A4DAF79)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\iot_app_osal.o --omf_browse .\objects\iot_app_osal.crf --depend .\objects\iot_app_osal.d)
 I (..\code\components\osal\include\ZComDef.h)(0x6A4DAF79)
@@ -154,7 +154,7 @@ I (..\code\components\osal\include\OSAL_Nv.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_adc.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_key.h)(0x6A4DAF79)
@@ -216,9 +216,9 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
-F (..\code\app\iot_app_display.c)(0x6A56FBA2)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\iot_app_display.o --omf_browse .\objects\iot_app_display.crf --depend .\objects\iot_app_display.d)
+F (..\code\app\iot_app_display.c)(0x6A5705A4)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\iot_app_display.o --omf_browse .\objects\iot_app_display.crf --depend .\objects\iot_app_display.d)
 I (..\code\main\main.h)(0x6A4DAF7A)
 I (D:\long\Keil_v5\ARM\ARMCC\include\stdint.h)(0x5E8E3CC2)
 I (D:\long\Keil_v5\ARM\ARMCC\include\stdio.h)(0x5E8E3CC2)
@@ -270,7 +270,7 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 F (..\code\main\main.c)(0x6A4DAF7A)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\main.o --omf_browse .\objects\main.crf --depend .\objects\main.d)
 I (..\code\main\main.h)(0x6A4DAF7A)
@@ -324,7 +324,7 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 F (..\code\main\OnBoard.c)(0x6A4DAF7A)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\onboard.o --omf_browse .\objects\onboard.crf --depend .\objects\onboard.d)
 I (..\code\components\osal\include\ZComDef.h)(0x6A4DAF79)
@@ -363,7 +363,7 @@ I (..\code\components\driver\usr\apm32f0xx\iot_driver_flash.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_uart.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_board.h)(0x6A4DAF79)
@@ -435,7 +435,7 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 F (..\code\components\osal\common\OSAL.c)(0x6A4DAF79)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\osal.o --omf_browse .\objects\osal.crf --depend .\objects\osal.d)
 I (D:\long\Keil_v5\ARM\ARMCC\include\string.h)(0x5E8E3CC2)
@@ -490,7 +490,7 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 I (..\code\components\osal\include\OSAL_PwrMgr.h)(0x6A4DAF79)
 I (..\code\components\osal\include\OSAL_Clock.h)(0x6A4DAF79)
@@ -535,7 +535,7 @@ I (..\code\components\driver\usr\apm32f0xx\iot_driver_flash.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_uart.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_board.h)(0x6A4DAF79)
@@ -587,7 +587,7 @@ I (..\code\components\driver\usr\apm32f0xx\iot_driver_flash.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_uart.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_board.h)(0x6A4DAF79)
@@ -642,7 +642,7 @@ I (..\code\components\driver\usr\apm32f0xx\iot_driver_flash.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_uart.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_board.h)(0x6A4DAF79)
@@ -717,7 +717,7 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 I (..\code\components\osal\include\OSAL_PwrMgr.h)(0x6A4DAF79)
 F (..\code\components\osal\include\OSAL_PwrMgr.h)(0x6A4DAF79)()
@@ -772,7 +772,7 @@ I (..\code\components\hal\include\hal_flash.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 I (..\code\components\osal\include\ZComDef.h)(0x6A4DAF79)
 F (..\code\components\driver\lib\apm32f0xx\src\apm32f0xx_adc.c)(0x6A4DAF79)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\apm32f0xx_adc.o --omf_browse .\objects\apm32f0xx_adc.crf --depend .\objects\apm32f0xx_adc.d)
@@ -1046,7 +1046,7 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 F (..\code\components\driver\usr\apm32f0xx\iot_driver_clock.h)(0x6A4DAF79)()
 F (..\code\components\bsp\apm32f051\board.c)(0x6A4DAF79)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\board.o --omf_browse .\objects\board.crf --depend .\objects\board.d)
@@ -1089,7 +1089,7 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 I (..\code\components\driver\lib\apm32f0xx\inc\apm32f0xx_usart.h)(0x6A4DAF79)
 I (..\code\components\driver\lib\apm32f0xx\inc\apm32f0xx_i2c.h)(0x6A4DAF79)
@@ -1157,7 +1157,7 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 I (..\code\components\driver\lib\apm32f0xx\inc\apm32f0xx_spi.h)(0x6A4DAF79)
 I (..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc\bsp_lcd_font.h)(0x6A4DAF79)
@@ -1215,7 +1215,7 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 F (..\code\components\hal\common\hal_assert.c)(0x6A4DAF79)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\hal_assert.o --omf_browse .\objects\hal_assert.crf --depend .\objects\hal_assert.d)
 I (..\code\components\hal\include\hal_assert.h)(0x6A4DAF79)
@@ -1269,7 +1269,7 @@ I (..\code\components\hal\include\hal_flash.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 F (..\code\components\hal\common\hal_drivers.c)(0x6A4DAF79)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\hal_drivers.o --omf_browse .\objects\hal_drivers.crf --depend .\objects\hal_drivers.d)
 I (..\code\components\hal\include\hal_drivers.h)(0x6A4DAF79)
@@ -1316,7 +1316,7 @@ I (..\code\components\osal\include\OSAL_Nv.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_adc.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_key.h)(0x6A4DAF79)
@@ -1377,7 +1377,7 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 F (..\code\components\hal\common\hal_timer.c)(0x6A4DAF79)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\hal_timer.o --omf_browse .\objects\hal_timer.crf --depend .\objects\hal_timer.d)
 I (..\code\components\hal\include\hal_timer.h)(0x6A4DAF79)
@@ -1442,7 +1442,7 @@ I (..\code\components\hal\include\hal_nixietube.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 F (..\code\components\hal\common\hal_nixietube.c)(0x6A4DAF79)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\hal_nixietube.o --omf_browse .\objects\hal_nixietube.crf --depend .\objects\hal_nixietube.d)
 I (..\code\components\hal\include\hal_drivers.h)(0x6A4DAF79)
@@ -1489,7 +1489,7 @@ I (..\code\components\osal\include\OSAL_Nv.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_adc.h)(0x6A4DAF79)
 I (..\code\components\hal\include\hal_key.h)(0x6A4DAF79)
@@ -1565,7 +1565,7 @@ I (..\code\components\hal\include\hal_flash.h)(0x6A4DAF79)
 I (..\code\app\iot_app_common_data.h)(0x6A4DAF79)
 I (..\code\app\iot_app_menu_item.h)(0x6A4DAF79)
 I (..\code\app\iot_app_display.h)(0x6A4DAF79)
-I (..\code\app\iot_app_optical.h)(0x6A51ECED)
+I (..\code\app\iot_app_optical.h)(0x6A570587)
 I (..\code\app\iot_app_peak_reduction.h)(0x6A4DAF79)
 F (..\code\components\hal\target\apm32f051\CMSIS\system_apm32f0xx.c)(0x6A4DAF79)(--c99 -c --cpu Cortex-M0+ -g -O0 --apcs=interwork --split_sections -I ..\code\app -I ..\code\main -I ..\code\components\osal\common -I ..\code\components\osal\include -I ..\code\components\osal\mcu\apm32f0xx -I ..\code\components\driver\lib\apm32f0xx\inc -I ..\code\components\bsp\apm32f051 -I ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc -I ..\code\components\hal\common -I ..\code\components\hal\include -I ..\code\components\hal\target\apm32f051 -I ..\code\components\hal\target\apm32f051\CMSIS -I ..\code\components\driver\usr\apm32f0xx-ID:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include-D__UVISION_VERSION="540" -DAPM32F051X8 -DBOARD_APM32F051_EVAL -DAPM32F051 -D__KEIL__ -DASSERT_WHILE-o .\objects\system_apm32f0xx.o --omf_browse .\objects\system_apm32f0xx.crf --depend .\objects\system_apm32f0xx.d)
 I (D:\long\Arm\Packs\Geehy\APM32F0xx_DFP\1.0.9\Device\Device\Geehy\APM32F0xx\Include\apm32f0xx.h)(0x68CB9E42)

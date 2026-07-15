@@ -50,9 +50,14 @@ extern void     iot_app_optical_sta_target_set_enable(bool enable);
 extern uint16_t iot_app_optical_peak_gain_get(void);
 extern void iot_app_optical_peak_gain_restore(uint16_t gain_percent_x100);
 extern void iot_app_optical_peak_factory_reset(void);
-                                                                        /*
- * 常开/常闭模式切换后立即刷新物理输出。
+/*
+ * 饱和消除进入前历史值的掉电保存接口。
+ * data[19] 使用一个 uint32_t 打包历史 ATT、历史增益和有效标记。
  */
+extern uint32_t iot_app_optical_peak_history_nv_get(void);
+extern void iot_app_optical_peak_history_nv_restore(uint32_t packed_history);
+
+/* 常开/常闭模式切换后立即刷新物理输出。 */
 extern void iot_app_optical_output_mode_apply_now(void);
 /*************************************************-*************************************************
 *                                                END
