@@ -95,7 +95,7 @@ PWM PERIOD : 10khz 100us, ATT 100 : 39us
 // MEGA模式的零点值
 #define IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_ZERO                     0
 #define IOT_APP_OPTICAL_MEGA_ATT_ADC_VALUE_MIN                      7
-#define IOT_APP_OPTICAL_MEGA_ATT_ADC_VALUE_MAX                      300      //==100
+#define IOT_APP_OPTICAL_MEGA_ATT_ADC_VALUE_MAX                      900      //==300
 #define IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_MIN                      0
 #define IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_MAX                      9999 + IOT_APP_OPTICAL_MEGA_ATT_LUX_VALUE_ZERO
 #define IOT_APP_OPTICAL_MEGA_ATT_ADC_NOISE_VALUE                    15
@@ -487,15 +487,38 @@ uint32_t Optical_ADC_To_Lux(uint32_t adc)
     {
         case IOT_APP_OPTICAL_MODE_MEGA:
         {
-            //== adc有效范围大约 7~300
-            if (adc <= 30)                 lux = adc * 8;                           // 0~240
-            else if (adc <= 80)           lux = 30 * 8 + (adc - 30) * 16;          // 240~1040
-            else if (adc <= 160)          lux = 30 * 8 + 50 * 16 + (adc - 80) * 32;// 1040~3600
-            else if (adc <= 230)          lux = 30 * 8 + 50 * 16 + 80 * 32 + (adc - 160) * 42;
-            else                          lux = 30 * 8 + 50 * 16 + 80 * 32 + 70 * 42 + (adc - 230) * 58;
+            if (adc <= 90U)
+            {
+                lux = adc * 240U / 90U;
+            }
+            else if (adc <= 250U)
+            {
+                lux = 240U
+                    + (adc - 90U) * 800U / 160U;
+            }
+            else if (adc <= 500U)
+            {
+                lux = 1040U
+                    + (adc - 250U) * 2560U / 250U;
+            }
+            else if (adc <= 715U)
+            {
+                lux = 3600U
+                    + (adc - 500U) * 2940U / 215U;
+            }
+            else
+            {
+                lux = 6540U
+                    + (adc - 715U) * 3459U / 185U;
+            }
 
-            if (lux > 9999) lux = 9999;
-        } break;
+            if (lux > 9999U)
+            {
+                lux = 9999U;
+            }
+
+            break;
+        }
 
         case IOT_APP_OPTICAL_MODE_SUPER:
         {
