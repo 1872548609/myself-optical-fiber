@@ -256,9 +256,17 @@ uint16_t iot_app_optical_timer14_pwm_cc_value = IOT_APP_OPTICAL_ATT_PWM_CC1_VALU
 uint8_t  iot_app_optical_timer3_period_count = 0;
 uint32_t iot_app_optical_timer3_period_short = IOT_APP_OPTICAL_ATT_PERIOD_VALUE_25US;
 uint32_t iot_app_optical_timer3_period_long  = IOT_APP_OPTICAL_ATT_PERIOD_VALUE_50US;
-uint8_t  iot_app_optical_adc_init_flag = 0;
+uint8_t  iot_app_optical_adc_init_flag = 0;    
+
 uint8_t  iot_app_optical_adc_data_index = 0;
 uint16_t iot_app_optical_adc_data[IOT_APP_OPTICAL_ADC_DATA_BUF_SIZE] = {0};
+
+uint8_t  iot_app_optical_RTT_adc_data_index = 0;
+uint16_t iot_app_optical_RTT_adc_data[IOT_APP_OPTICAL_ADC_DATA_BUF_SIZE] = {0};
+
+uint8_t  iot_app_optical_RTT_filteradc_data_index = 0;
+uint16_t iot_app_optical_RTT_filteradc_data[IOT_APP_OPTICAL_ADC_DATA_BUF_SIZE] = {0};
+
 uint16_t iot_app_optical_adc_read_vdd_count = 0;
 uint16_t iot_app_optical_adc_interrupt_count = 0;
 int16_t  iot_app_optical_adc_delta_min_data[IOT_APP_OPTICAL_ADC_DELTA_MIN_DATA_BUF_SIZE] = {0};
@@ -474,6 +482,33 @@ typedef struct
 
 static iot_app_optical_peak_ctrl_t iot_app_optical_peak_ctrl;
 
+//== RTT 调试
+void RTT_PrintAdcArray(const uint8_t bufferindex, const uint16_t *adc, uint8_t count)
+{
+    uint8_t i;
+    
+    SEGGER_RTT_WriteString(bufferindex, "======================\r\n");
+
+    SEGGER_RTT_WriteString(bufferindex, "ADC:{\r\n ");
+
+    for (i = 0U; i < count; i++)
+    {
+        SEGGER_RTT_printf(bufferindex, "%u", adc[i]);
+
+        if (i < (count - 1U))
+        {
+            SEGGER_RTT_WriteString(bufferindex, ", ");
+        }
+        
+        if (((i + 1U) % 12U) == 0U)
+        {
+            SEGGER_RTT_WriteString(bufferindex, "\r\n");
+        }
+    }
+
+    SEGGER_RTT_WriteString(bufferindex, "\r\n}\r\n");
+    SEGGER_RTT_WriteString(bufferindex, "======================\r\n");
+}
 /**************************************************************************************************    
  *
  * 滤波+光强映射转换
@@ -1512,7 +1547,16 @@ IOT_APP_OPTICAL_ADC_INTERRUPT_FUNC()
         iot_app_optical_adc_data[iot_app_optical_adc_data_index] = adc_value;
 
         iot_app_optical_adc_data_index++;
-
+        
+        //== RTT测试用
+        if (iot_app_optical_RTT_adc_data_index >=
+            IOT_APP_OPTICAL_ADC_DATA_BUF_SIZE)
+        {
+            iot_app_optical_RTT_adc_data_index = 0U;
+        }
+        iot_app_optical_RTT_adc_data[iot_app_optical_RTT_adc_data_index] = adc_value;
+        iot_app_optical_RTT_adc_data_index++;
+        
         /*
          * 因此这里按 ADC 实际收到的点数成帧：
          * 每收到 3 个 ADC 点，就认为得到一组完整检测帧。
@@ -1528,6 +1572,15 @@ IOT_APP_OPTICAL_ADC_INTERRUPT_FUNC()
              *    最近 24 周期截尾平均。
              */
             current_data = optical_adc_frame_filter_push(iot_app_optical_adc_data);
+
+             //== RTT测试用
+            if (iot_app_optical_RTT_filteradc_data_index >=
+                IOT_APP_OPTICAL_ADC_DATA_BUF_SIZE)
+            {
+                iot_app_optical_RTT_filteradc_data_index = 0U;
+            }
+            iot_app_optical_RTT_filteradc_data[iot_app_optical_RTT_filteradc_data_index] = current_data;
+            iot_app_optical_RTT_filteradc_data_index++;
 
             /*
              * 2. 当前周期结束，准备下一周期重新收 3 个点。
@@ -3919,7 +3972,11 @@ void iot_app_optical_poll(void)
         iot_app_optical_set_att(iot_app_data_optical_current_mode, iot_app_data_optical_auto_adjust_att);
     }
     
-      SEGGER_RTT_printf(0, "Hello RTT\r\n");
+    SEGGER_RTT_WriteString(0, "Origin_ADC:{\r\n ");
+    RTT_PrintAdcArray(0,iot_app_optical_RTT_adc_data,IOT_APP_OPTICAL_ADC_DATA_BUF_SIZE);     
+    
+    SEGGER_RTT_WriteString(0, "Filter_ADC:{\r\n ");
+    RTT_PrintAdcArray(0,iot_app_optical_RTT_filteradc_data,IOT_APP_OPTICAL_ADC_DATA_BUF_SIZE);
 }
 
 void iot_app_optical_init(uint8_t task_id)
