@@ -31,7 +31,7 @@ Purpose : User configuration file for RTT.
  * 上行缓冲区：
  * MCU 发送给电脑。
  */
-#define BUFFER_SIZE_UP                  128
+#define BUFFER_SIZE_UP                  64
 
 /*
  * 下行缓冲区：
@@ -43,7 +43,7 @@ Purpose : User configuration file for RTT.
 /*
  * 只使用通道 0。
  */
-#define SEGGER_RTT_MAX_NUM_UP_BUFFERS   1
+#define SEGGER_RTT_MAX_NUM_UP_BUFFERS   2
 #define SEGGER_RTT_MAX_NUM_DOWN_BUFFERS 1
 
 /*
