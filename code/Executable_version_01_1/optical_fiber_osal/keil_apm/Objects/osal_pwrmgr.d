@@ -59,4 +59,8 @@
 .\objects\osal_pwrmgr.o: ..\code\app\iot_app_display.h
 .\objects\osal_pwrmgr.o: ..\code\app\iot_app_optical.h
 .\objects\osal_pwrmgr.o: ..\code\app\iot_app_peak_reduction.h
+.\objects\osal_pwrmgr.o: ..\code\components\RTT\SEGGER_RTT.h
+.\objects\osal_pwrmgr.o: ..\code\components\RTT\SEGGER_RTT_ConfDefaults.h
+.\objects\osal_pwrmgr.o: ..\code\components\RTT\SEGGER_RTT_Conf.h
+.\objects\osal_pwrmgr.o: D:\long\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
 .\objects\osal_pwrmgr.o: ..\code\components\osal\include\OSAL_PwrMgr.h

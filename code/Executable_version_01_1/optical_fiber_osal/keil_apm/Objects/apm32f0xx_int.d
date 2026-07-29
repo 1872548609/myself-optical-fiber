@@ -59,3 +59,7 @@
 .\objects\apm32f0xx_int.o: ..\code\app\iot_app_display.h
 .\objects\apm32f0xx_int.o: ..\code\app\iot_app_optical.h
 .\objects\apm32f0xx_int.o: ..\code\app\iot_app_peak_reduction.h
+.\objects\apm32f0xx_int.o: ..\code\components\RTT\SEGGER_RTT.h
+.\objects\apm32f0xx_int.o: ..\code\components\RTT\SEGGER_RTT_ConfDefaults.h
+.\objects\apm32f0xx_int.o: ..\code\components\RTT\SEGGER_RTT_Conf.h
+.\objects\apm32f0xx_int.o: D:\long\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h

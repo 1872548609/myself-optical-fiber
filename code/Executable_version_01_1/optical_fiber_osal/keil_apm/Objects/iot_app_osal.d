@@ -48,6 +48,10 @@
 .\objects\iot_app_osal.o: ..\code\app\iot_app_display.h
 .\objects\iot_app_osal.o: ..\code\app\iot_app_optical.h
 .\objects\iot_app_osal.o: ..\code\app\iot_app_peak_reduction.h
+.\objects\iot_app_osal.o: ..\code\components\RTT\SEGGER_RTT.h
+.\objects\iot_app_osal.o: ..\code\components\RTT\SEGGER_RTT_ConfDefaults.h
+.\objects\iot_app_osal.o: ..\code\components\RTT\SEGGER_RTT_Conf.h
+.\objects\iot_app_osal.o: D:\long\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
 .\objects\iot_app_osal.o: ..\code\components\hal\include\hal_adc.h
 .\objects\iot_app_osal.o: ..\code\components\hal\include\hal_board.h
 .\objects\iot_app_osal.o: ..\code\components\hal\include\hal_key.h

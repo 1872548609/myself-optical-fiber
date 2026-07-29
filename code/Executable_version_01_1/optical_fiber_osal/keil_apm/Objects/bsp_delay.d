@@ -59,3 +59,7 @@
 .\objects\bsp_delay.o: ..\code\app\iot_app_display.h
 .\objects\bsp_delay.o: ..\code\app\iot_app_optical.h
 .\objects\bsp_delay.o: ..\code\app\iot_app_peak_reduction.h
+.\objects\bsp_delay.o: ..\code\components\RTT\SEGGER_RTT.h
+.\objects\bsp_delay.o: ..\code\components\RTT\SEGGER_RTT_ConfDefaults.h
+.\objects\bsp_delay.o: ..\code\components\RTT\SEGGER_RTT_Conf.h
+.\objects\bsp_delay.o: D:\long\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h

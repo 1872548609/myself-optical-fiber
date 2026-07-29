@@ -59,6 +59,10 @@
 .\objects\bsp_lcd.o: ..\code\app\iot_app_display.h
 .\objects\bsp_lcd.o: ..\code\app\iot_app_optical.h
 .\objects\bsp_lcd.o: ..\code\app\iot_app_peak_reduction.h
+.\objects\bsp_lcd.o: ..\code\components\RTT\SEGGER_RTT.h
+.\objects\bsp_lcd.o: ..\code\components\RTT\SEGGER_RTT_ConfDefaults.h
+.\objects\bsp_lcd.o: ..\code\components\RTT\SEGGER_RTT_Conf.h
+.\objects\bsp_lcd.o: D:\long\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
 .\objects\bsp_lcd.o: ..\code\components\driver\lib\apm32f0xx\inc\apm32f0xx_spi.h
 .\objects\bsp_lcd.o: ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc\bsp_lcd_font.h
 .\objects\bsp_lcd.o: ..\code\components\bsp\apm32f051\Board_APM32F051_EVAL\inc\bsp_delay.h

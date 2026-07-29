@@ -3918,6 +3918,8 @@ void iot_app_optical_poll(void)
         iot_app_data_optical_current_att_backup = iot_app_data_optical_auto_adjust_att;
         iot_app_optical_set_att(iot_app_data_optical_current_mode, iot_app_data_optical_auto_adjust_att);
     }
+    
+      SEGGER_RTT_printf(0, "Hello RTT\r\n");
 }
 
 void iot_app_optical_init(uint8_t task_id)

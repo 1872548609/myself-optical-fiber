@@ -58,3 +58,7 @@
 .\objects\iot_app_common_data.o: ..\code\app\iot_app_display.h
 .\objects\iot_app_common_data.o: ..\code\app\iot_app_optical.h
 .\objects\iot_app_common_data.o: ..\code\app\iot_app_peak_reduction.h
+.\objects\iot_app_common_data.o: ..\code\components\RTT\SEGGER_RTT.h
+.\objects\iot_app_common_data.o: ..\code\components\RTT\SEGGER_RTT_ConfDefaults.h
+.\objects\iot_app_common_data.o: ..\code\components\RTT\SEGGER_RTT_Conf.h
+.\objects\iot_app_common_data.o: D:\long\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h

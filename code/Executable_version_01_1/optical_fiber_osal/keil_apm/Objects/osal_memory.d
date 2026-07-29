@@ -42,6 +42,10 @@
 .\objects\osal_memory.o: ..\code\app\iot_app_display.h
 .\objects\osal_memory.o: ..\code\app\iot_app_optical.h
 .\objects\osal_memory.o: ..\code\app\iot_app_peak_reduction.h
+.\objects\osal_memory.o: ..\code\components\RTT\SEGGER_RTT.h
+.\objects\osal_memory.o: ..\code\components\RTT\SEGGER_RTT_ConfDefaults.h
+.\objects\osal_memory.o: ..\code\components\RTT\SEGGER_RTT_Conf.h
+.\objects\osal_memory.o: D:\long\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
 .\objects\osal_memory.o: ..\code\components\hal\include\hal_uart.h
 .\objects\osal_memory.o: ..\code\components\hal\include\hal_board.h
 .\objects\osal_memory.o: ..\code\components\hal\target\apm32f051\hal_board_cfg.h

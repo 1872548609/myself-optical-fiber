@@ -59,4 +59,8 @@
 .\objects\hal_led.o: ..\code\app\iot_app_display.h
 .\objects\hal_led.o: ..\code\app\iot_app_optical.h
 .\objects\hal_led.o: ..\code\app\iot_app_peak_reduction.h
+.\objects\hal_led.o: ..\code\components\RTT\SEGGER_RTT.h
+.\objects\hal_led.o: ..\code\components\RTT\SEGGER_RTT_ConfDefaults.h
+.\objects\hal_led.o: ..\code\components\RTT\SEGGER_RTT_Conf.h
+.\objects\hal_led.o: D:\long\Keil_v5\ARM\ARMCC\Bin\..\include\stdarg.h
 .\objects\hal_led.o: ..\code\components\hal\include\hal_board.h

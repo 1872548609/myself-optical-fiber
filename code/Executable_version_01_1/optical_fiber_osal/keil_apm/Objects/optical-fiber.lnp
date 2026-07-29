@@ -51,6 +51,8 @@
 ".\objects\hal_flash.o"
 ".\objects\system_apm32f0xx.o"
 ".\objects\startup_apm32f051.o"
+".\objects\segger_rtt.o"
+".\objects\segger_rtt_printf.o"
 --strict --scatter ".\Objects\optical-fiber.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers
