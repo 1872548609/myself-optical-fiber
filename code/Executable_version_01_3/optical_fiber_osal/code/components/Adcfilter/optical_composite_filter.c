@@ -379,13 +379,24 @@ uint16_t optical_composite_filter_update(
         {
             filter->fast_mode = 0U;
 
+#if (OPTICAL_COMPOSITE_LPF_SYNC_ON_FAST_EXIT != 0U)
             /*
-             * 退出快速状态时，把低通状态同步到当前一级值，
-             * 防止从快速输出切换到滞后低通时发生回跳。
+             * 可选功能：退出快速状态时，把二级低通状态同步为当前一级值。
+             *
+             * 开启后可以避免切回稳定通道时输出回到滞后的低通值；
+             * 但这会覆盖低通历史。若 K 在阈值附近反复进出快速模式，
+             * 低通累计可能被多次重置。
              */
             filter->low_pass_scaled =
                 (int64_t)first_stage_value *
                 OPTICAL_COMPOSITE_FIXED_SCALE;
+#else
+            /*
+             * 保留二级低通历史。
+             * optical_composite_lpf_update() 在快速模式期间仍然每次更新，
+             * 所以退出快速模式时直接继续使用已经累计的低通状态。
+             */
+#endif
         }
     }
 

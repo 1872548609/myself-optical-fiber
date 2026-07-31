@@ -640,36 +640,13 @@ uint32_t Optical_ADC_To_Lux(uint32_t adc)
     {
         case IOT_APP_OPTICAL_MODE_MEGA:
         {
-            if (adc <= 90U)
-            {
-                lux = adc * 240U / 90U;
-            }
-            else if (adc <= 250U)
-            {
-                lux = 240U
-                    + (adc - 90U) * 800U / 160U;
-            }
-            else if (adc <= 500U)
-            {
-                lux = 1040U
-                    + (adc - 250U) * 2560U / 250U;
-            }
-            else if (adc <= 715U)
-            {
-                lux = 3600U
-                    + (adc - 500U) * 2940U / 215U;
-            }
-            else
-            {
-                lux = 6540U
-                    + (adc - 715U) * 3459U / 185U;
-            }
-
-            if (lux > 9999U)
-            {
-                lux = 9999U;
-            }
-
+            if (adc <= 90U){lux = adc * 240U / 90U;}
+            else if (adc <= 250U){lux = 240U+ (adc - 90U) * 800U / 160U;}
+            else if (adc <= 500U){lux = 1040U+ (adc - 250U) * 2560U / 250U;}
+            else if (adc <= 715U){lux = 3600U+ (adc - 500U) * 2940U / 215U;}
+            else{lux = 6540U+ (adc - 715U) * 3459U / 185U;}
+            
+            if (lux > 9999U){lux = 9999U;}
             break;
         }
 
@@ -767,7 +744,7 @@ static uint8_t  optical_adc_first_stage_deadband_initialized = 0U;
  * 当前 ADC 最终结果死区。
  * 经过 24 周期截尾平均后，再吞掉 ±2 ADC 的细小显示/判断抖动。
  */
-#define OPTICAL_ADC_RESULT_DEADBAND                   4U
+#define OPTICAL_ADC_RESULT_DEADBAND                   1U
 
 typedef struct
 {
@@ -1771,14 +1748,14 @@ IOT_APP_OPTICAL_ADC_INTERRUPT_FUNC()
 //            iot_app_optical_RTT_filteradc_data[iot_app_optical_RTT_filteradc_data_index] = current_data;
 //            iot_app_optical_RTT_filteradc_data_index++;
             
-            SEGGER_RTT_printf(
-                0,
-                "raw:[%u,%u,%u], filter:%lu\r\n",
-                (unsigned int)iot_app_optical_adc_data[0],
-                (unsigned int)iot_app_optical_adc_data[1],
-                (unsigned int)iot_app_optical_adc_data[2],
-                (unsigned long)current_data
-            );
+//            SEGGER_RTT_printf(
+//                0,
+//                "raw:[%u,%u,%u], filter:%lu\r\n",
+//                (unsigned int)iot_app_optical_adc_data[0],
+//                (unsigned int)iot_app_optical_adc_data[1],
+//                (unsigned int)iot_app_optical_adc_data[2],
+//                (unsigned long)current_data
+//            );
 
             /*
              * 2. 当前周期结束，准备下一周期重新收 3 个点。
