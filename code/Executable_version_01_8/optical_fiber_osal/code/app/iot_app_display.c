@@ -82,6 +82,7 @@ uint8_t iot_app_display_stg_disp_flag = 0;                  // disp总标志
 
 uint8_t iot_app_display_stg_fun_dtec_flag = 0;              // 区域检测模式标志
 
+static uint8_t iot_app_display_sta_failed_show_tick = 0U;
 /**************************************************************************************************
  * 
  *                                         饱和消除相关START
@@ -823,6 +824,26 @@ void iot_app_menu_item_normal_cb_hold_key(void *item, uint8_t keys, uint16_t *ho
     
 }
 
+void iot_app_display_sta_failed_show(void)
+{
+    /* 防止主页光强和阈值刷新覆盖失败文字。 */
+    iot_app_data_display_lux_value_flag = 0U;
+    iot_app_data_display_threshold_value_flag = 0U;
+
+    /* 失败提示期间暂时屏蔽其他普通按键功能。 */
+    iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_STA_FAILED;
+
+    iot_app_display_sta_failed_show_tick =
+        IOT_APP_DISPLAY_STA_FAILED_SHOW_TICK;
+
+    iot_app_display_event_function_state =
+        IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_STA_FAILED;
+
+    /* 8位数码管正好显示“STA FAIL”。 */
+    hal_nixietube_string("STA FAIL");
+
+    IOT_APP_DISPLAY_EVENT_FUNCTION_PERIOD_START();
+}
 // 阈值快速变化相关设置
 uint8_t iot_app_display_function_threshold_value(uint8_t cur_keys, uint8_t click_keys, uint8_t hold_keys, uint8_t release_keys, uint32_t poll_time_milliseconds)
 {
@@ -2485,6 +2506,35 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
             }
         }
 
+        if (iot_app_display_event_function_state == IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_STA_FAILED)
+        {
+            iot_app_data_display_lux_value_flag = 0U;
+            iot_app_data_display_threshold_value_flag = 0U;
+
+            if (iot_app_display_sta_failed_show_tick > 0U)
+            {
+                iot_app_display_sta_failed_show_tick--;
+                hal_nixietube_string("STA FAIL");
+            }
+            else
+            {
+                IOT_APP_DISPLAY_EVENT_FUNCTION_STOP();
+
+                iot_app_display_event_function_state =
+                    IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_NORMAL;
+                iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_NORMAL;
+
+                iot_app_data_display_lux_value_flag = 1U;
+                iot_app_data_display_threshold_value_flag = 1U;
+
+                /* 立即恢复主页，避免等待两个刷新定时器各自到期。 */
+                hal_nixietube_digit_left(
+                    iot_app_data_optical_lux_threshold_value);
+                hal_nixietube_digit_right(
+                    iot_app_data_optical_current_lux);
+            }
+        }
+        
         return (events ^ IOT_APP_DISPLAY_EVENT_FUNCTION_EVT);
     }
 

@@ -52,7 +52,6 @@ extern void     iot_app_optical_sta_target_set_enable(bool enable);
  */
 extern void     iot_app_optical_sta_function_enable(bool enable);
 extern bool     iot_app_optical_sta_function_is_enabled(void);
-extern void     iot_app_optical_sta_target_set_enable(bool enable);
 
 /*
  * 当前模式的 STA 单点映射失效。

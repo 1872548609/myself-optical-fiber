@@ -338,7 +338,7 @@ uint32_t iot_app_optical_peak_reduction_lux = 0;            // 记录最终锁�
  * 放宽旧版 50%~200% 限制，避免 STA 无法把参考点拉到目标值。
  */
 #define IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MIN            1UL
-#define IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MAX        65535UL
+#define IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MAX        60000UL
 
 #define IOT_APP_OPTICAL_PEAK_HISTORY_NV_MAGIC        0xA5UL
 #define IOT_APP_OPTICAL_PEAK_HISTORY_NV_MAGIC_SHIFT  24U
@@ -370,6 +370,30 @@ static uint16_t optical_apply_peak_gain(uint16_t lux);
 
 #define IOT_APP_OPTICAL_STA_ANCHOR_DEADBAND_MEGA      4U
 #define IOT_APP_OPTICAL_STA_ANCHOR_DEADBAND_OTHER     3U
+
+/*
+ * STA参考光强有效范围。
+ *
+ * 这些限制检查的是“ATT搜索结束并稳定后的原始光强”，
+ * 不是限制用户在菜单中输入的STA目标值。
+ *
+ * 每个模式的映射量程不同，因此分别设置约10%～90%的可信区间：
+ *   MEGA : 0～9999  -> 有效区间 1000～9000（边界不允许）
+ *   SUPER: 0～8000  -> 有效区间  800～7200（边界不允许）
+ *   FINE : 0～4000  -> 有效区间  400～3600（边界不允许）
+ *   HSP  : 0～4000  -> 有效区间  400～3600（边界不允许）
+ */
+#define IOT_APP_OPTICAL_STA_REFERENCE_LUX_MIN_MEGA     1000U
+#define IOT_APP_OPTICAL_STA_REFERENCE_LUX_MAX_MEGA     9000U
+#define IOT_APP_OPTICAL_STA_REFERENCE_LUX_MIN_SUPER     800U
+#define IOT_APP_OPTICAL_STA_REFERENCE_LUX_MAX_SUPER    7200U
+#define IOT_APP_OPTICAL_STA_REFERENCE_LUX_MIN_FINE      400U
+#define IOT_APP_OPTICAL_STA_REFERENCE_LUX_MAX_FINE     3600U
+#define IOT_APP_OPTICAL_STA_REFERENCE_LUX_MIN_HSP       400U
+#define IOT_APP_OPTICAL_STA_REFERENCE_LUX_MAX_HSP      3600U
+
+/* 10000=1倍；60000=6倍。uint16_t 可以安全保存。 */
+#define IOT_APP_OPTICAL_STA_GAIN_PERCENT_MAX           60000UL
 
 /*
  * STA 总开关使用独立 NV 项，不扩大原 data[0]~data[19]，
@@ -415,6 +439,7 @@ static uint16_t iot_app_optical_raw_trigger_lux = 0U;
 
 /* 前向声明。 */
 static void iot_app_optical_peak_cancel(void);
+static void iot_app_optical_sta_finish_failed(void);
 static int8_t iot_app_optical_peak_limit_att(int16_t att);
 static void iot_app_optical_sta_nv_store(void);
 static void iot_app_optical_sta_nv_restore(void);
@@ -905,7 +930,8 @@ static void iot_app_optical_sta_nv_restore(void)
             (reference_adc > 4095U) ||
             (target_lux > 9999U) ||
             ((gain_percent_x100 != 0U) &&
-             (gain_percent_x100 < IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MIN)))
+             ((gain_percent_x100 < IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MIN) ||
+              (gain_percent_x100 > IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MAX))))
         {
             memset((uint8_t *)&iot_app_optical_sta_mode[mode],
                    0,
@@ -3369,9 +3395,15 @@ void iot_app_optical_peak_gain_restore(uint16_t gain_percent_x100)
     {
         iot_app_optical_peak_gain_clear();
     }
-    else
+    else if (gain_percent_x100 <=
+             (uint16_t)IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MAX)
     {
         iot_app_optical_peak_gain_percent_x100 = gain_percent_x100;
+    }
+    else
+    {
+        /* 旧NV或异常数据超过6倍时，按关闭补偿处理。 */
+        iot_app_optical_peak_gain_clear();
     }
 }
 
@@ -3429,8 +3461,10 @@ void iot_app_optical_peak_history_nv_restore(uint32_t packed_history)
         (history_att < IOT_APP_OPTICAL_PEAK_ATT_MIN) ||
         (history_att > IOT_APP_OPTICAL_PEAK_ATT_MAX) ||
         ((history_gain_percent_x100 != 0U) &&
-         (history_gain_percent_x100 <
-          IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MIN)))
+         ((history_gain_percent_x100 <
+           IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MIN) ||
+          (history_gain_percent_x100 >
+           IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_MAX))))
     {
         iot_app_optical_peak_ctrl.pre_att = 0;
         iot_app_optical_peak_ctrl.pre_gain_percent_x100 = 0U;
@@ -3637,6 +3671,50 @@ static int8_t iot_app_optical_peak_limit_att(int16_t att)
     return (int8_t)att;
 }
 
+
+/*
+ * 获取指定模式STA参考光强的可信范围。
+ *
+ * 调用处使用 <=min 或 >=max 判失败，所以上下边界本身不允许。
+ */
+static uint8_t iot_app_optical_sta_get_reference_lux_range(
+    uint8_t mode,
+    uint16_t *min_lux,
+    uint16_t *max_lux)
+{
+    if ((min_lux == NULL) || (max_lux == NULL))
+    {
+        return 0U;
+    }
+
+    switch (mode)
+    {
+    case IOT_APP_OPTICAL_MODE_MEGA:
+        *min_lux = IOT_APP_OPTICAL_STA_REFERENCE_LUX_MIN_MEGA;
+        *max_lux = IOT_APP_OPTICAL_STA_REFERENCE_LUX_MAX_MEGA;
+        return 1U;
+
+    case IOT_APP_OPTICAL_MODE_SUPER:
+        *min_lux = IOT_APP_OPTICAL_STA_REFERENCE_LUX_MIN_SUPER;
+        *max_lux = IOT_APP_OPTICAL_STA_REFERENCE_LUX_MAX_SUPER;
+        return 1U;
+
+    case IOT_APP_OPTICAL_MODE_FINE:
+        *min_lux = IOT_APP_OPTICAL_STA_REFERENCE_LUX_MIN_FINE;
+        *max_lux = IOT_APP_OPTICAL_STA_REFERENCE_LUX_MAX_FINE;
+        return 1U;
+
+    case IOT_APP_OPTICAL_MODE_HIGH_SPEED:
+        *min_lux = IOT_APP_OPTICAL_STA_REFERENCE_LUX_MIN_HSP;
+        *max_lux = IOT_APP_OPTICAL_STA_REFERENCE_LUX_MAX_HSP;
+        return 1U;
+
+    default:
+        *min_lux = 0U;
+        *max_lux = 0U;
+        return 0U;
+    }
+}
 
 /*
  * 快速光强容差。
@@ -3895,10 +3973,35 @@ static void iot_app_optical_peak_update_best(uint16_t fast_lux)
 
 
 /*
- * 完成饱和消除。
+ * STA 本次设定失败的统一退出入口。
  *
- * 不恢复进入前 ATT。
- * 始终锁定 best_att
+ * 失败时必须做到：
+ * 1. 恢复进入 STA 前的 ATT 和旧软件比例；
+ * 2. 不覆盖原来已经保存的 STA 单点记录；
+ * 3. 停止公共 ATT 调节事件并复位状态机；
+ * 4. 通知显示层显示“STA FAIL”。
+ */
+static void iot_app_optical_sta_finish_failed(void)
+{
+    iot_app_optical_peak_restore_history();
+
+    iot_app_optical_peak_ctrl.running = 0U;
+    iot_app_optical_peak_ctrl.state = IOT_APP_OPTICAL_PEAK_STATE_IDLE;
+    iot_app_optical_peak_ctrl.source = IOT_APP_OPTICAL_ADJUST_SOURCE_NONE;
+
+    iot_app_data_peak_reduction_finish_flag = 0U;
+    IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();
+
+#ifdef _IOT_APP_DISPLAY_H
+    iot_app_display_sta_failed_show();
+#endif
+}
+
+/*
+ * 完成饱和消除或 STA。
+ *
+ * 饱和消除：锁定 best_att；
+ * STA：只有参考光强及软件增益均合法时才保存新记录。
  */
 static void iot_app_optical_peak_finish(void)
 {
@@ -3908,6 +4011,10 @@ static void iot_app_optical_peak_finish(void)
     uint16_t finish_lux;
     uint16_t finish_adc;
     uint16_t requested_lux;
+    uint32_t gain_percent_x100;
+    uint16_t sta_reference_lux_min = 0U;
+    uint16_t sta_reference_lux_max = 0U;
+    uint8_t sta_reference_range_valid = 0U;
 
     source = iot_app_optical_peak_ctrl.source;
     mode = iot_app_optical_peak_ctrl.mode;
@@ -3945,33 +4052,52 @@ static void iot_app_optical_peak_finish(void)
          * 没有找到有效参考点时，不允许用 0 或饱和数据覆盖旧 STA。
          * 恢复进入 STA 前的 ATT/比例，并保留原来已保存的标定记录。
          */
+        /*
+         * 根据本次STA所属模式取得独立的参考光强可信范围。
+         * SUPER/FINE/HSP量程更小，不能沿用MEGA的1000～9000。
+         */
+        sta_reference_range_valid =
+            iot_app_optical_sta_get_reference_lux_range(
+                mode,
+                &sta_reference_lux_min,
+                &sta_reference_lux_max);
+
         if ((!iot_app_optical_sta_function.enabled) ||
             (!iot_app_optical_peak_ctrl.best_valid) ||
-            (finish_lux == 0U) ||
+            (!sta_reference_range_valid) ||
             (finish_adc == 0U) ||
+            (finish_lux <= sta_reference_lux_min) ||
+            (finish_lux >= sta_reference_lux_max) ||
             (finish_lux >= iot_app_optical_peak_ctrl.saturation_lux))
         {
-            iot_app_optical_peak_restore_history();
-
-            iot_app_optical_peak_ctrl.running = 0U;
-            iot_app_optical_peak_ctrl.state =
-                IOT_APP_OPTICAL_PEAK_STATE_IDLE;
-            iot_app_optical_peak_ctrl.source =
-                IOT_APP_OPTICAL_ADJUST_SOURCE_NONE;
-
-            iot_app_data_peak_reduction_finish_flag = 0U;
-            IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();
+            iot_app_optical_sta_finish_failed();
             return;
         }
 
         /*
-         * STA 无论 ATT 是否刚好落入容差，都建立一次单点映射。
-         * requested_lux 才是用户最终要看到的值；target_lux 只是硬件搜索目标。
+         * requested_lux 是用户最终希望显示的 STA 目标；
+         * finish_lux 是最终 ATT 稳定后得到的原始参考光强。
          */
         requested_lux = iot_app_optical_peak_ctrl.requested_lux;
         if (requested_lux > 9999U)
         {
             requested_lux = 9999U;
+        }
+
+        /*
+         * 先使用 32 位计算比例，再判断是否具有补偿意义。
+         * 10000=1倍，60000=6倍；超过6倍则本次STA失败。
+         */
+        gain_percent_x100 =
+            (((uint32_t)requested_lux *
+              IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_SCALE) +
+             ((uint32_t)finish_lux / 2UL)) /
+            (uint32_t)finish_lux;
+
+        if (gain_percent_x100 > IOT_APP_OPTICAL_STA_GAIN_PERCENT_MAX)
+        {
+            iot_app_optical_sta_finish_failed();
+            return;
         }
 
         iot_app_optical_peak_gain_build(requested_lux, finish_lux);

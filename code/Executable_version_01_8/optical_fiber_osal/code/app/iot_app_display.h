@@ -32,6 +32,9 @@ extern "C"
 #define IOT_APP_DISPLAY_EVENT_SET_VALUE_SET_THRESHOLD                   2       // 阈值设置
 #define IOT_APP_DISPLAY_EVENT_SET_VALUE_SET_AREA_LIMIT_VALUE            3       // 区域检测限值设置
 
+ /* 500ms一次，共4次，显示约2秒。 */
+#define IOT_APP_DISPLAY_STA_FAILED_SHOW_TICK  4U
+#define IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_STA_FAILED               10
 
 /*************************************************-*************************************************
 *                                             CONSTANTS
@@ -155,7 +158,7 @@ extern void iot_app_menu_item_sta_function_cb_enter(void *item);
 extern void iot_app_menu_item_sta_function_cb_exit(void *item);
 extern void iot_app_menu_item_sta_function_cb_click_key(void *item,
                                                          uint8 keys);
-
+extern void iot_app_display_sta_failed_show(void);
 /*************************************************-*************************************************
 *                                                END
 **************************************************-*****************^******************************/

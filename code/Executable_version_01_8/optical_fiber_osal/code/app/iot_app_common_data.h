@@ -39,6 +39,7 @@ extern "C"
 #define IOT_APP_DATA_SYSTEM_STATE_SET_AUTO                          6
 #define IOT_APP_DATA_SYSTEM_STATE_PEAK_REDUCTION                    7
 #define IOT_APP_DATA_SYSTEM_STATE_DETECTION_MODE                    8
+#define IOT_APP_DATA_SYSTEM_STATE_STA_FAILED                           9
 
 #define IOT_APP_DATA_OPTICAL_LUX_THRESHOLD_MAX_VALUE                9999
 
