@@ -48,6 +48,7 @@ extern void     iot_app_optical_sta_target_set_enable(bool enable);
 /* STA动画超时接口：动画结束仍在运行时调用。 */
 extern bool     iot_app_optical_sta_is_running(void);
 extern void     iot_app_optical_sta_timeout(void);
+extern bool     iot_app_optical_sta_animation_finish_validate(void);
 
 /*
  * STA 功能总开关：

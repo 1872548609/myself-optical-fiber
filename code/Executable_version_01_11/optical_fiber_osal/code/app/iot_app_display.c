@@ -50,7 +50,7 @@ uint8_t iot_app_display_reset_return_count = 0;
 uint8_t iot_app_display_key_count = 0;
 
 const char iot_app_display_boot_animation_string[] = "        88888888";        // 开机文字
-const char iot_app_display_version_number_string[] = "8888T036";                // 版本号
+const char iot_app_display_version_number_string[] = "8888T037";                // 版本号
 
 uint8_t iot_app_display_set_default_flag = 0; // 是否恢复出厂设置 0 否 1 是
 
@@ -115,6 +115,16 @@ uint8_t iot_app_display_stg_fun_dtec_flag = 0;              // 区域检测模�
  * 
  **************************************************************************************************/
 char iot_app_display_peak_reduction_string[] = "        ,,,,,,,,||||||||";      //== 动画帧
+
+/*
+ * STA专用同款滑动动画。
+ *
+ * 原饱和消除字符串前8字节全部为空格，STA启动后的第0帧不可见。
+ * 这里将动画整体提前一位，并在尾部补一个“|”，仍保持24字符、17个窗口，
+ * 使第0帧就是“       ,”，按下PRESET后立即能看到动画已经启动。
+ */
+static const char iot_app_display_sta_animation_string[] =
+    "       ,,,,,,,,|||||||||";
 /**************************************************************************************************
  * 
  *                                         饱和消除相关END
@@ -148,6 +158,12 @@ static void iot_app_display_sta_restore_home(void)
 {
     IOT_APP_DISPLAY_EVENT_FUNCTION_STOP();
 
+    /* 恢复主页前彻底退出区域闪烁模式，避免主页数据写入后仍被熄灭。 */
+    IOT_APP_DISPLAY_EVENT_NIXIETUBE_FLASH_STOP();
+    hal_nixietube_mode_set(HAL_NIXIETUBE_DISPLAY_FLASH_TYPE_NONE);
+    hal_nixietube_set_left_area_flash_enable(true);
+    hal_nixietube_set_right_area_flash_enable(true);
+
     iot_app_display_event_function_state =
         IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_NORMAL;
     iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_NORMAL;
@@ -167,6 +183,15 @@ void iot_app_display_sta_running_show(void)
 {
     iot_app_display_sta_animation_reset();
 
+    /*
+     * 防止菜单残留的左右区域闪烁继续控制数码管，
+     * 否则动画缓冲区已经写入，但扫描层仍可能把区域熄灭。
+     */
+    IOT_APP_DISPLAY_EVENT_NIXIETUBE_FLASH_STOP();
+    hal_nixietube_mode_set(HAL_NIXIETUBE_DISPLAY_FLASH_TYPE_NONE);
+    hal_nixietube_set_left_area_flash_enable(true);
+    hal_nixietube_set_right_area_flash_enable(true);
+
     iot_app_data_display_lux_value_flag = 0U;
     iot_app_data_display_threshold_value_flag = 0U;
     iot_app_data_system_state = IOT_APP_DATA_SYSTEM_STATE_STA_RUNNING;
@@ -174,7 +199,16 @@ void iot_app_display_sta_running_show(void)
     iot_app_display_event_function_state =
         IOT_APP_DISPLAY_EVENT_FUNCTION_STATE_STA_RUNNING;
 
-    hal_nixietube_string("        ");
+    /*
+     * 立即显示第一个可见帧，不再先清成8个空格。
+     * animation_count保持0，第一次500ms事件会重复第0帧，
+     * 因此原来的17帧+6次闪烁超时时长不变。
+     */
+    memcpy(iot_app_display_sta_animation_last_frame,
+           &iot_app_display_sta_animation_string[0],
+           sizeof(iot_app_display_sta_animation_last_frame));
+    hal_nixietube_string(iot_app_display_sta_animation_last_frame);
+
     IOT_APP_DISPLAY_EVENT_FUNCTION_PERIOD_START();
 }
 
@@ -2599,7 +2633,7 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
             {
                 /* 与饱和消除使用完全相同的17帧移动动画。 */
                 memcpy(iot_app_display_sta_animation_last_frame,
-                       &iot_app_display_peak_reduction_string[
+                       &iot_app_display_sta_animation_string[
                            iot_app_display_sta_animation_count],
                        sizeof(iot_app_display_sta_animation_last_frame));
 
@@ -2621,11 +2655,13 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
                      * 正常完成存在极小竞态时，只恢复主页，不误报失败。
                      */
         #ifdef _IOT_APP_OPTICAL_H
-                    if (iot_app_optical_sta_is_running())
-                    {
-                        iot_app_optical_sta_timeout();
-                    }
-                    else
+                    /*
+                     * 动画结束时统一做最后提交检查：
+                     * 1. STA仍在运行 -> 超时失败；
+                     * 2. 实际显示光强 != STA目标 -> 失败；
+                     * 3. 只有显示值精确等于目标值才正式保存并恢复主页。
+                     */
+                    if (iot_app_optical_sta_animation_finish_validate())
                     {
                         iot_app_display_sta_running_finish();
                     }

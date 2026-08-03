@@ -433,11 +433,29 @@ typedef struct
     int8_t  baseline_att[IOT_APP_OPTICAL_MODE_MAX];
 } iot_app_optical_sta_function_t;
 
+/*
+ * STA算法完成后先进入“待动画结束确认”，暂不覆盖原标定记录。
+ * 动画结束时只有实际显示光强仍等于目标值，才正式写入NV。
+ */
+typedef struct
+{
+    uint8_t  valid;
+    uint8_t  mode;
+    int8_t   reference_att;
+    uint16_t reference_adc;
+    uint16_t target_lux;
+    uint16_t gain_percent_x100;
+    uint16_t finish_lux;
+} iot_app_optical_sta_pending_t;
+
 static iot_app_optical_sta_mode_t
     iot_app_optical_sta_mode[IOT_APP_OPTICAL_MODE_MAX];
 
 /* STA 总开关及各模式“开启前 ATT”备份。 */
 static iot_app_optical_sta_function_t iot_app_optical_sta_function;
+
+/* 尚未通过动画结束实际显示值检查的新STA候选记录。 */
+static iot_app_optical_sta_pending_t iot_app_optical_sta_pending;
 
 /* 当前未经过 STA 比例的快速光强，闭环搜索始终读取它。 */
 static uint16_t iot_app_optical_raw_trigger_lux = 0U;
@@ -445,6 +463,7 @@ static uint16_t iot_app_optical_raw_trigger_lux = 0U;
 /* 前向声明。 */
 static void iot_app_optical_peak_cancel(void);
 static void iot_app_optical_sta_finish_failed(void);
+static void iot_app_optical_sta_pending_clear(void);
 static int8_t iot_app_optical_peak_limit_att(int16_t att);
 static void iot_app_optical_sta_nv_store(void);
 static void iot_app_optical_sta_nv_restore(void);
@@ -701,14 +720,16 @@ static void iot_app_optical_sta_function_restore_now(void)
      * 这样下次按 PRESET 一定从 IDLE、空采样、空夹逼点重新开始。
      */
 #ifdef _IOT_APP_DISPLAY_H
-    if ((iot_app_optical_peak_ctrl.running) &&
-        (iot_app_optical_peak_ctrl.source ==
-         IOT_APP_OPTICAL_ADJUST_SOURCE_STA))
+    if (((iot_app_optical_peak_ctrl.running) &&
+         (iot_app_optical_peak_ctrl.source ==
+          IOT_APP_OPTICAL_ADJUST_SOURCE_STA)) ||
+        iot_app_optical_sta_pending.valid)
     {
         iot_app_display_sta_running_finish();
     }
 #endif
 
+    iot_app_optical_sta_pending_clear();
     IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();
     memset((uint8_t *)&iot_app_optical_peak_ctrl,
            0,
@@ -839,9 +860,10 @@ void iot_app_optical_sta_function_enable(bool enable)
     iot_app_optical_peak_gain_restore(0U);
 
     /* 只取消 STA，不破坏正在执行的饱和消除。 */
-    if ((iot_app_optical_peak_ctrl.running) &&
-        (iot_app_optical_peak_ctrl.source ==
-         IOT_APP_OPTICAL_ADJUST_SOURCE_STA))
+    if (((iot_app_optical_peak_ctrl.running) &&
+         (iot_app_optical_peak_ctrl.source ==
+          IOT_APP_OPTICAL_ADJUST_SOURCE_STA)) ||
+        iot_app_optical_sta_pending.valid)
     {
         iot_app_optical_peak_cancel();
     }
@@ -859,6 +881,13 @@ void iot_app_optical_sta_function_enable(bool enable)
     }
 
     iot_app_optical_sta_function_restore_now();
+}
+
+static void iot_app_optical_sta_pending_clear(void)
+{
+    memset((uint8_t *)&iot_app_optical_sta_pending,
+           0,
+           sizeof(iot_app_optical_sta_pending));
 }
 
 static void iot_app_optical_sta_nv_store(void)
@@ -987,6 +1016,7 @@ static void iot_app_optical_sta_clear_all(void)
            0,
            sizeof(iot_app_optical_sta_mode));
 
+    iot_app_optical_sta_pending_clear();
     iot_app_optical_peak_gain_restore(0U);
     iot_app_optical_sta_nv_store();
 }
@@ -1070,11 +1100,11 @@ static uint16_t iot_app_optical_sta_anchor_apply(uint8_t mode,
 {
     uint16_t deadband;
     uint16_t reference_adc;
+    uint16_t target_lux;
     uint16_t diff;
 
     if ((mode >= IOT_APP_OPTICAL_MODE_MAX) ||
         (!iot_app_optical_sta_function.enabled) ||
-        (!iot_app_optical_sta_mode[mode].valid) ||
         (iot_app_data_peak_reduction_flag) ||
         (iot_app_optical_peak_ctrl.running))
     {
@@ -1085,7 +1115,28 @@ static uint16_t iot_app_optical_sta_anchor_apply(uint8_t mode,
         IOT_APP_OPTICAL_STA_ANCHOR_DEADBAND_MEGA :
         IOT_APP_OPTICAL_STA_ANCHOR_DEADBAND_OTHER;
 
-    reference_adc = iot_app_optical_sta_mode[mode].reference_adc;
+    /*
+     * 新STA候选已经完成算法、但动画尚未结束时，
+     * 先用候选参考点模拟最终显示效果。
+     * 这样动画结束检查到的就是正式保存后会显示的实际光强。
+     */
+    if (iot_app_optical_sta_pending.valid &&
+        (iot_app_optical_sta_pending.mode == mode))
+    {
+        reference_adc = iot_app_optical_sta_pending.reference_adc;
+        target_lux = iot_app_optical_sta_pending.target_lux;
+    }
+    else
+    {
+        if (!iot_app_optical_sta_mode[mode].valid)
+        {
+            return mapped_lux;
+        }
+
+        reference_adc = iot_app_optical_sta_mode[mode].reference_adc;
+        target_lux = iot_app_optical_sta_mode[mode].target_lux;
+    }
+
     diff = (adc >= reference_adc) ?
         (uint16_t)(adc - reference_adc) :
         (uint16_t)(reference_adc - adc);
@@ -1096,7 +1147,7 @@ static uint16_t iot_app_optical_sta_anchor_apply(uint8_t mode,
      */
     if (diff <= deadband)
     {
-        return iot_app_optical_sta_mode[mode].target_lux;
+        return target_lux;
     }
 
     return mapped_lux;
@@ -2950,8 +3001,10 @@ void iot_app_optical_set_mode(uint8_t auto_next, uint8_t mode)
     }
 
     /* 模式改变前先按来源取消未完成的调整。 */
-    if ((iot_app_optical_peak_ctrl.running) &&
-        (iot_app_optical_peak_ctrl.mode != mode))
+    if ((((iot_app_optical_peak_ctrl.running) &&
+          (iot_app_optical_peak_ctrl.mode != mode))) ||
+        (iot_app_optical_sta_pending.valid &&
+         (iot_app_optical_sta_pending.mode != mode)))
     {
         iot_app_optical_peak_cancel();
     }
@@ -3637,33 +3690,58 @@ static void iot_app_optical_peak_gain_build(uint16_t target_lux,
 static uint16_t optical_apply_peak_gain(uint16_t lux)
 {
     uint8_t mode;
+    uint16_t target_lux;
+    uint16_t gain_percent_x100;
     uint32_t corrected_lux;
 
     mode = iot_app_data_optical_current_mode;
 
     if ((mode >= IOT_APP_OPTICAL_MODE_MAX) ||
         (!iot_app_optical_sta_function.enabled) ||
-        (!iot_app_optical_sta_mode[mode].valid) ||
         (iot_app_data_peak_reduction_flag) ||
         (iot_app_optical_peak_ctrl.running))
     {
         return lux;
     }
 
+    /*
+     * 动画结束前优先使用尚未落盘的候选比例；
+     * 没有候选时才使用当前模式已经保存的STA记录。
+     */
+    if (iot_app_optical_sta_pending.valid &&
+        (iot_app_optical_sta_pending.mode == mode))
+    {
+        target_lux = iot_app_optical_sta_pending.target_lux;
+        gain_percent_x100 =
+            iot_app_optical_sta_pending.gain_percent_x100;
+    }
+    else
+    {
+        if (!iot_app_optical_sta_mode[mode].valid)
+        {
+            return lux;
+        }
+
+        target_lux = iot_app_optical_sta_mode[mode].target_lux;
+        gain_percent_x100 =
+            iot_app_optical_sta_mode[mode].gain_percent_x100;
+    }
+
     /* STA 目标为 0 时，整条映射按 0 输出。 */
-    if (iot_app_optical_sta_mode[mode].target_lux == 0U)
+    if (target_lux == 0U)
     {
         return 0U;
     }
 
-    if (iot_app_optical_peak_gain_percent_x100 == 0U)
+    /* 0表示1倍原始映射。 */
+    if (gain_percent_x100 == 0U)
     {
         return lux;
     }
 
     corrected_lux =
         (((uint32_t)lux *
-          (uint32_t)iot_app_optical_peak_gain_percent_x100) +
+          (uint32_t)gain_percent_x100) +
          (IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_SCALE / 2U)) /
         IOT_APP_OPTICAL_PEAK_GAIN_PERCENT_SCALE;
 
@@ -3872,35 +3950,35 @@ static uint16_t iot_app_optical_peak_get_target_lux(void)
  * 不是显示滤波；
  * 只在 ATT 调整期间用于抑制单次尖峰。
  */
-static uint16_t iot_app_optical_peak_median3(uint16_t a,
-                                             uint16_t b,
-                                             uint16_t c)
-{
-    uint16_t temp;
+//static uint16_t iot_app_optical_peak_median3(uint16_t a,
+//                                             uint16_t b,
+//                                             uint16_t c)
+//{
+//    uint16_t temp;
 
-    if (a > b)
-    {
-        temp = a;
-        a = b;
-        b = temp;
-    }
+//    if (a > b)
+//    {
+//        temp = a;
+//        a = b;
+//        b = temp;
+//    }
 
-    if (b > c)
-    {
-        temp = b;
-        b = c;
-        c = temp;
-    }
+//    if (b > c)
+//    {
+//        temp = b;
+//        b = c;
+//        c = temp;
+//    }
 
-    if (a > b)
-    {
-        temp = a;
-        a = b;
-        b = temp;
-    }
+//    if (a > b)
+//    {
+//        temp = a;
+//        a = b;
+//        b = temp;
+//    }
 
-    return b;
-}
+//    return b;
+//}
 
 /*
  * 返回三点中值所在的原始采样下标。
@@ -4045,6 +4123,8 @@ static void iot_app_optical_peak_update_best(uint16_t fast_lux,
  */
 static void iot_app_optical_sta_finish_failed(void)
 {
+    /* 候选STA尚未正式保存，失败时直接丢弃。 */
+    iot_app_optical_sta_pending_clear();
     iot_app_optical_peak_restore_history();
 
     iot_app_optical_peak_ctrl.running = 0U;
@@ -4147,20 +4227,22 @@ static void iot_app_optical_sta_commit(uint16_t finish_lux,
 
     iot_app_optical_peak_gain_build(requested_lux, finish_lux);
 
-    iot_app_optical_sta_mode[mode].valid = 1U;
-    iot_app_optical_sta_mode[mode].reference_att = final_att;
-    iot_app_optical_sta_mode[mode].reference_adc = finish_adc;
-    iot_app_optical_sta_mode[mode].target_lux = requested_lux;
-    iot_app_optical_sta_mode[mode].gain_percent_x100 =
+    /*
+     * 这里只建立候选记录并让候选比例/锚点先实际运行，
+     * 不覆盖原STA记录，也不写NV。
+     * 动画结束时确认实际显示值仍等于目标值后才正式提交。
+     */
+    iot_app_optical_sta_pending_clear();
+    iot_app_optical_sta_pending.mode = mode;
+    iot_app_optical_sta_pending.reference_att = final_att;
+    iot_app_optical_sta_pending.reference_adc = finish_adc;
+    iot_app_optical_sta_pending.target_lux = requested_lux;
+    iot_app_optical_sta_pending.gain_percent_x100 =
         iot_app_optical_peak_gain_get();
+    iot_app_optical_sta_pending.finish_lux = finish_lux;
+    iot_app_optical_sta_pending.valid = 1U;
 
-    iot_app_optical_sta_nv_store();
-
-    /* 成功后不允许失败/取消路径再恢复旧ATT和旧比例。 */
-    iot_app_optical_peak_ctrl.history_valid = 0U;
-    iot_app_optical_peak_ctrl.history_persist_enable = 0U;
-
-    /* 当前帧先同步目标；后续由新鲜 reference_adc 锚定。 */
+    /* 当前帧先同步目标；后续ADC刷新会验证候选映射的真实结果。 */
     iot_app_optical_trigger_lux = requested_lux;
     iot_app_data_optical_current_lux = requested_lux;
     iot_app_data_peak_reduction_finish_flag = 0U;
@@ -4168,15 +4250,40 @@ static void iot_app_optical_sta_commit(uint16_t finish_lux,
 
     iot_app_optical_peak_ctrl.running = 0U;
     iot_app_optical_peak_ctrl.state = IOT_APP_OPTICAL_PEAK_STATE_IDLE;
-    iot_app_optical_peak_ctrl.source = IOT_APP_OPTICAL_ADJUST_SOURCE_NONE;
-
-    IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();
-    iot_app_data_flash_store();
 
     /*
-     * 不在这里停止STA动画。
-     * 动画播放到末尾时看到 sta_is_running()==false，再恢复主页。
+     * source继续保留STA，直到动画结束正式成功或失败，
+     * 这样模式切换/关闭总开关仍能识别并回退本次候选。
      */
+    iot_app_optical_peak_ctrl.source = IOT_APP_OPTICAL_ADJUST_SOURCE_STA;
+
+    IOT_APP_OPTICAL_EVENT_PEAK_REDUCTION_ADJUST_STOP();
+
+    /*
+     * STA算法已经完成，立即执行最终显示值校验。
+     *
+     * 校验成功：
+     *   1. 正式保存本次STA；
+     *   2. 立即关闭动画；
+     *   3. 恢复主页显示。
+     *
+     * 校验失败：
+     *   iot_app_optical_sta_animation_finish_validate()
+     *   内部会恢复旧ATT、旧比例并显示 STA FAIL。
+     */
+    #ifdef _IOT_APP_DISPLAY_H
+    if (iot_app_optical_sta_animation_finish_validate())
+    {
+        /*
+         * V9中的 running_finish() 带动画结束许可锁，
+         * 这里直接使用现有 abort() 关闭显示动画。
+         * 它只负责停止动画并恢复主页，不会修改STA结果。
+         */
+        iot_app_display_sta_running_finish();
+    }
+    #else
+    (void)iot_app_optical_sta_animation_finish_validate();
+    #endif
 }
 
 
@@ -4285,13 +4392,17 @@ static void iot_app_optical_peak_finish(void)
 static void iot_app_optical_peak_cancel(void)
 {
     uint8_t source;
+    uint8_t sta_cancel;
 
     source = iot_app_optical_peak_ctrl.source;
+    sta_cancel = (uint8_t)(((source == IOT_APP_OPTICAL_ADJUST_SOURCE_STA) ||
+                            iot_app_optical_sta_pending.valid) ? 1U : 0U);
 
     /*
-     * 取消、异常退出或模式切换：恢复进入前完整 ATT 和 STA 比例。
-     * 不再把搜索中途的 best_att 当成最终结果。
+     * 取消、异常退出或模式切换：丢弃未提交候选，
+     * 恢复进入前完整 ATT 和 STA 比例。
      */
+    iot_app_optical_sta_pending_clear();
     iot_app_optical_peak_restore_history();
 
     iot_app_optical_peak_ctrl.running = 0U;
@@ -4304,7 +4415,7 @@ static void iot_app_optical_peak_cancel(void)
         iot_app_data_peak_reduction_finish_flag = 0U;
     }
 #ifdef _IOT_APP_DISPLAY_H
-    else if (source == IOT_APP_OPTICAL_ADJUST_SOURCE_STA)
+    else if (sta_cancel)
     {
         /* 模式切换、总开关关闭等取消路径必须同步关闭STA动画。 */
         iot_app_display_sta_running_finish();
@@ -4928,8 +5039,9 @@ void iot_app_optical_peak_reduction_enable(bool enable)
         return;
     }
 
-    /* 其他调整正在运行时先按其自身规则取消。 */
-    if (iot_app_optical_peak_ctrl.running)
+    /* 其他调整或STA候选确认正在占用ATT时，先按其自身规则取消。 */
+    if (iot_app_optical_peak_ctrl.running ||
+        iot_app_optical_sta_pending.valid)
     {
         iot_app_optical_peak_cancel();
     }
@@ -5017,6 +5129,70 @@ void iot_app_optical_sta_timeout(void)
 }
 
 /*
+ * STA动画结束时的最终提交检查。
+ *
+ * 返回true：实际显示光强等于目标值，候选STA已正式保存；
+ * 返回false：仍在运行导致超时，或实际显示值不等于目标值，
+ *             已恢复旧ATT/旧比例并进入“STA FAIL”提示。
+ */
+bool iot_app_optical_sta_animation_finish_validate(void)
+{
+    uint8_t mode;
+
+    /* 动画结束时算法仍未完成，直接按超时失败处理。 */
+    if (iot_app_optical_sta_is_running())
+    {
+        iot_app_optical_sta_finish_failed();
+        return false;
+    }
+
+    /* 没有候选记录，说明已被取消；显示层只需恢复主页。 */
+    if (!iot_app_optical_sta_pending.valid)
+    {
+        return true;
+    }
+
+    mode = iot_app_optical_sta_pending.mode;
+
+    /*
+     * 小改动的核心：动画结束这一刻，真正用于数码管显示的光强
+     * 必须与本轮STA目标完全相等，不再只看算法内部反算结果。
+     */
+    if ((!iot_app_optical_sta_function.enabled) ||
+        (mode >= IOT_APP_OPTICAL_MODE_MAX) ||
+        (iot_app_data_optical_current_mode != mode) ||
+        (iot_app_data_optical_current_lux !=
+         iot_app_optical_sta_pending.target_lux))
+    {
+        iot_app_optical_sta_finish_failed();
+        return false;
+    }
+
+    /* 实际显示值通过后，才覆盖当前模式旧STA并写入NV。 */
+    iot_app_optical_sta_mode[mode].valid = 1U;
+    iot_app_optical_sta_mode[mode].reference_att =
+        iot_app_optical_sta_pending.reference_att;
+    iot_app_optical_sta_mode[mode].reference_adc =
+        iot_app_optical_sta_pending.reference_adc;
+    iot_app_optical_sta_mode[mode].target_lux =
+        iot_app_optical_sta_pending.target_lux;
+    iot_app_optical_sta_mode[mode].gain_percent_x100 =
+        iot_app_optical_sta_pending.gain_percent_x100;
+
+    iot_app_optical_sta_nv_store();
+
+    /* 正式成功后，失败/取消路径不能再恢复旧ATT和旧比例。 */
+    iot_app_optical_peak_ctrl.history_valid = 0U;
+    iot_app_optical_peak_ctrl.history_persist_enable = 0U;
+    iot_app_optical_peak_ctrl.source = IOT_APP_OPTICAL_ADJUST_SOURCE_NONE;
+
+    iot_app_optical_sta_pending_clear();
+    iot_app_data_flash_store();
+
+    return true;
+}
+
+/*
  * 进入退出STA设定目标值
  */
 void iot_app_optical_sta_target_set_enable(bool enable)
@@ -5033,10 +5209,12 @@ void iot_app_optical_sta_target_set_enable(bool enable)
 
     if (!enable)
     {
-        if ((iot_app_optical_peak_ctrl.running) &&
-            (iot_app_optical_peak_ctrl.source ==
-             IOT_APP_OPTICAL_ADJUST_SOURCE_STA))
+        if (((iot_app_optical_peak_ctrl.running) &&
+             (iot_app_optical_peak_ctrl.source ==
+              IOT_APP_OPTICAL_ADJUST_SOURCE_STA)) ||
+            iot_app_optical_sta_pending.valid)
         {
+            iot_app_optical_sta_pending_clear();
             iot_app_optical_peak_restore_history();
         }
 
@@ -5053,7 +5231,8 @@ void iot_app_optical_sta_target_set_enable(bool enable)
         return;
     }
 
-    if (iot_app_optical_peak_ctrl.running)
+    if (iot_app_optical_peak_ctrl.running ||
+        iot_app_optical_sta_pending.valid)
     {
         iot_app_optical_peak_cancel();
     }
@@ -5187,6 +5366,7 @@ void iot_app_optical_poll(void)
         sta_target_backup = (uint16_t)iot_app_data_optical_current_sta;
     }
     else if ((!iot_app_optical_peak_ctrl.running) &&
+             (!iot_app_optical_sta_pending.valid) &&
              (sta_target_backup !=
               (uint16_t)iot_app_data_optical_current_sta))
     {
