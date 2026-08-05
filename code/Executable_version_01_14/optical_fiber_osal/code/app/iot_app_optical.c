@@ -2216,7 +2216,7 @@ static uint16_t optical_adc_other_mode_filter_push(uint16_t current_data)
  * 3. ADC映射上下限不变，仍然保持原来的范围
  **************************************************************************************************/
 
-#define OPTICAL_DISPLAY_ADC_DEADBAND      2U     // ±2 ADC 内认为是抖动，不更新显示
+#define OPTICAL_DISPLAY_ADC_DEADBAND      6U     // ±X ADC 内认为是抖动，不更新显示
 #define OPTICAL_DISPLAY_ADC_FAST_BAND     24U    // ADC大变化时快速跟随
 #define OPTICAL_DISPLAY_ADC_SLOW_DIV      4U     // 小变化时，每次跟随差值的1/4
 

@@ -3915,82 +3915,82 @@ Memory Map of the image
 
     Exec Addr    Load Addr    Size         Type   Attr      Idx    E Section Name        Object
 
-    0x08000000   0x08000000   0x000000bc   Data   RO         7568    RESET               startup_apm32f051.o
-    0x080000bc   0x080000bc   0x00000008   Code   RO         7913  * !!!main             c_p.l(__main.o)
-    0x080000c4   0x080000c4   0x0000003c   Code   RO         8108    !!!scatter          c_p.l(__scatter.o)
-    0x08000100   0x08000100   0x0000001c   Code   RO         8110    !!handler_zi        c_p.l(__scatter_zi.o)
-    0x0800011c   0x0800011c   0x00000002   Code   RO         7889    .ARM.Collect$$_printf_percent$$00000000  c_p.l(_printf_percent.o)
-    0x0800011e   0x0800011e   0x0000000a   Code   RO         7888    .ARM.Collect$$_printf_percent$$00000009  c_p.l(_printf_d.o)
-    0x08000128   0x08000128   0x00000004   Code   RO         7932    .ARM.Collect$$_printf_percent$$00000017  c_p.l(_printf_percent_end.o)
-    0x0800012c   0x0800012c   0x00000002   Code   RO         8026    .ARM.Collect$$libinit$$00000000  c_p.l(libinit.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7936    .ARM.Collect$$libinit$$00000002  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7938    .ARM.Collect$$libinit$$00000004  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7941    .ARM.Collect$$libinit$$0000000A  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7943    .ARM.Collect$$libinit$$0000000C  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7945    .ARM.Collect$$libinit$$0000000E  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7948    .ARM.Collect$$libinit$$00000011  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7950    .ARM.Collect$$libinit$$00000013  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7952    .ARM.Collect$$libinit$$00000015  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7954    .ARM.Collect$$libinit$$00000017  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7956    .ARM.Collect$$libinit$$00000019  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7958    .ARM.Collect$$libinit$$0000001B  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7960    .ARM.Collect$$libinit$$0000001D  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7962    .ARM.Collect$$libinit$$0000001F  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7964    .ARM.Collect$$libinit$$00000021  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7966    .ARM.Collect$$libinit$$00000023  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7968    .ARM.Collect$$libinit$$00000025  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7972    .ARM.Collect$$libinit$$0000002C  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7974    .ARM.Collect$$libinit$$0000002E  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7976    .ARM.Collect$$libinit$$00000030  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000000   Code   RO         7978    .ARM.Collect$$libinit$$00000032  c_p.l(libinit2.o)
-    0x0800012e   0x0800012e   0x00000002   Code   RO         7979    .ARM.Collect$$libinit$$00000033  c_p.l(libinit2.o)
-    0x08000130   0x08000130   0x00000002   Code   RO         8071    .ARM.Collect$$libshutdown$$00000000  c_p.l(libshutdown.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         8087    .ARM.Collect$$libshutdown$$00000002  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         8089    .ARM.Collect$$libshutdown$$00000004  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         8091    .ARM.Collect$$libshutdown$$00000006  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         8094    .ARM.Collect$$libshutdown$$00000009  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         8097    .ARM.Collect$$libshutdown$$0000000C  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         8099    .ARM.Collect$$libshutdown$$0000000E  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000000   Code   RO         8102    .ARM.Collect$$libshutdown$$00000011  c_p.l(libshutdown2.o)
-    0x08000132   0x08000132   0x00000002   Code   RO         8103    .ARM.Collect$$libshutdown$$00000012  c_p.l(libshutdown2.o)
-    0x08000134   0x08000134   0x00000000   Code   RO         7919    .ARM.Collect$$rtentry$$00000000  c_p.l(__rtentry.o)
-    0x08000134   0x08000134   0x00000000   Code   RO         7982    .ARM.Collect$$rtentry$$00000002  c_p.l(__rtentry2.o)
-    0x08000134   0x08000134   0x00000006   Code   RO         7994    .ARM.Collect$$rtentry$$00000004  c_p.l(__rtentry4.o)
-    0x0800013a   0x0800013a   0x00000000   Code   RO         7984    .ARM.Collect$$rtentry$$00000009  c_p.l(__rtentry2.o)
-    0x0800013a   0x0800013a   0x00000004   Code   RO         7985    .ARM.Collect$$rtentry$$0000000A  c_p.l(__rtentry2.o)
-    0x0800013e   0x0800013e   0x00000000   Code   RO         7987    .ARM.Collect$$rtentry$$0000000C  c_p.l(__rtentry2.o)
-    0x0800013e   0x0800013e   0x00000008   Code   RO         7988    .ARM.Collect$$rtentry$$0000000D  c_p.l(__rtentry2.o)
-    0x08000146   0x08000146   0x00000002   Code   RO         8033    .ARM.Collect$$rtexit$$00000000  c_p.l(rtexit.o)
-    0x08000148   0x08000148   0x00000000   Code   RO         8053    .ARM.Collect$$rtexit$$00000002  c_p.l(rtexit2.o)
-    0x08000148   0x08000148   0x00000004   Code   RO         8054    .ARM.Collect$$rtexit$$00000003  c_p.l(rtexit2.o)
-    0x0800014c   0x0800014c   0x00000006   Code   RO         8055    .ARM.Collect$$rtexit$$00000004  c_p.l(rtexit2.o)
+    0x08000000   0x08000000   0x000000bc   Data   RO         7517    RESET               startup_apm32f051.o
+    0x080000bc   0x080000bc   0x00000008   Code   RO         7852  * !!!main             c_p.l(__main.o)
+    0x080000c4   0x080000c4   0x0000003c   Code   RO         8047    !!!scatter          c_p.l(__scatter.o)
+    0x08000100   0x08000100   0x0000001c   Code   RO         8049    !!handler_zi        c_p.l(__scatter_zi.o)
+    0x0800011c   0x0800011c   0x00000002   Code   RO         7828    .ARM.Collect$$_printf_percent$$00000000  c_p.l(_printf_percent.o)
+    0x0800011e   0x0800011e   0x0000000a   Code   RO         7827    .ARM.Collect$$_printf_percent$$00000009  c_p.l(_printf_d.o)
+    0x08000128   0x08000128   0x00000004   Code   RO         7871    .ARM.Collect$$_printf_percent$$00000017  c_p.l(_printf_percent_end.o)
+    0x0800012c   0x0800012c   0x00000002   Code   RO         7965    .ARM.Collect$$libinit$$00000000  c_p.l(libinit.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7875    .ARM.Collect$$libinit$$00000002  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7877    .ARM.Collect$$libinit$$00000004  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7880    .ARM.Collect$$libinit$$0000000A  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7882    .ARM.Collect$$libinit$$0000000C  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7884    .ARM.Collect$$libinit$$0000000E  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7887    .ARM.Collect$$libinit$$00000011  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7889    .ARM.Collect$$libinit$$00000013  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7891    .ARM.Collect$$libinit$$00000015  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7893    .ARM.Collect$$libinit$$00000017  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7895    .ARM.Collect$$libinit$$00000019  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7897    .ARM.Collect$$libinit$$0000001B  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7899    .ARM.Collect$$libinit$$0000001D  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7901    .ARM.Collect$$libinit$$0000001F  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7903    .ARM.Collect$$libinit$$00000021  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7905    .ARM.Collect$$libinit$$00000023  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7907    .ARM.Collect$$libinit$$00000025  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7911    .ARM.Collect$$libinit$$0000002C  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7913    .ARM.Collect$$libinit$$0000002E  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7915    .ARM.Collect$$libinit$$00000030  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000000   Code   RO         7917    .ARM.Collect$$libinit$$00000032  c_p.l(libinit2.o)
+    0x0800012e   0x0800012e   0x00000002   Code   RO         7918    .ARM.Collect$$libinit$$00000033  c_p.l(libinit2.o)
+    0x08000130   0x08000130   0x00000002   Code   RO         8010    .ARM.Collect$$libshutdown$$00000000  c_p.l(libshutdown.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         8026    .ARM.Collect$$libshutdown$$00000002  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         8028    .ARM.Collect$$libshutdown$$00000004  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         8030    .ARM.Collect$$libshutdown$$00000006  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         8033    .ARM.Collect$$libshutdown$$00000009  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         8036    .ARM.Collect$$libshutdown$$0000000C  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         8038    .ARM.Collect$$libshutdown$$0000000E  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000000   Code   RO         8041    .ARM.Collect$$libshutdown$$00000011  c_p.l(libshutdown2.o)
+    0x08000132   0x08000132   0x00000002   Code   RO         8042    .ARM.Collect$$libshutdown$$00000012  c_p.l(libshutdown2.o)
+    0x08000134   0x08000134   0x00000000   Code   RO         7858    .ARM.Collect$$rtentry$$00000000  c_p.l(__rtentry.o)
+    0x08000134   0x08000134   0x00000000   Code   RO         7921    .ARM.Collect$$rtentry$$00000002  c_p.l(__rtentry2.o)
+    0x08000134   0x08000134   0x00000006   Code   RO         7933    .ARM.Collect$$rtentry$$00000004  c_p.l(__rtentry4.o)
+    0x0800013a   0x0800013a   0x00000000   Code   RO         7923    .ARM.Collect$$rtentry$$00000009  c_p.l(__rtentry2.o)
+    0x0800013a   0x0800013a   0x00000004   Code   RO         7924    .ARM.Collect$$rtentry$$0000000A  c_p.l(__rtentry2.o)
+    0x0800013e   0x0800013e   0x00000000   Code   RO         7926    .ARM.Collect$$rtentry$$0000000C  c_p.l(__rtentry2.o)
+    0x0800013e   0x0800013e   0x00000008   Code   RO         7927    .ARM.Collect$$rtentry$$0000000D  c_p.l(__rtentry2.o)
+    0x08000146   0x08000146   0x00000002   Code   RO         7972    .ARM.Collect$$rtexit$$00000000  c_p.l(rtexit.o)
+    0x08000148   0x08000148   0x00000000   Code   RO         7992    .ARM.Collect$$rtexit$$00000002  c_p.l(rtexit2.o)
+    0x08000148   0x08000148   0x00000004   Code   RO         7993    .ARM.Collect$$rtexit$$00000003  c_p.l(rtexit2.o)
+    0x0800014c   0x0800014c   0x00000006   Code   RO         7994    .ARM.Collect$$rtexit$$00000004  c_p.l(rtexit2.o)
     0x08000152   0x08000152   0x00000002   PAD
-    0x08000154   0x08000154   0x00000038   Code   RO         7897    .emb_text           c_p.l(rt_memcpy.o)
-    0x0800018c   0x0800018c   0x00000038   Code   RO         7569    .text               startup_apm32f051.o
-    0x080001c4   0x080001c4   0x00000030   Code   RO         7856    .text               c_p.l(llmul.o)
-    0x080001f4   0x080001f4   0x00000070   Code   RO         7858    .text               c_p.l(llsdiv.o)
-    0x08000264   0x08000264   0x00000028   Code   RO         7862    .text               c_p.l(noretval__2sprintf.o)
-    0x0800028c   0x0800028c   0x0000006c   Code   RO         7864    .text               c_p.l(__printf.o)
-    0x080002f8   0x080002f8   0x0000006c   Code   RO         7866    .text               c_p.l(_printf_dec.o)
-    0x08000364   0x08000364   0x00000082   Code   RO         7898    .text               c_p.l(rt_memcpy.o)
-    0x080003e6   0x080003e6   0x0000001c   Code   RO         7901    .text               c_p.l(memset.o)
-    0x08000402   0x08000402   0x00000012   Code   RO         7903    .text               c_p.l(aeabi_memset.o)
-    0x08000414   0x08000414   0x00000040   Code   RO         7905    .text               c_p.l(rt_memclr.o)
-    0x08000454   0x08000454   0x0000015a   Code   RO         7907    .text               c_p.l(aeabi_sdiv.o)
-    0x080005ae   0x080005ae   0x00000006   Code   RO         7911    .text               c_p.l(heapauxi.o)
-    0x080005b4   0x080005b4   0x00000102   Code   RO         7924    .text               c_p.l(lludiv.o)
-    0x080006b6   0x080006b6   0x000000b0   Code   RO         7926    .text               c_p.l(_printf_intcommon.o)
+    0x08000154   0x08000154   0x00000038   Code   RO         7836    .emb_text           c_p.l(rt_memcpy.o)
+    0x0800018c   0x0800018c   0x00000038   Code   RO         7518    .text               startup_apm32f051.o
+    0x080001c4   0x080001c4   0x00000030   Code   RO         7795    .text               c_p.l(llmul.o)
+    0x080001f4   0x080001f4   0x00000070   Code   RO         7797    .text               c_p.l(llsdiv.o)
+    0x08000264   0x08000264   0x00000028   Code   RO         7801    .text               c_p.l(noretval__2sprintf.o)
+    0x0800028c   0x0800028c   0x0000006c   Code   RO         7803    .text               c_p.l(__printf.o)
+    0x080002f8   0x080002f8   0x0000006c   Code   RO         7805    .text               c_p.l(_printf_dec.o)
+    0x08000364   0x08000364   0x00000082   Code   RO         7837    .text               c_p.l(rt_memcpy.o)
+    0x080003e6   0x080003e6   0x0000001c   Code   RO         7840    .text               c_p.l(memset.o)
+    0x08000402   0x08000402   0x00000012   Code   RO         7842    .text               c_p.l(aeabi_memset.o)
+    0x08000414   0x08000414   0x00000040   Code   RO         7844    .text               c_p.l(rt_memclr.o)
+    0x08000454   0x08000454   0x0000015a   Code   RO         7846    .text               c_p.l(aeabi_sdiv.o)
+    0x080005ae   0x080005ae   0x00000006   Code   RO         7850    .text               c_p.l(heapauxi.o)
+    0x080005b4   0x080005b4   0x00000102   Code   RO         7863    .text               c_p.l(lludiv.o)
+    0x080006b6   0x080006b6   0x000000b0   Code   RO         7865    .text               c_p.l(_printf_intcommon.o)
     0x08000766   0x08000766   0x00000002   PAD
-    0x08000768   0x08000768   0x00000030   Code   RO         7928    .text               c_p.l(_printf_char_common.o)
-    0x08000798   0x08000798   0x0000000a   Code   RO         7930    .text               c_p.l(_sputc.o)
-    0x080007a2   0x080007a2   0x00000028   Code   RO         7933    .text               c_p.l(rtudiv10.o)
-    0x080007ca   0x080007ca   0x0000003e   Code   RO         8008    .text               c_p.l(sys_stackheap_outer.o)
-    0x08000808   0x08000808   0x00000010   Code   RO         8011    .text               c_p.l(exit.o)
-    0x08000818   0x08000818   0x00000008   Code   RO         8029    .text               c_p.l(libspace.o)
-    0x08000820   0x08000820   0x0000000c   Code   RO         8047    .text               c_p.l(sys_exit.o)
-    0x0800082c   0x0800082c   0x00000002   Code   RO         8049    .text               c_p.l(use_no_semi.o)
-    0x0800082e   0x0800082e   0x00000000   Code   RO         8051    .text               c_p.l(indicate_semi.o)
-    0x0800082e   0x0800082e   0x00000056   Code   RO         8106    .text               c_p.l(__dczerorl2.o)
+    0x08000768   0x08000768   0x00000030   Code   RO         7867    .text               c_p.l(_printf_char_common.o)
+    0x08000798   0x08000798   0x0000000a   Code   RO         7869    .text               c_p.l(_sputc.o)
+    0x080007a2   0x080007a2   0x00000028   Code   RO         7872    .text               c_p.l(rtudiv10.o)
+    0x080007ca   0x080007ca   0x0000003e   Code   RO         7947    .text               c_p.l(sys_stackheap_outer.o)
+    0x08000808   0x08000808   0x00000010   Code   RO         7950    .text               c_p.l(exit.o)
+    0x08000818   0x08000818   0x00000008   Code   RO         7968    .text               c_p.l(libspace.o)
+    0x08000820   0x08000820   0x0000000c   Code   RO         7986    .text               c_p.l(sys_exit.o)
+    0x0800082c   0x0800082c   0x00000002   Code   RO         7988    .text               c_p.l(use_no_semi.o)
+    0x0800082e   0x0800082e   0x00000000   Code   RO         7990    .text               c_p.l(indicate_semi.o)
+    0x0800082e   0x0800082e   0x00000056   Code   RO         8045    .text               c_p.l(__dczerorl2.o)
     0x08000884   0x08000884   0x000000e8   Code   RO          230    i.ADC1_COMP_IRQHandler  iot_app_optical.o
     0x0800096c   0x0800096c   0x00000094   Code   RO         2047    i.ADC_Config        apm32f0xx_adc.o
     0x08000a00   0x08000a00   0x00000018   Code   RO         2048    i.ADC_ConfigChannel  apm32f0xx_adc.o
@@ -4001,81 +4001,81 @@ Memory Map of the image
     0x08000a98   0x08000a98   0x00000030   Code   RO         2082    i.ADC_ReadStatusFlag  apm32f0xx_adc.o
     0x08000ac8   0x08000ac8   0x00000014   Code   RO         2083    i.ADC_Reset         apm32f0xx_adc.o
     0x08000adc   0x08000adc   0x00000014   Code   RO          231    i.DMA1_CH1_IRQHandler  iot_app_optical.o
-    0x08000af0   0x08000af0   0x00000050   Code   RO         3394    i.FMC_ErasePage     apm32f0xx_fmc.o
-    0x08000b40   0x08000b40   0x00000014   Code   RO         3397    i.FMC_Lock          apm32f0xx_fmc.o
-    0x08000b54   0x08000b54   0x00000064   Code   RO         3401    i.FMC_ProgramWord   apm32f0xx_fmc.o
-    0x08000bb8   0x08000bb8   0x00000030   Code   RO         3405    i.FMC_ReadState     apm32f0xx_fmc.o
-    0x08000be8   0x08000be8   0x00000018   Code   RO         3408    i.FMC_Unlock        apm32f0xx_fmc.o
-    0x08000c00   0x08000c00   0x0000001c   Code   RO         3410    i.FMC_WaitForReady  apm32f0xx_fmc.o
-    0x08000c1c   0x08000c1c   0x00000004   Code   RO         3599    i.GPIO_ClearBit     apm32f0xx_gpio.o
-    0x08000c20   0x08000c20   0x0000008a   Code   RO         3600    i.GPIO_Config       apm32f0xx_gpio.o
-    0x08000caa   0x08000caa   0x00000046   Code   RO         3601    i.GPIO_ConfigPinAF  apm32f0xx_gpio.o
-    0x08000cf0   0x08000cf0   0x00000014   Code   RO         3604    i.GPIO_ReadInputBit  apm32f0xx_gpio.o
-    0x08000d04   0x08000d04   0x00000004   Code   RO         3609    i.GPIO_SetBit       apm32f0xx_gpio.o
-    0x08000d08   0x08000d08   0x00000010   Code   RO         7102    i.HalDriverInit     hal_drivers.o
-    0x08000d18   0x08000d18   0x0000001c   Code   RO         7494    i.HalFlashErase     hal_flash.o
-    0x08000d34   0x08000d34   0x00000022   Code   RO         7495    i.HalFlashRead      hal_flash.o
-    0x08000d56   0x08000d56   0x000000cc   Code   RO         7496    i.HalFlashWrite     hal_flash.o
+    0x08000af0   0x08000af0   0x00000050   Code   RO         3376    i.FMC_ErasePage     apm32f0xx_fmc.o
+    0x08000b40   0x08000b40   0x00000014   Code   RO         3379    i.FMC_Lock          apm32f0xx_fmc.o
+    0x08000b54   0x08000b54   0x00000064   Code   RO         3383    i.FMC_ProgramWord   apm32f0xx_fmc.o
+    0x08000bb8   0x08000bb8   0x00000030   Code   RO         3387    i.FMC_ReadState     apm32f0xx_fmc.o
+    0x08000be8   0x08000be8   0x00000018   Code   RO         3390    i.FMC_Unlock        apm32f0xx_fmc.o
+    0x08000c00   0x08000c00   0x0000001c   Code   RO         3392    i.FMC_WaitForReady  apm32f0xx_fmc.o
+    0x08000c1c   0x08000c1c   0x00000004   Code   RO         3578    i.GPIO_ClearBit     apm32f0xx_gpio.o
+    0x08000c20   0x08000c20   0x0000008a   Code   RO         3579    i.GPIO_Config       apm32f0xx_gpio.o
+    0x08000caa   0x08000caa   0x00000046   Code   RO         3580    i.GPIO_ConfigPinAF  apm32f0xx_gpio.o
+    0x08000cf0   0x08000cf0   0x00000014   Code   RO         3583    i.GPIO_ReadInputBit  apm32f0xx_gpio.o
+    0x08000d04   0x08000d04   0x00000004   Code   RO         3588    i.GPIO_SetBit       apm32f0xx_gpio.o
+    0x08000d08   0x08000d08   0x00000010   Code   RO         7051    i.HalDriverInit     hal_drivers.o
+    0x08000d18   0x08000d18   0x0000001c   Code   RO         7443    i.HalFlashErase     hal_flash.o
+    0x08000d34   0x08000d34   0x00000022   Code   RO         7444    i.HalFlashRead      hal_flash.o
+    0x08000d56   0x08000d56   0x000000cc   Code   RO         7445    i.HalFlashWrite     hal_flash.o
     0x08000e22   0x08000e22   0x00000002   PAD
-    0x08000e24   0x08000e24   0x00000048   Code   RO         7146    i.HalKeyCallbackRegister  hal_key.o
-    0x08000e6c   0x08000e6c   0x00000084   Code   RO         7149    i.HalKeyInit        hal_key.o
-    0x08000ef0   0x08000ef0   0x0000019c   Code   RO         7150    i.HalKeyPoll        hal_key.o
-    0x0800108c   0x0800108c   0x000000bc   Code   RO         7274    i.HalLedBlink       hal_led.o
-    0x08001148   0x08001148   0x00000018   Code   RO         7278    i.HalLedInit        hal_led.o
-    0x08001160   0x08001160   0x00000024   Code   RO         7279    i.HalLedOnOff       hal_led.o
-    0x08001184   0x08001184   0x0000008c   Code   RO         7280    i.HalLedSet         hal_led.o
-    0x08001210   0x08001210   0x0000013c   Code   RO         7281    i.HalLedUpdate      hal_led.o
-    0x0800134c   0x0800134c   0x0000000c   Code   RO         7103    i.Hal_Init          hal_drivers.o
-    0x08001358   0x08001358   0x0000006c   Code   RO         7104    i.Hal_ProcessEvent  hal_drivers.o
-    0x080013c4   0x080013c4   0x00000002   Code   RO         7105    i.Hal_ProcessPoll   hal_drivers.o
+    0x08000e24   0x08000e24   0x00000048   Code   RO         7095    i.HalKeyCallbackRegister  hal_key.o
+    0x08000e6c   0x08000e6c   0x00000084   Code   RO         7098    i.HalKeyInit        hal_key.o
+    0x08000ef0   0x08000ef0   0x0000019c   Code   RO         7099    i.HalKeyPoll        hal_key.o
+    0x0800108c   0x0800108c   0x000000bc   Code   RO         7223    i.HalLedBlink       hal_led.o
+    0x08001148   0x08001148   0x00000018   Code   RO         7227    i.HalLedInit        hal_led.o
+    0x08001160   0x08001160   0x00000024   Code   RO         7228    i.HalLedOnOff       hal_led.o
+    0x08001184   0x08001184   0x0000008c   Code   RO         7229    i.HalLedSet         hal_led.o
+    0x08001210   0x08001210   0x0000013c   Code   RO         7230    i.HalLedUpdate      hal_led.o
+    0x0800134c   0x0800134c   0x0000000c   Code   RO         7052    i.Hal_Init          hal_drivers.o
+    0x08001358   0x08001358   0x0000006c   Code   RO         7053    i.Hal_ProcessEvent  hal_drivers.o
+    0x080013c4   0x080013c4   0x00000002   Code   RO         7054    i.Hal_ProcessPoll   hal_drivers.o
     0x080013c6   0x080013c6   0x00000002   Code   RO         1295    i.HardFault_Handler  apm32f0xx_int.o
     0x080013c8   0x080013c8   0x00000002   Code   RO         1296    i.NMI_Handler       apm32f0xx_int.o
     0x080013ca   0x080013ca   0x00000002   PAD
     0x080013cc   0x080013cc   0x00000014   Code   RO          232    i.NVIC_EnableIRQ    iot_app_optical.o
-    0x080013e0   0x080013e0   0x00000024   Code   RO         4180    i.NVIC_EnableIRQRequest  apm32f0xx_misc.o
-    0x08001404   0x08001404   0x00000078   Code   RO         4182    i.NVIC_SetPriority  apm32f0xx_misc.o
+    0x080013e0   0x080013e0   0x00000024   Code   RO         4153    i.NVIC_EnableIRQRequest  apm32f0xx_misc.o
+    0x08001404   0x08001404   0x00000078   Code   RO         4155    i.NVIC_SetPriority  apm32f0xx_misc.o
     0x0800147c   0x0800147c   0x000001bc   Code   RO          233    i.Optical_ADC_To_Lux  iot_app_optical.o
     0x08001638   0x08001638   0x00000002   Code   RO         1297    i.PendSV_Handler    apm32f0xx_int.o
     0x0800163a   0x0800163a   0x00000002   PAD
-    0x0800163c   0x0800163c   0x00000010   Code   RO         4424    i.RCM_DisableAPB1PeriphReset  apm32f0xx_rcm.o
-    0x0800164c   0x0800164c   0x00000010   Code   RO         4426    i.RCM_DisableAPB2PeriphReset  apm32f0xx_rcm.o
-    0x0800165c   0x0800165c   0x00000010   Code   RO         4437    i.RCM_EnableAHBPeriphClock  apm32f0xx_rcm.o
-    0x0800166c   0x0800166c   0x00000010   Code   RO         4439    i.RCM_EnableAPB1PeriphClock  apm32f0xx_rcm.o
-    0x0800167c   0x0800167c   0x00000010   Code   RO         4440    i.RCM_EnableAPB1PeriphReset  apm32f0xx_rcm.o
-    0x0800168c   0x0800168c   0x00000010   Code   RO         4441    i.RCM_EnableAPB2PeriphClock  apm32f0xx_rcm.o
-    0x0800169c   0x0800169c   0x00000010   Code   RO         4442    i.RCM_EnableAPB2PeriphReset  apm32f0xx_rcm.o
+    0x0800163c   0x0800163c   0x00000010   Code   RO         4391    i.RCM_DisableAPB1PeriphReset  apm32f0xx_rcm.o
+    0x0800164c   0x0800164c   0x00000010   Code   RO         4393    i.RCM_DisableAPB2PeriphReset  apm32f0xx_rcm.o
+    0x0800165c   0x0800165c   0x00000010   Code   RO         4404    i.RCM_EnableAHBPeriphClock  apm32f0xx_rcm.o
+    0x0800166c   0x0800166c   0x00000010   Code   RO         4406    i.RCM_EnableAPB1PeriphClock  apm32f0xx_rcm.o
+    0x0800167c   0x0800167c   0x00000010   Code   RO         4407    i.RCM_EnableAPB1PeriphReset  apm32f0xx_rcm.o
+    0x0800168c   0x0800168c   0x00000010   Code   RO         4408    i.RCM_EnableAPB2PeriphClock  apm32f0xx_rcm.o
+    0x0800169c   0x0800169c   0x00000010   Code   RO         4409    i.RCM_EnableAPB2PeriphReset  apm32f0xx_rcm.o
     0x080016ac   0x080016ac   0x00000002   Code   RO         1298    i.SVC_Handler       apm32f0xx_int.o
     0x080016ae   0x080016ae   0x00000002   PAD
     0x080016b0   0x080016b0   0x00000010   Code   RO         1299    i.SysTick_Handler   apm32f0xx_int.o
-    0x080016c0   0x080016c0   0x000000dc   Code   RO         7526    i.SystemClock48M    system_apm32f0xx.o
-    0x0800179c   0x0800179c   0x00000008   Code   RO         7527    i.SystemClockConfig  system_apm32f0xx.o
-    0x080017a4   0x080017a4   0x00000088   Code   RO         7529    i.SystemInit        system_apm32f0xx.o
+    0x080016c0   0x080016c0   0x000000dc   Code   RO         7475    i.SystemClock48M    system_apm32f0xx.o
+    0x0800179c   0x0800179c   0x00000008   Code   RO         7476    i.SystemClockConfig  system_apm32f0xx.o
+    0x080017a4   0x080017a4   0x00000088   Code   RO         7478    i.SystemInit        system_apm32f0xx.o
     0x0800182c   0x0800182c   0x0000003c   Code   RO          235    i.TMR14_IRQHandler  iot_app_optical.o
     0x08001868   0x08001868   0x00000018   Code   RO          831    i.TMR2_IRQHandler   iot_app_display.o
     0x08001880   0x08001880   0x00000058   Code   RO          236    i.TMR3_IRQHandler   iot_app_optical.o
-    0x080018d8   0x080018d8   0x00000006   Code   RO         5583    i.TMR_ClearStatusFlag  apm32f0xx_tmr.o
+    0x080018d8   0x080018d8   0x00000006   Code   RO         5550    i.TMR_ClearStatusFlag  apm32f0xx_tmr.o
     0x080018de   0x080018de   0x00000002   PAD
-    0x080018e0   0x080018e0   0x00000098   Code   RO         5597    i.TMR_ConfigTimeBase  apm32f0xx_tmr.o
-    0x08001978   0x08001978   0x0000000c   Code   RO         5613    i.TMR_Enable        apm32f0xx_tmr.o
-    0x08001984   0x08001984   0x00000008   Code   RO         5621    i.TMR_EnableInterrupt  apm32f0xx_tmr.o
-    0x0800198c   0x0800198c   0x0000000c   Code   RO         5622    i.TMR_EnableMasterSlaveMode  apm32f0xx_tmr.o
-    0x08001998   0x08001998   0x0000000e   Code   RO         5624    i.TMR_EnablePWMOutputs  apm32f0xx_tmr.o
+    0x080018e0   0x080018e0   0x00000098   Code   RO         5564    i.TMR_ConfigTimeBase  apm32f0xx_tmr.o
+    0x08001978   0x08001978   0x0000000c   Code   RO         5580    i.TMR_Enable        apm32f0xx_tmr.o
+    0x08001984   0x08001984   0x00000008   Code   RO         5588    i.TMR_EnableInterrupt  apm32f0xx_tmr.o
+    0x0800198c   0x0800198c   0x0000000c   Code   RO         5589    i.TMR_EnableMasterSlaveMode  apm32f0xx_tmr.o
+    0x08001998   0x08001998   0x0000000e   Code   RO         5591    i.TMR_EnablePWMOutputs  apm32f0xx_tmr.o
     0x080019a6   0x080019a6   0x00000002   PAD
-    0x080019a8   0x080019a8   0x000000cc   Code   RO         5633    i.TMR_OC1Config     apm32f0xx_tmr.o
-    0x08001a74   0x08001a74   0x00000014   Code   RO         5637    i.TMR_OC1PreloadConfig  apm32f0xx_tmr.o
-    0x08001a88   0x08001a88   0x000000c8   Code   RO         5638    i.TMR_OC2Config     apm32f0xx_tmr.o
-    0x08001b50   0x08001b50   0x00000018   Code   RO         5642    i.TMR_OC2PreloadConfig  apm32f0xx_tmr.o
-    0x08001b68   0x08001b68   0x000000c8   Code   RO         5643    i.TMR_OC3Config     apm32f0xx_tmr.o
-    0x08001c30   0x08001c30   0x00000014   Code   RO         5647    i.TMR_OC3PreloadConfig  apm32f0xx_tmr.o
-    0x08001c44   0x08001c44   0x00000014   Code   RO         5667    i.TMR_SelectOutputTrigger  apm32f0xx_tmr.o
-    0x08001c58   0x08001c58   0x00000004   Code   RO         5671    i.TMR_SetCompare1   apm32f0xx_tmr.o
-    0x08001c5c   0x08001c5c   0x00000014   Code   RO         6666    i.WWDT_Reset        apm32f0xx_wwdt.o
+    0x080019a8   0x080019a8   0x000000cc   Code   RO         5600    i.TMR_OC1Config     apm32f0xx_tmr.o
+    0x08001a74   0x08001a74   0x00000014   Code   RO         5604    i.TMR_OC1PreloadConfig  apm32f0xx_tmr.o
+    0x08001a88   0x08001a88   0x000000c8   Code   RO         5605    i.TMR_OC2Config     apm32f0xx_tmr.o
+    0x08001b50   0x08001b50   0x00000018   Code   RO         5609    i.TMR_OC2PreloadConfig  apm32f0xx_tmr.o
+    0x08001b68   0x08001b68   0x000000c8   Code   RO         5610    i.TMR_OC3Config     apm32f0xx_tmr.o
+    0x08001c30   0x08001c30   0x00000014   Code   RO         5614    i.TMR_OC3PreloadConfig  apm32f0xx_tmr.o
+    0x08001c44   0x08001c44   0x00000014   Code   RO         5634    i.TMR_SelectOutputTrigger  apm32f0xx_tmr.o
+    0x08001c58   0x08001c58   0x00000004   Code   RO         5638    i.TMR_SetCompare1   apm32f0xx_tmr.o
+    0x08001c5c   0x08001c5c   0x00000014   Code   RO         6627    i.WWDT_Reset        apm32f0xx_wwdt.o
     0x08001c70   0x08001c70   0x00000030   Code   RO         1411    i.__ARM_common_ll_muluu  optical_composite_filter.o
-    0x08001ca0   0x08001ca0   0x0000001c   Code   RO         5200    i.__ARM_common_switch8  apm32f0xx_rtc.o
+    0x08001ca0   0x08001ca0   0x0000001c   Code   RO         5167    i.__ARM_common_switch8  apm32f0xx_rtc.o
     0x08001cbc   0x08001cbc   0x00000006   Code   RO         1418    i.__set_PRIMASK     osal.o
     0x08001cc2   0x08001cc2   0x00000006   Code   RO         1656    i.__set_PRIMASK     osal_memory.o
     0x08001cc8   0x08001cc8   0x00000006   Code   RO         1709    i.__set_PRIMASK     osal_timers.o
-    0x08001cce   0x08001cce   0x00000006   Code   RO         7339    i.__set_PRIMASK     hal_nixietube.o
+    0x08001cce   0x08001cce   0x00000006   Code   RO         7288    i.__set_PRIMASK     hal_nixietube.o
     0x08001cd4   0x08001cd4   0x0000008c   Code   RO          237    i.adc_filter        iot_app_optical.o
     0x08001d60   0x08001d60   0x00000048   Code   RO         1892    i.calcChkB          osal_nv.o
     0x08001da8   0x08001da8   0x0000004e   Code   RO         1893    i.calcChkF          osal_nv.o
@@ -4084,32 +4084,32 @@ Memory Map of the image
     0x08001fac   0x08001fac   0x00000024   Code   RO         1226    i.delay             main.o
     0x08001fd0   0x08001fd0   0x0000002c   Code   RO         1895    i.erasePage         osal_nv.o
     0x08001ffc   0x08001ffc   0x0000004c   Code   RO         1896    i.findItem          osal_nv.o
-    0x08002048   0x08002048   0x00000004   Code   RO         7079    i.halAssertHandler  hal_assert.o
-    0x0800204c   0x0800204c   0x00000064   Code   RO         7343    i.hal_nixietube_digit_left  hal_nixietube.o
-    0x080020b0   0x080020b0   0x00000064   Code   RO         7344    i.hal_nixietube_digit_right  hal_nixietube.o
-    0x08002114   0x08002114   0x00000024   Code   RO         7345    i.hal_nixietube_frame_build_begin  hal_nixietube.o
-    0x08002138   0x08002138   0x00000030   Code   RO         7346    i.hal_nixietube_frame_build_end  hal_nixietube.o
-    0x08002168   0x08002168   0x00000050   Code   RO         7347    i.hal_nixietube_frame_commit_if_ready  hal_nixietube.o
-    0x080021b8   0x080021b8   0x00000140   Code   RO         7348    i.hal_nixietube_init  hal_nixietube.o
-    0x080022f8   0x080022f8   0x0000000c   Code   RO         7349    i.hal_nixietube_mode_set  hal_nixietube.o
-    0x08002304   0x08002304   0x0000004c   Code   RO         7350    i.hal_nixietube_next_set  hal_nixietube.o
-    0x08002350   0x08002350   0x0000035c   Code   RO         7351    i.hal_nixietube_scan  hal_nixietube.o
-    0x080026ac   0x080026ac   0x0000001a   Code   RO         7352    i.hal_nixietube_set_alphabet  hal_nixietube.o
-    0x080026c6   0x080026c6   0x0000001a   Code   RO         7353    i.hal_nixietube_set_digit  hal_nixietube.o
-    0x080026e0   0x080026e0   0x00000038   Code   RO         7354    i.hal_nixietube_set_flash_enable  hal_nixietube.o
-    0x08002718   0x08002718   0x00000030   Code   RO         7355    i.hal_nixietube_set_global_enable  hal_nixietube.o
-    0x08002748   0x08002748   0x0000000c   Code   RO         7356    i.hal_nixietube_set_left_area_flash_enable  hal_nixietube.o
-    0x08002754   0x08002754   0x0000000c   Code   RO         7357    i.hal_nixietube_set_right_area_flash_enable  hal_nixietube.o
-    0x08002760   0x08002760   0x0000001a   Code   RO         7358    i.hal_nixietube_set_sign  hal_nixietube.o
-    0x0800277a   0x0800277a   0x000000b6   Code   RO         7360    i.hal_nixietube_string  hal_nixietube.o
-    0x08002830   0x08002830   0x000000c8   Code   RO         7361    i.hal_nixietube_string_by_area  hal_nixietube.o
+    0x08002048   0x08002048   0x00000004   Code   RO         7028    i.halAssertHandler  hal_assert.o
+    0x0800204c   0x0800204c   0x00000064   Code   RO         7292    i.hal_nixietube_digit_left  hal_nixietube.o
+    0x080020b0   0x080020b0   0x00000064   Code   RO         7293    i.hal_nixietube_digit_right  hal_nixietube.o
+    0x08002114   0x08002114   0x00000024   Code   RO         7294    i.hal_nixietube_frame_build_begin  hal_nixietube.o
+    0x08002138   0x08002138   0x00000030   Code   RO         7295    i.hal_nixietube_frame_build_end  hal_nixietube.o
+    0x08002168   0x08002168   0x00000050   Code   RO         7296    i.hal_nixietube_frame_commit_if_ready  hal_nixietube.o
+    0x080021b8   0x080021b8   0x00000140   Code   RO         7297    i.hal_nixietube_init  hal_nixietube.o
+    0x080022f8   0x080022f8   0x0000000c   Code   RO         7298    i.hal_nixietube_mode_set  hal_nixietube.o
+    0x08002304   0x08002304   0x0000004c   Code   RO         7299    i.hal_nixietube_next_set  hal_nixietube.o
+    0x08002350   0x08002350   0x0000035c   Code   RO         7300    i.hal_nixietube_scan  hal_nixietube.o
+    0x080026ac   0x080026ac   0x0000001a   Code   RO         7301    i.hal_nixietube_set_alphabet  hal_nixietube.o
+    0x080026c6   0x080026c6   0x0000001a   Code   RO         7302    i.hal_nixietube_set_digit  hal_nixietube.o
+    0x080026e0   0x080026e0   0x00000038   Code   RO         7303    i.hal_nixietube_set_flash_enable  hal_nixietube.o
+    0x08002718   0x08002718   0x00000030   Code   RO         7304    i.hal_nixietube_set_global_enable  hal_nixietube.o
+    0x08002748   0x08002748   0x0000000c   Code   RO         7305    i.hal_nixietube_set_left_area_flash_enable  hal_nixietube.o
+    0x08002754   0x08002754   0x0000000c   Code   RO         7306    i.hal_nixietube_set_right_area_flash_enable  hal_nixietube.o
+    0x08002760   0x08002760   0x0000001a   Code   RO         7307    i.hal_nixietube_set_sign  hal_nixietube.o
+    0x0800277a   0x0800277a   0x000000b6   Code   RO         7309    i.hal_nixietube_string  hal_nixietube.o
+    0x08002830   0x08002830   0x000000c8   Code   RO         7310    i.hal_nixietube_string_by_area  hal_nixietube.o
     0x080028f8   0x080028f8   0x00000002   Code   RO         1897    i.hotItemUpdate     osal_nv.o
     0x080028fa   0x080028fa   0x00000002   PAD
     0x080028fc   0x080028fc   0x00000130   Code   RO         1898    i.initItem          osal_nv.o
     0x08002a2c   0x08002a2c   0x0000012c   Code   RO         1899    i.initNV            osal_nv.o
     0x08002b58   0x08002b58   0x00000158   Code   RO         1900    i.initPage          osal_nv.o
-    0x08002cb0   0x08002cb0   0x00000144   Code   RO         6762    i.init_system_clk   iot_driver_clock.o
-    0x08002df4   0x08002df4   0x00000054   Code   RO         6764    i.init_systick_with_no_interrupt  iot_driver_clock.o
+    0x08002cb0   0x08002cb0   0x00000144   Code   RO         6714    i.init_system_clk   iot_driver_clock.o
+    0x08002df4   0x08002df4   0x00000054   Code   RO         6716    i.init_systick_with_no_interrupt  iot_driver_clock.o
     0x08002e48   0x08002e48   0x00000016   Code   RO            3    i.iot_app_data_flash_erase  iot_app_common_data.o
     0x08002e5e   0x08002e5e   0x00000002   PAD
     0x08002e60   0x08002e60   0x000001ac   Code   RO            4    i.iot_app_data_flash_restore  iot_app_common_data.o
@@ -4248,10 +4248,10 @@ Memory Map of the image
     0x0800833c   0x0800833c   0x00000144   Code   RO          291    i.iot_app_optical_sta_target_set_enable  iot_app_optical.o
     0x08008480   0x08008480   0x00000138   Code   RO          293    i.iot_app_optical_timer_init_att_period  iot_app_optical.o
     0x080085b8   0x080085b8   0x00000088   Code   RO          294    i.iot_app_optical_timer_init_att_pwm  iot_app_optical.o
-    0x08008640   0x08008640   0x0000000c   Code   RO         6765    i.iot_driver_clock_init  iot_driver_clock.o
-    0x0800864c   0x0800864c   0x000000ac   Code   RO         6766    i.iot_driver_clock_update_osal_time  iot_driver_clock.o
-    0x080086f8   0x080086f8   0x00000058   Code   RO         6725    i.iot_driver_gpio_init_input  iot_driver_gpio.o
-    0x08008750   0x08008750   0x0000005c   Code   RO         6726    i.iot_driver_gpio_init_output  iot_driver_gpio.o
+    0x08008640   0x08008640   0x0000000c   Code   RO         6717    i.iot_driver_clock_init  iot_driver_clock.o
+    0x0800864c   0x0800864c   0x000000ac   Code   RO         6718    i.iot_driver_clock_update_osal_time  iot_driver_clock.o
+    0x080086f8   0x080086f8   0x00000058   Code   RO         6683    i.iot_driver_gpio_init_input  iot_driver_gpio.o
+    0x08008750   0x08008750   0x0000005c   Code   RO         6684    i.iot_driver_gpio_init_output  iot_driver_gpio.o
     0x080087ac   0x080087ac   0x0000002c   Code   RO         1227    i.main              main.o
     0x080087d8   0x080087d8   0x0000000e   Code   RO          295    i.optical_abs_diff_u32  iot_app_optical.o
     0x080087e6   0x080087e6   0x00000002   PAD
@@ -4335,9 +4335,9 @@ Memory Map of the image
     0x0800a5f4   0x0800a5f4   0x0000000d   Data   RO          703    .constdata          iot_app_osal.o
     0x0800a601   0x0800a601   0x00000003   PAD
     0x0800a604   0x0800a604   0x00000055   Data   RO          894    .constdata          iot_app_display.o
-    0x0800a659   0x0800a659   0x00000084   Data   RO         7363    .constdata          hal_nixietube.o
+    0x0800a659   0x0800a659   0x00000084   Data   RO         7312    .constdata          hal_nixietube.o
     0x0800a6dd   0x0800a6dd   0x00000003   PAD
-    0x0800a6e0   0x0800a6e0   0x00000020   Data   RO         8104    Region$$Table       anon$$obj.o
+    0x0800a6e0   0x0800a6e0   0x00000020   Data   RO         8043    Region$$Table       anon$$obj.o
 
 
     Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x0800a700, Size: 0x00001d20, Max: 0x00002000, ABSOLUTE, COMPRESSED[0x0000007c])
@@ -4357,25 +4357,25 @@ Memory Map of the image
     0x2000016c   COMPRESSED   0x00000008   Data   RW         1804    .data               osal_clock.o
     0x20000174   COMPRESSED   0x0000000a   Data   RW         1916    .data               osal_nv.o
     0x2000017e   COMPRESSED   0x00000002   PAD
-    0x20000180   COMPRESSED   0x0000001c   Data   RW         6768    .data               iot_driver_clock.o
-    0x2000019c   COMPRESSED   0x00000001   Data   RW         7106    .data               hal_drivers.o
+    0x20000180   COMPRESSED   0x0000001c   Data   RW         6720    .data               iot_driver_clock.o
+    0x2000019c   COMPRESSED   0x00000001   Data   RW         7055    .data               hal_drivers.o
     0x2000019d   COMPRESSED   0x00000003   PAD
-    0x200001a0   COMPRESSED   0x0000000c   Data   RW         7155    .data               hal_key.o
-    0x200001ac   COMPRESSED   0x00000003   Data   RW         7283    .data               hal_led.o
-    0x200001af   COMPRESSED   0x0000000a   Data   RW         7364    .data               hal_nixietube.o
+    0x200001a0   COMPRESSED   0x0000000c   Data   RW         7104    .data               hal_key.o
+    0x200001ac   COMPRESSED   0x00000003   Data   RW         7232    .data               hal_led.o
+    0x200001af   COMPRESSED   0x0000000a   Data   RW         7313    .data               hal_nixietube.o
     0x200001b9   COMPRESSED   0x00000003   PAD
-    0x200001bc   COMPRESSED   0x00000004   Data   RW         7530    .data               system_apm32f0xx.o
+    0x200001bc   COMPRESSED   0x00000004   Data   RW         7479    .data               system_apm32f0xx.o
     0x200001c0   COMPRESSED   0x00000804   Data   RW         1662    no_init             osal_memory.o
     0x200009c4   COMPRESSED   0x00000004   PAD
     0x200009c8        -       0x00000260   Zero   RW          313    .bss                iot_app_optical.o
     0x20000c28        -       0x0000000c   Zero   RW          760    .bss                iot_app_menu_item.o
-    0x20000c34        -       0x00000034   Zero   RW         7154    .bss                hal_key.o
-    0x20000c68        -       0x00000034   Zero   RW         7282    .bss                hal_led.o
-    0x20000c9c        -       0x00000022   Zero   RW         7362    .bss                hal_nixietube.o
+    0x20000c34        -       0x00000034   Zero   RW         7103    .bss                hal_key.o
+    0x20000c68        -       0x00000034   Zero   RW         7231    .bss                hal_led.o
+    0x20000c9c        -       0x00000022   Zero   RW         7311    .bss                hal_nixietube.o
     0x20000cbe   COMPRESSED   0x00000002   PAD
-    0x20000cc0        -       0x00000060   Zero   RW         8030    .bss                c_p.l(libspace.o)
-    0x20000d20        -       0x00000800   Zero   RW         7567    HEAP                startup_apm32f051.o
-    0x20001520        -       0x00000800   Zero   RW         7566    STACK               startup_apm32f051.o
+    0x20000cc0        -       0x00000060   Zero   RW         7969    .bss                c_p.l(libspace.o)
+    0x20000d20        -       0x00000800   Zero   RW         7516    HEAP                startup_apm32f051.o
+    0x20001520        -       0x00000800   Zero   RW         7515    STACK               startup_apm32f051.o
 
 
 ==============================================================================
@@ -4385,14 +4385,14 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   Object Name
 
-       368         28          0          0          0      68012   apm32f0xx_adc.o
-       300         32          0          0          0       6325   apm32f0xx_fmc.o
-       236          0          0          0          0       5583   apm32f0xx_gpio.o
+       368         28          0          0          0      64620   apm32f0xx_adc.o
+       300         32          0          0          0       3761   apm32f0xx_fmc.o
+       236          0          0          0          0       3847   apm32f0xx_gpio.o
         24          4          0          0          0       2419   apm32f0xx_int.o
-       156         14          0          0          0       7248   apm32f0xx_misc.o
+       156         14          0          0          0       7256   apm32f0xx_misc.o
        112         28          0          0          0       4169   apm32f0xx_rcm.o
         28          0          0          0          0         76   apm32f0xx_rtc.o
-       896         48          0          0          0      15954   apm32f0xx_tmr.o
+       896         48          0          0          0       9410   apm32f0xx_tmr.o
         20          0          0          0          0        553   apm32f0xx_wwdt.o
          4          0          0          0          0        499   hal_assert.o
        138         12          0          1          0       3013   hal_drivers.o
@@ -4406,7 +4406,7 @@ Image component sizes
      11622       1264          0        116        608      75023   iot_app_optical.o
         68          4         13          4          0       2307   iot_app_osal.o
        592         74          0         28          0       4607   iot_driver_clock.o
-       180         20          0          0          0       1915   iot_driver_gpio.o
+       180         20          0          0          0       1919   iot_driver_gpio.o
         80          0          0          0          0       1095   main.o
       1266          4          0          0          0       8163   optical_composite_filter.o
        680         44          0          5          0      10505   osal.o
@@ -4414,11 +4414,11 @@ Image component sizes
        514         58          0       2053          0       4965   osal_memory.o
       3454        122          0         10          0      20242   osal_nv.o
        604         30          0          8          0       8717   osal_timers.o
-        56         26        188          0       4096        736   startup_apm32f051.o
+        56         26        188          0       4096        740   startup_apm32f051.o
        364         26          0          4          0       2067   system_apm32f0xx.o
 
     ----------------------------------------------------------------------
-     40280       4588        536       2500       4860     439816   Object Totals
+     40280       4588        536       2500       4860     425596   Object Totals
          0          0         32          0          0          0   (incl. Generated)
         52          0          6         12          6          0   (incl. Padding)
 
@@ -4485,8 +4485,8 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   
 
-     42216       4632        536       2500       4956     427156   Grand Totals
-     42216       4632        536        124       4956     427156   ELF Image Totals (compressed)
+     42216       4632        536       2500       4956     412936   Grand Totals
+     42216       4632        536        124       4956     412936   ELF Image Totals (compressed)
      42216       4632        536        124          0          0   ROM Totals
 
 ==============================================================================
