@@ -1,0 +1,11 @@
+T66EC 000:030.942   SEGGER J-Link V9.58 Log File
+T66EC 000:032.067   DLL Compiled: Jul  9 2026 15:54:06
+T66EC 000:032.094   Logging started @ 2026-08-05 09:37
+T66EC 000:032.117   Process: D:\long\Keil_v5\UV4\UV4.exe
+T66EC 000:032.626 - 32.141ms 
+T66EC 000:032.894 JLINK_SetWarnOutHandler(...)
+T66EC 000:032.926 - 0.241ms 
+T66EC 000:032.971 JLINK_OpenEx(...)
+T66EC 000:055.529   
+  ***** Warning: 
+T66EC 000:055.601   Out of sync , resynchronizing...

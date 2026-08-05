@@ -50,16 +50,15 @@ uint8_t iot_app_display_reset_return_count = 0;
 uint8_t iot_app_display_key_count = 0;
 
 const char iot_app_display_boot_animation_string[] = "        88888888";        // 开机文字
-const char iot_app_display_version_number_string[] = "8888T040";                // 版本号
+const char iot_app_display_version_number_string[] = "8888T042";                // 版本号
 
 uint8_t iot_app_display_set_default_flag = 0; // 是否恢复出厂设置 0 否 1 是
 
 uint8_t iot_app_display_set_threshold_mode = 0; //-- 0手动，1自动，2最大灵敏度校准
 uint8_t iot_app_display_set_threshold_start_flag = 0;
-/* ==============================================================================================
+/* 
  * STA运行动画、动画超时和失败提示
  *
- * 接入位置：iot_app_display.c
  *
  * 设计：
  * 1. STA启动后复用饱和消除的 iot_app_display_peak_reduction_string[] 动画帧；
@@ -72,7 +71,7 @@ uint8_t iot_app_display_set_threshold_start_flag = 0;
  *     (17 + 6) × 500ms = 11.5s
  *
  * 超时时间由动画帧结束直接触发，不另起独立软件秒表。
- * ============================================================================================== */
+ */
 
 #define IOT_APP_DISPLAY_STA_ANIMATION_FRAME_COUNT 17U
 #define IOT_APP_DISPLAY_STA_ANIMATION_FLASH_COUNT  6U
@@ -542,24 +541,54 @@ void iot_app_menu_item_sta_function_cb_exit(void *item)
     iot_app_display_nixietube_flash_stop();
 }
 
-void iot_app_menu_item_sta_function_cb_click_key(void *item,
-                                                  uint8_t keys)
+void iot_app_menu_item_sta_function_cb_click_key(void *item,uint8_t keys)
 {
+    bool sta_enable;
+
     (void)item;
 
-    if (keys & HAL_KEY_LEFT_ADD)
+
+    /*
+     * 左右键都作为切换键
+     */
+    if (keys & (HAL_KEY_LEFT_ADD | HAL_KEY_RIGHT_SUB))
     {
-        /* 开启总开关：PRESET 才允许启动 STA。 */
-        iot_app_optical_sta_function_enable(true);
-        iot_app_display_sta_function_show_state();
-    }
-    else if (keys & HAL_KEY_RIGHT_SUB)
-    {
+
         /*
-         * 关闭总开关：
-         * 取消正在运行的 STA，关闭映射和锚定，恢复开启前 ATT。
+         * 读取当前STA状态
+         *
+         * ON  -> OFF
+         * OFF -> ON
          */
-        iot_app_optical_sta_function_enable(false);
+        sta_enable = iot_app_optical_sta_function_is_enabled();
+
+
+        if (sta_enable)
+        {
+            /*
+             * 当前STA开启
+             * 关闭STA：
+             *  - 停止STA运行
+             *  - 关闭映射
+             *  - 恢复进入STA前ATT
+             */
+            iot_app_optical_sta_function_enable(false);
+        }
+        else
+        {
+            /*
+             * 当前STA关闭
+             * 开启STA：
+             *  - 建立baseline
+             *  - 允许PRESET启动STA
+             */
+            iot_app_optical_sta_function_enable(true);
+        }
+
+
+        /*
+         * 更新显示
+         */
         iot_app_display_sta_function_show_state();
     }
 }

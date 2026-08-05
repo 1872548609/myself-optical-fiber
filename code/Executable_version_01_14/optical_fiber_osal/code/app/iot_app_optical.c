@@ -278,7 +278,6 @@ iot_app_optical_adc_to_lux_t iot_app_optical_adc_to_lux_table[IOT_APP_OPTICAL_MO
     {IOT_APP_OPTICAL_HSP_ATT_ADC_VALUE_MIN  , IOT_APP_OPTICAL_HSP_ATT_ADC_VALUE_MAX     , IOT_APP_OPTICAL_HSP_ATT_LUX_VALUE_MIN     , IOT_APP_OPTICAL_HSP_ATT_LUX_VALUE_MAX     ,IOT_APP_OPTICAL_HSP_ATT_ADC_NOISE_VALUE    },
 };
 
-static uint32_t optical_abs_diff_u32(uint32_t a, uint32_t b);
 /*************************************************-*************************************************
 *                                          LOCAL VARIABLES
 **************************************************-*****************^******************************/
@@ -313,10 +312,6 @@ void RTT_PrintAdcArray(const uint8_t bufferindex, const uint16_t *adc, uint8_t c
 }
 
 //== RTT ===================================================================
-   
-
-uint32_t iot_app_optical_peak_reduction_lux = 0;            // 记录最终锁定 ATT 下、经过映射增益后的光强值
-
 
 /*************************************************-*************************************************
 *                                          STA MODE DEFINE
@@ -932,10 +927,11 @@ static uint16_t iot_app_optical_raw_trigger_lux = 0U;
 /* 当前模式正在生效的 STA 比例；0 表示原始映射。 */
 uint16_t iot_app_optical_peak_gain_percent_x100 = 0U;
 
+/* 记录最终锁定 ATT 下、经过映射增益后的光强值 */
+uint32_t iot_app_optical_peak_reduction_lux = 0;            
 /*************************************************-*************************************************
 *                                          STA FUNCTION
 **************************************************-*****************^******************************/
-
 
 /* 前向声明。 */
 static void iot_app_optical_peak_cancel(void);
@@ -946,9 +942,7 @@ static void iot_app_optical_sta_nv_store(void);
 static void iot_app_optical_sta_nv_restore(void);
 static void iot_app_optical_sta_clear_all(void);
 static void iot_app_optical_sta_apply_mode(uint8_t mode);
-static uint16_t iot_app_optical_sta_anchor_apply(uint8_t mode,
-                                                  uint16_t adc,
-                                                  uint16_t mapped_lux);
+static uint16_t iot_app_optical_sta_anchor_apply(uint8_t mode,uint16_t adc,uint16_t mapped_lux);
                                                   
 static void iot_app_optical_sta_function_nv_store(void);
 static void iot_app_optical_sta_function_nv_restore(void);
@@ -957,10 +951,11 @@ static void iot_app_optical_sta_function_restore_now(void);
 static void iot_app_optical_sta_function_restore_pending_process(void);
 
 static void iot_app_optical_peak_gain_clear(void);
-static void iot_app_optical_peak_gain_build(uint16_t target_lux,
-                                             uint16_t final_lux);
+static void iot_app_optical_peak_gain_build(uint16_t target_lux,uint16_t final_lux);
 static uint16_t optical_apply_peak_gain(uint16_t lux);
 
+
+static uint32_t optical_abs_diff_u32(uint32_t a, uint32_t b);
 /*************************************************-*************************************************
 *                                          STA FUNCTION
 **************************************************-*****************^******************************/
@@ -999,9 +994,9 @@ static uint16_t iot_app_optical_get_mode_lux_max(uint8_t mode)
 }
 /*************************************************-*************************************************
 *                                          STA SAVE FLASH
-**************************************************-*****************^******************************/
+*******************************************************************^******************************/
 /*
- * 保存 STA 总开关以及每个模式启用前的 ATT。独立 NV 的目的，是避免升级固件时改变原 20 个系统参数的长度。
+ * 保存 STA 总开关以及每个模式启用前的 ATT。独立 NV 的目的，是避免升级固件时改变原 20 个系统参数的长度。         
  */
 static void iot_app_optical_sta_function_nv_store(void)
 {
@@ -1654,20 +1649,7 @@ uint32_t Optical_ADC_To_Lux(uint32_t adc)
     return lux;
 }
 
-/**************************************************************************************************    
- *
- * 多级预测滤波补充
- *
- **************************************************************************************************/
-static optical_composite_filter_t optical_composite_filter;
 
-/*
- * 一级滤波 DeadBand 必须使用独立基准。
- * 不能再使用最终组合滤波输出作为下一次死区比较基准，
- * 否则二级低通会反过来改变原版一级死区行为。
- */
-static uint32_t optical_adc_first_stage_deadband_value = 0U;
-static uint8_t  optical_adc_first_stage_deadband_initialized = 0U;
  
  
 /**************************************************************************************************    
@@ -1689,6 +1671,8 @@ static uint8_t  optical_adc_first_stage_deadband_initialized = 0U;
  * 4. 当前周期 3 个平滑点取中值，得到一个周期 ADC；
  * 5. 最近 24 个周期 ADC 排序，去掉最低 1/4 和最高 1/4，
  *    对中间 1/2 取平均。
+ *
+ * 不同模式周期不同，所以为了匹配周期时长不同模式的滤波是卡着周期长度来选择参数的
  ***************************************************************************************************/
 
 #define IOT_APP_OPTICAL_FRAME_SLOT_COUNT              3U
@@ -1696,6 +1680,14 @@ static uint8_t  optical_adc_first_stage_deadband_initialized = 0U;
 #define IOT_APP_OPTICAL_ROBUST_FRAME_COUNT            24U
 #define IOT_APP_OPTICAL_ROBUST_TRIM_COUNT             (IOT_APP_OPTICAL_ROBUST_FRAME_COUNT / 4U)
 #define IOT_APP_OPTICAL_ROBUST_VALID_COUNT            (IOT_APP_OPTICAL_ROBUST_FRAME_COUNT / 2U)
+
+//= 不同模式的窗口大小和截取数量
+#define IOT_APP_OPTICAL_OTHER_FILTER_WINDOW_SIZE    8U
+#define IOT_APP_OPTICAL_OTHER_FILTER_TRIM_SIZE       2U
+#define IOT_APP_OPTICAL_OTHER_FILTER_DEADBAND        3U
+
+//= 其他模式滑动平均窗口
+#define WINDOW_SIZE 5
 
 /*
  * 1：每个周期内 3 个点取中值，抗单点毛刺能力更强。
@@ -1708,6 +1700,7 @@ static uint8_t  optical_adc_first_stage_deadband_initialized = 0U;
  * 经过 24 周期截尾平均后，再吞掉 ±2 ADC 的细小显示/判断抖动。
  */
 #define OPTICAL_ADC_RESULT_DEADBAND                   4U
+
 
 typedef struct
 {
@@ -1722,44 +1715,31 @@ static uint16_t optical_frame_adc_data[IOT_APP_OPTICAL_ROBUST_FRAME_COUNT];
 static uint8_t  optical_frame_adc_index = 0U;
 static uint8_t  optical_frame_adc_count = 0U;
 static uint8_t  optical_adc_filter_mode_backup = 0xffU;
- //= 滑动平均
-#define WINDOW_SIZE 5
 
 static uint32_t buffer[WINDOW_SIZE] = {0};
 static uint32_t buffer_sum = 0;
 static uint8_t  buffer_index = 0;
 static uint8_t  buffer_init = 0;
 
-uint32_t adc_filter(uint32_t new_sample)
-{
-    if (!buffer_init)
-    {
-        for (uint8_t i = 0; i < WINDOW_SIZE; i++)
-        {
-            buffer[i] = new_sample;
-            buffer_sum += new_sample;
-        }
-        buffer_init = 1;
-        return new_sample;
-    }
+/**************************************************************************************************    
+ *
+ * 多级k预测滤波补充（暂时没启用，时间太长超出mega周期，宏定义在单独文件里）
+ *
+ **************************************************************************************************/
+static optical_composite_filter_t optical_composite_filter;
 
-    buffer_sum -= buffer[buffer_index];
-    buffer[buffer_index] = new_sample;
-    buffer_sum += new_sample;
-
-    buffer_index++;
-    if (buffer_index >= WINDOW_SIZE)
-    {
-        buffer_index = 0;
-    }
-
-    return buffer_sum / WINDOW_SIZE;
-}
-
+/*
+ * 一级滤波 DeadBand 必须使用独立基准。
+ * 不能再使用最终组合滤波输出作为下一次死区比较基准，
+ * 否则二级低通会反过来改变原版一级死区行为。
+ */
+static uint32_t optical_adc_first_stage_deadband_value = 0U;
+static uint8_t  optical_adc_first_stage_deadband_initialized = 0U;
 /*
  * ATT 改变、模式改变时必须清空滤波历史。
  * 否则旧模式/旧 ATT 下的 ADC 会拖进新结果。
  */
+ 
 static void optical_adc_robust_filter_reset(void)
 {
     memset((uint8_t *)optical_slot_avg,
@@ -1788,6 +1768,9 @@ static void optical_adc_robust_filter_reset(void)
 }
 
 
+/*
+ * 滑动平均
+ */
 static uint16_t optical_moving_avg_u16_push(optical_moving_avg_u16_t *avg,uint16_t new_sample)
 {
     uint16_t div_count;
@@ -1831,6 +1814,9 @@ static uint16_t optical_moving_avg_u16_push(optical_moving_avg_u16_t *avg,uint16
 }
 
 
+/*
+ * 三点中值
+ */
 static uint16_t optical_median3_u16(uint16_t a,uint16_t b,uint16_t c)
 {
     uint16_t temp;
@@ -1860,6 +1846,9 @@ static uint16_t optical_median3_u16(uint16_t a,uint16_t b,uint16_t c)
 }
 
 
+/*
+ * 排序
+ */
 static void optical_sort_u16_ascending(uint16_t *data,uint8_t len)
 {
     uint8_t i;
@@ -1888,16 +1877,7 @@ static void optical_sort_u16_ascending(uint16_t *data,uint8_t len)
 
 
 /*
- * 对最近 N 个周期 ADC 做截尾平均。
- *
- * 满 24 个周期时：
- * 去掉最低 6 个；
- * 去掉最高 6 个；
- * 中间 12 个取平均。
- *
- * 未满 24 个周期时：
- * 按当前已有数量做同比例截尾。
- * 这样上电后不会等 24 个周期才有显示和输出。
+ * 对最近 N 个周期 ADC 做24点截尾平均。
  */
 static uint16_t optical_trimmed_mean_u16(const uint16_t *data,uint8_t count)
 {
@@ -2022,9 +2002,10 @@ static uint16_t optical_adc_frame_filter_push(const uint16_t *slot_adc)
     return optical_trimmed_mean_u16(optical_frame_adc_data,optical_frame_adc_count);
 }
 
-#define IOT_APP_OPTICAL_OTHER_FILTER_WINDOW_SIZE    8U
-#define IOT_APP_OPTICAL_OTHER_FILTER_TRIM_SIZE       2U
-#define IOT_APP_OPTICAL_OTHER_FILTER_DEADBAND        3U
+
+/*
+ * 主截尾平均
+ */
 static uint16_t optical_adc_other_mode_trim_filter_push(uint16_t current_data)
 {
     static uint16_t filter_data[
@@ -2132,7 +2113,39 @@ static uint16_t optical_adc_other_mode_trim_filter_push(uint16_t current_data)
 
     return output;
 }
+/*
+ * 其他模式滑动平均
+ */
+uint32_t adc_filter(uint32_t new_sample)
+{
+    if (!buffer_init)
+    {
+        for (uint8_t i = 0; i < WINDOW_SIZE; i++)
+        {
+            buffer[i] = new_sample;
+            buffer_sum += new_sample;
+        }
+        buffer_init = 1;
+        return new_sample;
+    }
 
+    buffer_sum -= buffer[buffer_index];
+    buffer[buffer_index] = new_sample;
+    buffer_sum += new_sample;
+
+    buffer_index++;
+    if (buffer_index >= WINDOW_SIZE)
+    {
+        buffer_index = 0;
+    }
+
+    return buffer_sum / WINDOW_SIZE;
+}
+
+
+/*
+ * 其他模式截尾平均
+ */
 static uint16_t optical_adc_other_mode_filter_push(uint16_t current_data)
 {
     uint32_t output;
