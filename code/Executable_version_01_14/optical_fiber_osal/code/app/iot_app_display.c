@@ -41,7 +41,19 @@ extern "C"
 /*************************************************-*************************************************
 *                                          GLOBAL VARIABLES
 **************************************************-*****************^******************************/
+/*
+ * 瞬时光强显示保持。
+ *
+ * 两次显示刷新之间，只要光强曾变化超过100 lux，
+ * 就把变化最大的那个值显示2个刷新周期。
+ */
+#define IOT_APP_DISPLAY_TRANSIENT_DIFF_LUX     100U
+#define IOT_APP_DISPLAY_TRANSIENT_HOLD_TICK      2U
 
+static uint16_t iot_app_display_lux_window_min = 0xFFFFU;
+static uint16_t iot_app_display_lux_window_max = 0U;
+static uint16_t iot_app_display_lux_hold_value = 0U;
+static uint8_t  iot_app_display_lux_hold_tick = 0U;
 /*************************************************-*************************************************
 *                                          LOCAL VARIABLES
 **************************************************-*****************^******************************/
@@ -50,7 +62,7 @@ uint8_t iot_app_display_reset_return_count = 0;
 uint8_t iot_app_display_key_count = 0;
 
 const char iot_app_display_boot_animation_string[] = "        88888888";        // 开机文字
-const char iot_app_display_version_number_string[] = "8888T042";                // 版本号
+const char iot_app_display_version_number_string[] = "8888T043";                // 版本号
 
 uint8_t iot_app_display_set_default_flag = 0; // 是否恢复出厂设置 0 否 1 是
 
@@ -1986,6 +1998,35 @@ void iot_app_display_timer_pwm_init_nixietube_scan(void)
 //== 修改一下自动设定的逻辑，避免第一次min没有被记录录用0xFFFF导致计算异常
 void iot_app_display_poll(void)
 { 
+    uint16_t current_lux;
+
+    current_lux = iot_app_data_optical_current_lux;
+
+    /*
+     * 只在主页允许刷新光强时记录瞬态。
+     * 菜单、动画期间清除记录，避免退出菜单后显示旧值。
+     */
+    if (iot_app_data_display_lux_value_flag)
+    {
+        if (current_lux < iot_app_display_lux_window_min)
+        {
+            iot_app_display_lux_window_min = current_lux;
+        }
+
+        if (current_lux > iot_app_display_lux_window_max)
+        {
+            iot_app_display_lux_window_max = current_lux;
+        }
+    }
+    else
+    {
+        iot_app_display_lux_window_min = current_lux;
+        iot_app_display_lux_window_max = current_lux;
+        iot_app_display_lux_hold_tick = 0U;
+    }
+
+
+
     if (iot_app_display_set_threshold_start_flag)
     {
         uint32_t current_lux = iot_app_data_optical_current_lux;
@@ -2253,14 +2294,104 @@ uint16_t iot_app_display_process_event(uint8_t task_id, uint16_t events)
     //== 刷新光强
     if (events & IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_EVT)
     {
-        // 定时器事件处理，刷新adc显示
+//        // 定时器事件处理，刷新adc显示
+//        if (iot_app_data_display_lux_value_flag)
+//        {
+//            //-- 70ms勉强能看，对比测试友商程序，大概为100ms-200ms刷新一次
+//            hal_nixietube_digit_right(iot_app_data_optical_current_lux);   
+//        }
+
+//        return events ^ IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_EVT;
+         
         if (iot_app_data_display_lux_value_flag)
         {
-            //-- 70ms勉强能看，对比测试友商程序，大概为100ms-200ms刷新一次
-            hal_nixietube_digit_right(iot_app_data_optical_current_lux);   
+            uint16_t current_lux;
+            uint16_t window_range;
+            uint16_t distance_to_min;
+            uint16_t distance_to_max;
+            uint16_t display_lux;
+
+            current_lux = iot_app_data_optical_current_lux;
+
+            /*
+             * 防止尚未进行第一次poll时，min仍为0xFFFF。
+             */
+            if (iot_app_display_lux_window_min == 0xFFFFU)
+            {
+                iot_app_display_lux_window_min = current_lux;
+                iot_app_display_lux_window_max = current_lux;
+            }
+
+            window_range =
+                iot_app_display_lux_window_max -
+                iot_app_display_lux_window_min;
+
+            /*
+             * 两次显示刷新之间出现过明显变化。
+             */
+            if (window_range >=
+                IOT_APP_DISPLAY_TRANSIENT_DIFF_LUX)
+            {
+                /*
+                 * 选择距离当前值更远的极值。
+                 *
+                 * 短暂遮光后恢复：选择最小值；
+                 * 短暂增强后恢复：选择最大值。
+                 */
+                distance_to_min =
+                    (current_lux >= iot_app_display_lux_window_min) ?
+                    (current_lux -
+                     iot_app_display_lux_window_min) :
+                    0U;
+
+                distance_to_max =
+                    (iot_app_display_lux_window_max >= current_lux) ?
+                    (iot_app_display_lux_window_max -
+                     current_lux) :
+                    0U;
+
+                if (distance_to_min >= distance_to_max)
+                {
+                    iot_app_display_lux_hold_value =
+                        iot_app_display_lux_window_min;
+                }
+                else
+                {
+                    iot_app_display_lux_hold_value =
+                        iot_app_display_lux_window_max;
+                }
+
+                iot_app_display_lux_hold_tick =
+                    IOT_APP_DISPLAY_TRANSIENT_HOLD_TICK;
+            }
+
+            /*
+             * 有瞬态记录时保持显示，没有时正常显示实时光强。
+             */
+            if (iot_app_display_lux_hold_tick > 0U)
+            {
+                display_lux =
+                    iot_app_display_lux_hold_value;
+
+                iot_app_display_lux_hold_tick--;
+            }
+            else
+            {
+                display_lux = current_lux;
+            }
+
+            hal_nixietube_digit_right(display_lux);
+
+            /*
+             * 开始统计下一个显示周期。
+             */
+            iot_app_display_lux_window_min = current_lux;
+            iot_app_display_lux_window_max = current_lux;
         }
 
-        return events ^ IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_EVT;
+        return events ^
+            IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_EVT;
+
     }
 
     //== 刷新阈值
