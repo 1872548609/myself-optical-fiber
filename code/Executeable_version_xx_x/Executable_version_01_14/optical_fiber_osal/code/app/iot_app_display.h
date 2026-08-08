@@ -64,7 +64,7 @@ extern "C"
 #define IOT_APP_DISPLAY_EVENT_SET_VALUE_IS_ACTIVE()                 osal_get_timeoutEx(iot_app_display_task_id, IOT_APP_DISPLAY_EVENT_SET_VALUE_EVT)
 
 #define IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_EVT                   0x0020
-#define IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_TIMEOUT               100
+#define IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_TIMEOUT               80
 #define IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_PERIOD_START()        osal_start_reload_timer(iot_app_display_task_id, IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_EVT, IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_TIMEOUT)
 #define IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_STOP()                osal_stop_timerEx(iot_app_display_task_id, IOT_APP_DISPLAY_EVENT_FLASH_ADC_VALUE_EVT)
 

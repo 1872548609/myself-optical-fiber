@@ -1604,6 +1604,8 @@ uint32_t Optical_ADC_To_Lux(uint32_t adc)
             else if (adc <= 715U){lux = 3600U+ (adc - 500U) * 2940U / 215U;}
             else{lux = 6540U+ (adc - 715U) * 3459U / 185U;}
             
+            lux = lux *14 / 10;
+            
             if (lux > 9999U){lux = 9999U;}
             break;
         }
@@ -2216,7 +2218,7 @@ static uint16_t optical_adc_other_mode_filter_push(uint16_t current_data)
  * 3. ADC映射上下限不变，仍然保持原来的范围
  **************************************************************************************************/
 
-#define OPTICAL_DISPLAY_ADC_DEADBAND      2U     // ±2 ADC 内认为是抖动，不更新显示
+#define OPTICAL_DISPLAY_ADC_DEADBAND      6U     // ±X ADC 内认为是抖动，不更新显示
 #define OPTICAL_DISPLAY_ADC_FAST_BAND     24U    // ADC大变化时快速跟随
 #define OPTICAL_DISPLAY_ADC_SLOW_DIV      4U     // 小变化时，每次跟随差值的1/4
 
