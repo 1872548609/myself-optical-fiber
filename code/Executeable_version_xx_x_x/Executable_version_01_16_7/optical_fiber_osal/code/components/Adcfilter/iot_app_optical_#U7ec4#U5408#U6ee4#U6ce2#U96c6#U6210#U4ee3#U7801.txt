@@ -1,0 +1,144 @@
+一、在 iot_app_optical.c 顶部加入头文件
+
+#include "optical_composite_filter.h"
+
+
+二、在原版一级滤波静态变量附近加入以下状态
+
+static optical_composite_filter_t optical_composite_filter;
+
+/*
+ * 一级滤波 DeadBand 必须使用独立基准。
+ * 不能再使用最终组合滤波输出作为下一次死区比较基准，
+ * 否则二级低通会反过来改变原版一级死区行为。
+ */
+static uint32_t optical_adc_first_stage_deadband_value = 0U;
+static uint8_t  optical_adc_first_stage_deadband_initialized = 0U;
+
+
+三、在 optical_adc_robust_filter_reset() 末尾加入
+
+    optical_composite_filter_reset(&optical_composite_filter);
+    optical_adc_first_stage_deadband_value = 0U;
+    optical_adc_first_stage_deadband_initialized = 0U;
+
+这样模式切换或原版要求清空一级滤波历史时，组合滤波也同步清空。
+
+
+四、用下面完整函数替换原来的 optical_adc_result_apply()
+
+static void optical_adc_result_apply(uint32_t current_adc)
+{
+    uint16_t current_noise_value;
+    uint32_t first_stage_adc;
+
+    /*
+     * current_adc 是原版一级滤波结果：
+     * 点位滑动平均 + 周期中值 + 24 周期截尾平均。
+     */
+    first_stage_adc = current_adc;
+
+    /*
+     * 原版 DeadBand 仍然在一级滤波结果上生效。
+     * 使用独立的一级基准，不能用最终组合滤波输出作为基准。
+     */
+    if (optical_adc_first_stage_deadband_initialized == 0U)
+    {
+        optical_adc_first_stage_deadband_value = first_stage_adc;
+        optical_adc_first_stage_deadband_initialized = 1U;
+    }
+    else if (optical_abs_diff_u32(
+                 first_stage_adc,
+                 optical_adc_first_stage_deadband_value)
+             <= OPTICAL_ADC_RESULT_DEADBAND)
+    {
+        first_stage_adc = optical_adc_first_stage_deadband_value;
+    }
+    else
+    {
+        optical_adc_first_stage_deadband_value = first_stage_adc;
+    }
+
+    /*
+     * 组合滤波输入是已经经过原版 DeadBand 的一级滤波值。
+     * 窗口未满或处于快速状态时输出一级值；
+     * 稳定状态输出 alpha=0.02 的二级低通值。
+     */
+    current_adc = optical_composite_filter_update(
+        &optical_composite_filter,
+        (uint16_t)first_stage_adc,
+        iot_app_data_optical_current_mode);
+
+    iot_app_data_optical_current_adc_value = current_adc;
+
+    /* 数据转换：ADC 差值 -> 光强 lux。 */
+    if (iot_app_data_vdd_adc_value >=
+        iot_app_data_optical_current_adc_value)
+    {
+        iot_app_data_optical_delta_adc_value =
+            iot_app_data_vdd_adc_value -
+            iot_app_data_optical_current_adc_value;
+
+        current_noise_value =
+            iot_app_optical_adc_to_lux_table[
+                iot_app_data_optical_current_mode].noise_value;
+
+        if (iot_app_data_optical_delta_adc_value >=
+            current_noise_value)
+        {
+            iot_app_data_optical_delta_adc_value -=
+                current_noise_value;
+        }
+        else
+        {
+            iot_app_data_optical_delta_adc_value = 0U;
+        }
+    }
+    else
+    {
+        iot_app_data_optical_delta_adc_value = 0U;
+    }
+
+    iot_app_data_optical_delta_voltage_mv =
+        iot_app_data_optical_delta_adc_value;
+    iot_app_data_optical_delta_voltage_mv *= 3300U;
+    iot_app_data_optical_delta_voltage_mv /= 4095U;
+
+    optical_update_lux_from_delta_adc(
+        iot_app_data_optical_delta_adc_value);
+
+    optical_output_control_update();
+}
+
+
+五、在 iot_app_optical_init() 中加入一次初始化
+
+    optical_composite_filter_init(&optical_composite_filter);
+    optical_adc_first_stage_deadband_value = 0U;
+    optical_adc_first_stage_deadband_initialized = 0U;
+
+
+六、Keil 工程中新增文件
+
+1. 将 optical_composite_filter.c 加入 app 分组。
+2. 将 optical_composite_filter.h 放到 code/app 目录。
+3. 保证 code/app 已在 Include Paths 中；当前工程已经包含该路径。
+
+
+七、RTT 调试
+
+默认：
+#define OPTICAL_COMPOSITE_FILTER_RTT_ENABLE 0U
+
+开启：
+#define OPTICAL_COMPOSITE_FILTER_RTT_ENABLE 1U
+
+默认每 10 次组合滤波更新打印一次：
+#define OPTICAL_COMPOSITE_FILTER_RTT_DIV 10U
+
+打印格式：
+CF,mode:0,f1:123,kx1000:-450,fast:1,lpf:120,out:123
+
+注意：你当前 iot_app_optical.c 的 ADC 中断里还存在一条每帧执行的
+SEGGER_RTT_printf("raw:[...], filter:...")。
+做正式响应速度测试时应注释掉，否则它会持续占用 ADC 中断时间。
