@@ -1,10 +1,11 @@
-/* 各功率模式的ADC范围、MEGA逐点查表、其他模式分段映射及光强限幅。 */
+/* 各功率模式的ADC范围、MEGA步长10查表、其他模式分段映射及光强限幅。 */
 
 #include <stdint.h>
 #include "iot_app_optical_zero.h"
 #include "hal_types.h"
 #include "iot_app_common_data.h"
 #include "iot_app_optical_mapping.h"
+#include "iot_app_optical_filter.h"
 
 /* MEGA固定光强偏移（当前为0），不是手动清零标定值。
  * ADC_MIN/MAX用于映射前限幅，LUX_MIN/MAX为输出边界，
@@ -51,48 +52,27 @@ iot_app_optical_adc_to_lux_t iot_app_optical_adc_to_lux_table[IOT_APP_OPTICAL_MO
  * 输入是上游已扣除固定噪声的差值ADC，不是原始ADC：
  *   delta_adc = max(4095 - raw_adc - 15, 0)
  * 电压按3.3V、12位量程换算；稳健拟合 V(d) = 3.40340965 - 115.83333106/d。
- * 用拟合电压反推距离，按本次实测距离-LUX曲线离线插值，生成逐ADC值表。
+ * 用拟合电压反推距离，按本次实测距离-LUX曲线离线插值，生成逐ADC值表，再以10个ADC为间隔取样。
  * 700mm对应差值约62，LUX=2820；更弱信号因测量接近满量程，
- * 采用(出厂零点23, 0)到(62, 2820)的连续线性连接，待实机校准。
+ * 上一版采用(出厂零点23, 0)到(62, 2820)的连续线性连接；本版为稀疏表插值近似。
  * 差值 >= 293 时饱和为9999。目标表值已是实测显示光强，
  * 不再重复乘1.4。表内光强未做60量化，保留检测/STA精度。
  */
-static const uint16_t optical_mega_lux_lut[IOT_APP_OPTICAL_MEGA_ATT_ADC_VALUE_MAX + 1U] =
+#define OPTICAL_MEGA_LUT_STEP  10U
+
+/* 23,33,...,293，共28点；修改步长时必须同时重新生成下表。 */
+static const uint16_t optical_mega_lux_lut[] =
 {
-       0U,    0U,    0U,    0U,    0U,    0U,    0U,    0U,    0U,    0U,  /* delta_adc:   0~  9 */
-       0U,    0U,    0U,    0U,    0U,    0U,    0U,    0U,    0U,    0U,  /* delta_adc:  10~ 19 */
-       0U,    0U,    0U,    0U,   72U,  145U,  217U,  289U,  362U,  434U,  /* delta_adc:  20~ 29 */
-     506U,  578U,  651U,  723U,  795U,  868U,  940U, 1012U, 1085U, 1157U,  /* delta_adc:  30~ 39 */
-    1229U, 1302U, 1374U, 1446U, 1518U, 1591U, 1663U, 1735U, 1808U, 1880U,  /* delta_adc:  40~ 49 */
-    1952U, 2025U, 2097U, 2169U, 2242U, 2314U, 2386U, 2458U, 2531U, 2603U,  /* delta_adc:  50~ 59 */
-    2675U, 2748U, 2820U, 2840U, 2860U, 2880U, 2900U, 2919U, 2939U, 2958U,  /* delta_adc:  60~ 69 */
-    2977U, 2996U, 3015U, 3033U, 3052U, 3070U, 3088U, 3106U, 3123U, 3141U,  /* delta_adc:  70~ 79 */
-    3158U, 3175U, 3192U, 3209U, 3226U, 3245U, 3278U, 3311U, 3343U, 3368U,  /* delta_adc:  80~ 89 */
-    3384U, 3399U, 3415U, 3441U, 3472U, 3502U, 3533U, 3551U, 3566U, 3581U,  /* delta_adc:  90~ 99 */
-    3596U, 3620U, 3649U, 3678U, 3706U, 3741U, 3783U, 3824U, 3865U, 3904U,  /* delta_adc: 100~109 */
-    3931U, 3958U, 3984U, 4011U, 4037U, 4063U, 4089U, 4114U, 4139U, 4165U,  /* delta_adc: 110~119 */
-    4190U, 4214U, 4239U, 4265U, 4301U, 4337U, 4373U, 4409U, 4443U, 4466U,  /* delta_adc: 120~129 */
-    4489U, 4512U, 4535U, 4558U, 4580U, 4603U, 4625U, 4647U, 4669U, 4696U,  /* delta_adc: 130~139 */
-    4728U, 4760U, 4792U, 4824U, 4855U, 4878U, 4898U, 4919U, 4939U, 4959U,  /* delta_adc: 140~149 */
-    4980U, 5019U, 5059U, 5098U, 5137U, 5176U, 5215U, 5245U, 5274U, 5302U,  /* delta_adc: 150~159 */
-    5330U, 5358U, 5386U, 5414U, 5441U, 5468U, 5496U, 5523U, 5549U, 5576U,  /* delta_adc: 160~169 */
-    5602U, 5629U, 5655U, 5681U, 5706U, 5732U, 5758U, 5798U, 5840U, 5882U,  /* delta_adc: 170~179 */
-    5923U, 5964U, 6005U, 6046U, 6076U, 6100U, 6124U, 6147U, 6171U, 6194U,  /* delta_adc: 180~189 */
-    6218U, 6242U, 6280U, 6318U, 6356U, 6394U, 6432U, 6469U, 6506U, 6543U,  /* delta_adc: 190~199 */
-    6572U, 6601U, 6630U, 6659U, 6688U, 6716U, 6745U, 6773U, 6790U, 6804U,  /* delta_adc: 200~209 */
-    6818U, 6832U, 6846U, 6859U, 6873U, 6886U, 6900U, 6939U, 6979U, 7018U,  /* delta_adc: 210~219 */
-    7058U, 7097U, 7136U, 7174U, 7213U, 7251U, 7289U, 7327U, 7364U, 7402U,  /* delta_adc: 220~229 */
-    7439U, 7476U, 7513U, 7550U, 7586U, 7622U, 7658U, 7694U, 7730U, 7765U,  /* delta_adc: 230~239 */
-    7801U, 7836U, 7871U, 7905U, 7940U, 7974U, 8013U, 8053U, 8093U, 8132U,  /* delta_adc: 240~249 */
-    8171U, 8210U, 8249U, 8287U, 8326U, 8364U, 8402U, 8440U, 8477U, 8515U,  /* delta_adc: 250~259 */
-    8552U, 8589U, 8626U, 8662U, 8699U, 8735U, 8771U, 8807U, 8849U, 8895U,  /* delta_adc: 260~269 */
-    8941U, 8986U, 9031U, 9076U, 9121U, 9165U, 9209U, 9253U, 9297U, 9341U,  /* delta_adc: 270~279 */
-    9389U, 9440U, 9491U, 9541U, 9592U, 9642U, 9692U, 9742U, 9791U, 9840U,  /* delta_adc: 280~289 */
-    9890U, 9938U, 9987U, 9999U,  /* delta_adc: 290~293 */
+       0U,  723U, 1446U, 2169U, 2840U, 3033U, 3209U,  /* delta_adc: 23~83, step 10 */
+    3441U, 3678U, 4011U, 4265U, 4558U, 4824U, 5098U,  /* delta_adc: 93~153, step 10 */
+    5414U, 5681U, 6046U, 6318U, 6659U, 6859U, 7174U,  /* delta_adc: 163~223, step 10 */
+    7550U, 7905U, 8287U, 8662U, 9076U, 9541U, 9999U,  /* delta_adc: 233~293, step 10 */
 };
 
+
 /*
- * 出厂零点时直接按ADC下标查表，无循环、乘除法或浮点。
+ * 固定步长10查表：由差值ADC直接计算下标和余数，再做一次线性插值。
+ * 无循环、无需搜索区间、无浮点；表头23和表尾293均为精确锚点。
  * 手动零点仍只影响原先第一段(ADC < 90)，保持90及以上曲线不变。
  * 在低段把当前零点~90等比例换算到出厂零点~90，再查同一张表。
  */
@@ -100,6 +80,11 @@ static uint32_t optical_mega_adc_to_lux(uint32_t adc)
 {
     uint32_t zero = optical_zero_get();
     uint32_t span;
+    uint32_t offset;
+    uint32_t index;
+    uint32_t remainder;
+    uint32_t lux_low;
+    uint32_t lux_high;
 
     if (adc <= zero)
         return 0U;
@@ -118,8 +103,62 @@ static uint32_t optical_mega_adc_to_lux(uint32_t adc)
                 IOT_APP_OPTICAL_ZERO_FACTORY_ADC) + span / 2U) / span;
     }
 
-    return optical_mega_lux_lut[adc];
+    /* 先扣除表起点，得到从ADC=23开始的相对坐标。 */
+    offset = adc - IOT_APP_OPTICAL_ZERO_FACTORY_ADC;
+    index = offset / OPTICAL_MEGA_LUT_STEP;
+    remainder = offset % OPTICAL_MEGA_LUT_STEP;
+
+    /* 正好落到锚点，直接返回；上方饱和判断确保index+1不越界。 */
+    lux_low = optical_mega_lux_lut[index];
+    if (remainder == 0U)
+        return lux_low;
+
+    lux_high = optical_mega_lux_lut[index + 1U];
+
+    /* 线性插值，整数四舍五入。 */
+    return lux_low +
+           ((lux_high - lux_low) * remainder +
+            OPTICAL_MEGA_LUT_STEP / 2U) / OPTICAL_MEGA_LUT_STEP;
 }
+
+
+#if OPTICAL_MEGA_OVERSAMPLE_ENABLE
+/* MEGA专用x6高精度查表。沿用原28个LUX锚点，
+ * 原ADC步长10 -> x6坐标步长60，无新增标定数据。
+ * 原12位接口继续供校零、STA及其他调用者使用。 */
+uint16_t optical_mega_delta_to_lux_x6(uint32_t adc_x6)
+{
+    uint32_t zero_x6 = optical_zero_get() * OPTICAL_MEGA_ADC_SCALE;
+    uint32_t factory_x6 = IOT_APP_OPTICAL_ZERO_FACTORY_ADC * OPTICAL_MEGA_ADC_SCALE;
+    uint32_t first_x6 = IOT_APP_OPTICAL_ZERO_FIRST_ADC * OPTICAL_MEGA_ADC_SCALE;
+    uint32_t span, offset, index, remain, low, high;
+    const uint32_t step_x6 = OPTICAL_MEGA_LUT_STEP * OPTICAL_MEGA_ADC_SCALE;
+
+    if (adc_x6 <= zero_x6)
+        return 0U;
+    if (adc_x6 >= IOT_APP_OPTICAL_MEGA_ATT_ADC_VALUE_MAX * OPTICAL_MEGA_ADC_SCALE)
+        return 9999U;
+
+    if ((zero_x6 != factory_x6) && (adc_x6 < first_x6))
+    {
+        span = first_x6 - zero_x6;
+        adc_x6 = factory_x6 +
+                 ((adc_x6 - zero_x6) * (first_x6 - factory_x6) + span / 2U) / span;
+    }
+    /* 防止异常标定值导致无符号下溢。 */
+    if (adc_x6 <= factory_x6)
+        return 0U;
+
+    offset = adc_x6 - factory_x6;
+    index = offset / step_x6;
+    remain = offset - index * step_x6;
+    low = optical_mega_lux_lut[index];
+    if (remain == 0U)
+        return (uint16_t)low;
+    high = optical_mega_lux_lut[index + 1U];
+    return (uint16_t)(low + ((high - low) * remain + step_x6 / 2U) / step_x6);
+}
+#endif
 
 /* 获取指定模式的光强上限；未知模式沿用MEGA上限。 */
 

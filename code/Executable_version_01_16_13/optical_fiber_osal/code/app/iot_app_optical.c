@@ -56,43 +56,56 @@ extern "C"
 #define IOT_APP_OPTICAL_LONG_PERIOD_START_COUNT                     2
 #define IOT_APP_OPTICAL_SHORT_PERIOD_START_COUNT                    3
 
-/* TMR3 为 48 MHz。每次发射只触发ADC一次，连续转换到CH3，再取指定三点。 */
-#define OPTICAL_PULSE_TX_CC              336U  /* CH2/CH3: 12 us，保持原发射宽度 */
-#define OPTICAL_PULSE_START_CC           192U  /* CH1: 4 us，与旧版第一点一致 */
-#define OPTICAL_PULSE_COUNT                3U  /* 每个脉冲参与平均的点数 */
-#define OPTICAL_ADC_DMA_COUNT             16U  /* 非循环DMA缓冲区，实际约8点/脉冲 */
+/* TMR3/TMR15均为48MHz。保持当前7us发射脉宽，每次发射硬件触发两次ADC。 */
+#define OPTICAL_PULSE_TX_CC                336U  /* CH2/CH3: 7 us */
+#define OPTICAL_PULSE_START_CC             156U  /* TMR3 CH1: 3.25 us */
+#define OPTICAL_PULSE_FIRST_CC              12U  /* TMR15首次比较延时0.25 us */
+#define OPTICAL_PULSE_STEP_CC               82U  /* 82/48 = 1.7083 us */
+#define OPTICAL_PULSE_COUNT                  2U  /* 每个发射脉冲两个点 */
+#define OPTICAL_ADC_DMA_COUNT    OPTICAL_PULSE_COUNT  /* 两点循环DMA */
+#define OPTICAL_PULSE_END_GUARD_CC         192U  /* 下次UPDATE前预留4us */
+#define OPTICAL_ADC_CONVERSION_BUDGET_CC     64U  /* 单点约1.333us工程预算 */
+#define OPTICAL_ADC_SYNC_GUARD_CC            12U  /* 预留0.25us触发同步/DMA裕量 */
+#define OPTICAL_ADC_CAPTURE_DIAG_ENABLE      1U  /* 1: Keil观察诊断；0: 关闭 */
 
-/* 下标从0开始；默认保留约4/6/7us三个点，接近旧版4/5.75/7.5us。 */
-#define OPTICAL_ADC_POINT_0                 0U
-#define OPTICAL_ADC_POINT_1                 1U
-#define OPTICAL_ADC_POINT_2                 2U
-
-/* 老版本01_16_9的TMR3_TRGO实际使用TRG3；SDK/手册触发源说明不一致，
- * 沿用该项目已有配置，不使用TMR15。 */
-#define OPTICAL_ADC_TRIGGER_SOURCE         ADC_EXT_TRIG_CONV_TRG3
-#define OPTICAL_PULSE_END_GUARD_CC        192U  /* 预留4us，兼容25us短周期 */
-#define OPTICAL_ADC_STOP_TIMEOUT_CC       144U  /* 等待停止最多约3us（不含后续重装） */
-#define OPTICAL_ADC_STOP_SPIN_LIMIT        64U  /* 双重保护，禁止ISR无限等待 */
-#define OPTICAL_ADC_CONT_DIAG_ENABLE        1U  /* 1: Keil观察诊断变量；0: 关闭 */
-
-#if (IOT_APP_OPTICAL_FRAME_SLOT_COUNT != 3U) || (OPTICAL_PULSE_COUNT != 3U)
-#error Optical acquisition requires three selected samples per pulse and three pulses per frame
+/* MEGA原始六点RTT测试；不影响滤波/映射。
+ * 1=每帧记录，DIV=2/4可降低日志速率，但每条仍保留原始六点。 */
+#ifndef OPTICAL_MEGA_RAW_RTT_ENABLE
+#define OPTICAL_MEGA_RAW_RTT_ENABLE          1U
 #endif
-#if (OPTICAL_ADC_POINT_0 >= OPTICAL_ADC_POINT_1) || \
-    (OPTICAL_ADC_POINT_1 >= OPTICAL_ADC_POINT_2) || \
-    (OPTICAL_ADC_POINT_2 >= OPTICAL_ADC_DMA_COUNT) || \
-    (OPTICAL_ADC_DMA_COUNT > 65535U)
-#error Invalid ADC_DMA sample indices
+#ifndef OPTICAL_MEGA_RAW_RTT_DIV
+#define OPTICAL_MEGA_RAW_RTT_DIV             1U
 #endif
-/* 按1.333us/点的工程预算，另外预留1us，限制所选点在12us脉冲内。
- * 这不是硬件保证值，修改下标/触发点后仍需用实测波形确认。 */
-//#if (OPTICAL_PULSE_START_CC <= 48U) || \
-//    (OPTICAL_PULSE_START_CC + (OPTICAL_ADC_POINT_2 + 1U) * 64U + 48U > OPTICAL_PULSE_TX_CC)
-//#error Selected ADC samples may extend outside the optical pulse
-//#endif
-//#if (OPTICAL_PULSE_TX_CC + OPTICAL_PULSE_END_GUARD_CC >= IOT_APP_OPTICAL_ATT_PERIOD_VALUE_25US)
-//#error Insufficient time after the optical pulse in high speed mode
-//#endif
+#define OPTICAL_MEGA_RAW_RTT_QUEUE_SIZE      8U   /* 实际容量7帧，112字节有效载荷 */
+#define OPTICAL_MEGA_RAW_RTT_POLL_BUDGET     4U   /* 每次主循环最多发送4行 */
+#if (OPTICAL_MEGA_RAW_RTT_ENABLE > 1U) || (OPTICAL_MEGA_RAW_RTT_DIV < 1U)
+#error Invalid MEGA raw RTT config
+#endif
+#if (OPTICAL_MEGA_RAW_RTT_QUEUE_SIZE < 2U) || (OPTICAL_MEGA_RAW_RTT_QUEUE_SIZE > 128U) || \
+    ((OPTICAL_MEGA_RAW_RTT_QUEUE_SIZE & (OPTICAL_MEGA_RAW_RTT_QUEUE_SIZE - 1U)) != 0U)
+#error MEGA RAW RTT queue size must be a power of two, 2..128
+#endif
+
+#if (IOT_APP_OPTICAL_FRAME_SLOT_COUNT != 3U) || (OPTICAL_PULSE_COUNT != 2U)
+#error Optical acquisition requires two samples per pulse and three pulses per frame
+#endif
+#if (OPTICAL_PULSE_START_CC <= 48U) || (OPTICAL_PULSE_FIRST_CC == 0U) || \
+    (OPTICAL_PULSE_FIRST_CC >= OPTICAL_PULSE_STEP_CC) || \
+    (OPTICAL_PULSE_STEP_CC <= OPTICAL_ADC_CONVERSION_BUDGET_CC)
+#error Invalid optical trigger timing
+#endif
+/* 最后一个ADC点完成、TMR15停止，均应早于CH3。
+ * 这些为工程预算，不代替实际采样/模拟信号波形测试。 */
+#if (OPTICAL_PULSE_START_CC + OPTICAL_PULSE_FIRST_CC + \
+     (OPTICAL_PULSE_COUNT - 1U) * OPTICAL_PULSE_STEP_CC + \
+     OPTICAL_ADC_CONVERSION_BUDGET_CC + OPTICAL_ADC_SYNC_GUARD_CC > OPTICAL_PULSE_TX_CC) || \
+    (OPTICAL_PULSE_START_CC + OPTICAL_PULSE_COUNT * OPTICAL_PULSE_STEP_CC + \
+     OPTICAL_ADC_SYNC_GUARD_CC > OPTICAL_PULSE_TX_CC)
+#error Selected ADC samples may extend outside the optical pulse
+#endif
+#if (OPTICAL_PULSE_TX_CC + OPTICAL_PULSE_END_GUARD_CC >= IOT_APP_OPTICAL_ATT_PERIOD_VALUE_25US)
+#error Insufficient time after the optical pulse in high speed mode
+#endif
 
 /*************************************************-*************************************************
 *                                               MACRO
@@ -131,16 +144,7 @@ uint8_t  iot_app_optical_timer3_period_count = 0;
 volatile uint32_t iot_app_optical_timer3_period_short = IOT_APP_OPTICAL_ATT_PERIOD_VALUE_25US;
 volatile uint32_t iot_app_optical_timer3_period_long  = IOT_APP_OPTICAL_ATT_PERIOD_VALUE_50US;
 
-/* DMA1通道1及ADC控制/状态位。 */
-#define OPT_HW_DMA_TC               (1UL << 1)
-#define OPT_HW_DMA_TE               (1UL << 3)
-#define OPT_HW_DMA_ALL               0x0FUL
-#define OPT_HW_ADC_START            (1UL << 2)
-#define OPT_HW_ADC_STOP             (1UL << 4)
-#define OPT_HW_ADC_OVR              (1UL << 4)
-#define OPT_HW_ADC_CLEAR_FLAGS      0x1EUL    /* EOSMP/EOC/EOSEQ/OVR，W1C */
-
-/* DMA每个脉冲从缓冲区0开始写入，非循环，不会回头覆盖第一点。 */
+/* DMA循环模式：单脉冲两次转换写入[0]、[1]，完成后硬件自动回到[0]。 */
 static volatile uint16_t optical_adc_dma[OPTICAL_ADC_DMA_COUNT];
 static uint8_t optical_adc_armed;
 static uint16_t optical_adc_slots[IOT_APP_OPTICAL_FRAME_SLOT_COUNT];
@@ -148,14 +152,167 @@ static volatile uint8_t optical_adc_slot_count;
 static volatile uint16_t optical_adc_pending[IOT_APP_OPTICAL_FRAME_SLOT_COUNT];
 static volatile uint8_t optical_adc_frame_ready;
 
-#if OPTICAL_ADC_CONT_DIAG_ENABLE
-/* Keil Watch可直接观察：采样数、丢弃脉冲数、停止超时数；ISR不做RTT打印。 */
-static volatile uint16_t optical_adc_last_sample_count;
-static volatile uint32_t optical_adc_drop_count;
-static volatile uint32_t optical_adc_stop_timeout_count; /* 含跨周期提前终止等待 */
+#if OPTICAL_ADC_CAPTURE_DIAG_ENABLE
+static volatile uint16_t optical_adc_last_sample_count; /* 已确认的本轮点数（正常为2） */
+static volatile uint32_t optical_adc_drop_count;        /* 异常脉冲计数 */
+static volatile uint32_t optical_adc_tmr15_timeout_count; /* CH3时TMR15仍未结束 */
 #endif
 
-/* 判定当前是否处于发射结束到下一次UPDATE前的空闲区间。 */
+#if OPTICAL_MEGA_RAW_RTT_ENABLE
+/* TMR3 CH3是唯一生产者，OSAL poll是唯一消费者。
+ * 只在完整有效的MEGA帧入队；RTT缓冲满时保留未发送帧。
+ * 本队列满只丢新日志，不丢正常滤波帧、不等待。 */
+typedef struct
+{
+    uint32_t seq;
+    uint16_t adc[6];
+} optical_mega_raw_rtt_record_t;
+
+static volatile optical_mega_raw_rtt_record_t optical_mega_rtt_queue[OPTICAL_MEGA_RAW_RTT_QUEUE_SIZE];
+static volatile uint8_t optical_mega_rtt_head;
+static volatile uint8_t optical_mega_rtt_tail;
+static uint16_t optical_mega_rtt_raw[6];
+static volatile uint8_t optical_mega_rtt_raw_mask;
+/* seq在MEGA的第三个CH3先计数，包括采样失败的帧，因此跳号可见。 */
+static volatile uint32_t optical_mega_rtt_frame_seq;
+static volatile uint32_t optical_mega_rtt_drop_count;
+static volatile uint32_t optical_mega_rtt_write_count;
+
+static void optical_mega_raw_rtt_push(void)
+{
+    uint8_t head = optical_mega_rtt_head;
+    uint8_t next = (uint8_t)((head + 1U) & (OPTICAL_MEGA_RAW_RTT_QUEUE_SIZE - 1U));
+    uint8_t i;
+
+#if (OPTICAL_MEGA_RAW_RTT_DIV != 1U)
+    if ((optical_mega_rtt_frame_seq % OPTICAL_MEGA_RAW_RTT_DIV) != 0U)
+        return;
+#endif
+
+    if (next == optical_mega_rtt_tail)
+    {
+        optical_mega_rtt_drop_count++;
+        return;
+    }
+
+    optical_mega_rtt_queue[head].seq = optical_mega_rtt_frame_seq;
+    for (i = 0U; i < 6U; i++)
+        optical_mega_rtt_queue[head].adc[i] = optical_mega_rtt_raw[i];
+
+    /* 数据全部写好后再发布head，避免主循环读到未完成的帧。 */
+    __DMB();
+    optical_mega_rtt_head = next;
+}
+
+/* 十进制整数转换，仅用于主循环，避免printf的大栈和格式化开销。 */
+static char *optical_mega_rtt_u32(char *out, uint32_t value)
+{
+    char tmp[10];
+    uint8_t n = 0U;
+    uint32_t q;
+
+    do
+    {
+        q = value / 10U;
+        tmp[n++] = (char)('0' + (value - q * 10U));
+        value = q;
+    } while (value != 0U);
+
+    do
+    {
+        *out++ = tmp[--n];
+    } while (n != 0U);
+    return out;
+}
+
+static void optical_mega_raw_rtt_poll(void)
+{
+    uint8_t tail, i, budget;
+    char line[48];
+    char *p;
+
+    if (iot_app_data_optical_current_mode != IOT_APP_OPTICAL_MODE_MEGA)
+    {
+        /* 退出MEGA后丢弃尚未发出的日志，不向其他模式打印。
+         * 不复位全局序号/丢帧统计，保留调试信息。 */
+        optical_mega_rtt_tail = optical_mega_rtt_head;
+        return;
+    }
+
+    for (budget = 0U; budget < OPTICAL_MEGA_RAW_RTT_POLL_BUDGET; budget++)
+    {
+        tail = optical_mega_rtt_tail;
+        if (tail == optical_mega_rtt_head)
+            return;
+
+        /* 最长42字节(seq 10位+6个4位ADC+逗号+CRLF)。
+         * 空间不够则下次poll重试，同一帧不提前出队。 */
+        if (SEGGER_RTT_GetAvailWriteSpace(0U) < 42U)
+            return;
+
+        __DMB();
+        p = optical_mega_rtt_u32(line, optical_mega_rtt_queue[tail].seq);
+        for (i = 0U; i < 6U; i++)
+        {
+            *p++ = ',';
+            p = optical_mega_rtt_u32(p, optical_mega_rtt_queue[tail].adc[i]);
+        }
+        *p++ = '\r';
+        *p++ = '\n';
+
+        /* Channel0单一写入者。一次写整行，成功返回1；不锁中断、
+         * 不阻塞、不发半行。禁止同时开启其他IRQ内的Channel0日志。 */
+        if (SEGGER_RTT_WriteSkipNoLock(0U, line, (unsigned)(p - line)) == 0U)
+            return;
+
+        __DMB();
+        optical_mega_rtt_tail = (uint8_t)((tail + 1U) & (OPTICAL_MEGA_RAW_RTT_QUEUE_SIZE - 1U));
+        optical_mega_rtt_write_count++;
+    }
+}
+#endif
+
+/* TMR3 CH1 OC1REF -> TMR15 ITR1 -> TMR15 CH1 OC1REF -> ADC。
+ * TMR15的单脉冲模式配合REPCNT=1，只产生两次比较上升沿。
+ * 所有初始化使用APM32 SDK；内部TRGO无需GPIO复用输出/定时器中断。 */
+static void optical_adc_timer15_init(void)
+{
+    TMR_TimeBase_T timeBase;
+    TMR_OCConfig_T oc;
+
+    RCM_EnableAPB2PeriphClock(RCM_APB2_PERIPH_TMR15);
+    TMR_Reset(TMR15);
+
+    TMR_ConfigTimeBaseStruct(&timeBase);
+    timeBase.div = 0U;
+    timeBase.counterMode = TMR_COUNTER_MODE_UP;
+    timeBase.clockDivision = TMR_CKD_DIV1;
+    timeBase.period = OPTICAL_PULSE_STEP_CC - 1U;
+    timeBase.repetitionCounter = OPTICAL_PULSE_COUNT - 1U;
+    TMR_ConfigTimeBase(TMR15, &timeBase);
+
+    TMR_OCConfigStructInit(&oc);
+    oc.OC_Mode = TMR_OC_MODE_PWM2;
+    oc.OC_OutputState = TMR_OUTPUT_STATE_DISABLE;
+    oc.OC_Polarity = TMR_OC_POLARITY_HIGH;
+    oc.Pulse = OPTICAL_PULSE_FIRST_CC;
+    TMR_OC1Config(TMR15, &oc);
+    TMR_OC1PreloadConfig(TMR15, TMR_OC_PRELOAD_DISABLE);
+
+    TMR_SelectOnePulseMode(TMR15, TMR_OPMODE_SINGLE);
+    TMR_SelectOutputTrigger(TMR15, TMR_TRGOSOURCE_OC1REF);
+
+    /* 重装PSC和重复计数器，初始CNT=0，清除初始化产生的UPDATE。 */
+    TMR_GenerateEvent(TMR15, TMR_EVENT_UPDATE);
+    TMR_SetCounter(TMR15, 0U);
+    TMR_ClearStatusFlag(TMR15, TMR_FLAG_UPDATE | TMR_FLAG_CH1);
+    TMR_SelectInputTrigger(TMR15, TMR_TS_ITR1);
+    TMR_SelectSlaveMode(TMR15, TMR_SLAVEMODE_TRIGGER);
+    /* 不调用TMR_Enable(TMR15)，等待TMR3 CH1的硬件启动边沿。 */
+}
+
+/* 发射已结束且距离下一次UPDATE还有保护时间。
+ * 中断内直接读取状态以减少函数调用；初始化均使用SDK函数。 */
 static uint8_t optical_adc_quiet_window(void)
 {
     uint32_t arr = TMR3->AUTORLD;
@@ -167,151 +324,127 @@ static uint8_t optical_adc_quiet_window(void)
                      !IOT_APP_OPTICAL_TIMER_ATT_PERIOD_UPDATE_INTERRUPT());
 }
 
-/* 滤波复位时，丢弃尚未组完或未被消费的旧帧。 */
 void optical_adc_capture_reset(void)
 {
+    /* 模式/ATT/初始化复位时，防止中断读到半复位的状态。 */
+    uint32_t primask = __get_PRIMASK();
+    __disable_irq();
     optical_adc_slot_count = 0U;
     optical_adc_frame_ready = 0U;
+#if OPTICAL_MEGA_RAW_RTT_ENABLE
+    optical_mega_rtt_raw_mask = 0U;
+#endif
+    __set_PRIMASK(primask);
 }
 
 static void optical_adc_drop_pulse(void)
 {
-    /* 当前脉冲不完整，禁止和其他周期的数据拼接成帧。 */
+    optical_adc_armed = 0U;
     optical_adc_slot_count = 0U;
-#if OPTICAL_ADC_CONT_DIAG_ENABLE
+#if OPTICAL_ADC_CAPTURE_DIAG_ENABLE
     optical_adc_drop_count++;
 #endif
 }
 
-/* 只停止转换，不关闭ADC/校准/重新初始化。
- * STOPCEN置位后等待硬件清除STARTCEN和STOPCEN；
- * 发生异常时有定时器超时和有限循环两重保护。 */
-static uint8_t optical_adc_stop_and_wait(void)
+/* 仅异常路径：TMR15已停止，且在空闲窗口内，重新同步DMA。
+ * 不停止ADC；单次转换完成后，ADC保持等待下一次外部触发。 */
+static void optical_adc_recover(void)
 {
-    uint32_t ctrl = ADC->CTRL;
-    uint32_t start = TMR3->CNT;
-    uint32_t i;
+    DMA_Disable(DMA1_CHANNEL_1);
+    if (DMA1_CHANNEL_1->CHCFG_B.CHEN != 0U)
+        return;
 
-    if ((ctrl & OPT_HW_ADC_START) && !(ctrl & OPT_HW_ADC_STOP))
-        ADC->CTRL_B.STOPCEN = BIT_SET;
+    (void)ADC_ReadConversionValue();
+    ADC_ClearStatusFlag(ADC_FLAG_CSMP | ADC_FLAG_CC | ADC_FLAG_CS | ADC_FLAG_OVR);
+    DMA_ClearStatusFlag(DMA1_FLAG_AL1);
+    DMA_SetDataNumber(DMA1_CHANNEL_1, OPTICAL_ADC_DMA_COUNT);
+    TMR_ClearStatusFlag(TMR15, TMR_FLAG_UPDATE);
 
-    for (i = 0U; i < OPTICAL_ADC_STOP_SPIN_LIMIT; i++)
-    {
-        if ((ADC->CTRL & (OPT_HW_ADC_START | OPT_HW_ADC_STOP)) == 0U)
-            return 1U;
+    if (!optical_adc_quiet_window() || TMR15->CTRL1_B.CNTEN)
+        return;
 
-        if (((uint32_t)(TMR3->CNT - start) >= OPTICAL_ADC_STOP_TIMEOUT_CC) ||
-            IOT_APP_OPTICAL_TIMER_ATT_PERIOD_UPDATE_INTERRUPT())
-            break;
-    }
+    DMA_Enable(DMA1_CHANNEL_1);
+    /* 正常情况下启动位一直保持；异常时若启动位已清，再进入等待触发。 */
+    if (!ADC_ReadStatusFlag(ADC_FLAG_ADCSTA))
+        ADC_StartConversion();
 
-#if OPTICAL_ADC_CONT_DIAG_ENABLE
-    optical_adc_stop_timeout_count++;
-#endif
-    return 0U;
+    if (optical_adc_quiet_window())
+        optical_adc_armed = (uint8_t)(ADC_ReadStatusFlag(ADC_FLAG_ADCSTA) != 0U);
 }
 
-/* 仅在ADC已经停止、DMA通道已经禁用时调用。
- * 在下一次TMR3触发之前清标志、重新装载缓冲区并等待硬件触发。 */
-static uint8_t optical_adc_rearm(void)
-{
-    (void)ADC->DATA;
-    ADC->STS = OPT_HW_ADC_CLEAR_FLAGS;
-    DMA1->INTFCLR = OPT_HW_DMA_ALL;
-
-    DMA1_CHANNEL_1->CHMADDR = (uint32_t)(uintptr_t)optical_adc_dma;
-    DMA1_CHANNEL_1->CHNDATA = OPTICAL_ADC_DMA_COUNT;
-
-    if (!optical_adc_quiet_window())
-        return 0U;
-
-    DMA1_CHANNEL_1->CHCFG |= 1UL;
-    /* EXTPOLSEL=上升沿：STARTCEN只进入等待下一次TMR3_TRGO状态。 */
-    ADC->CTRL_B.STARTCEN = BIT_SET;
-
-    if (((ADC->CTRL & OPT_HW_ADC_START) == 0U) ||
-        !optical_adc_quiet_window())
-    {
-        /* 周期边界异常，立即请求停止，下一次CH3再恢复。 */
-        if ((ADC->CTRL & OPT_HW_ADC_START) &&
-            !(ADC->CTRL & OPT_HW_ADC_STOP))
-            ADC->CTRL_B.STOPCEN = BIT_SET;
-        return 0U;
-    }
-
-    optical_adc_armed = 1U;
-    return 1U;
-}
-
-/* CH3发射结束：
- * 停ADC -> 冻结DMA -> 验证有效点 -> 取三点平均 -> 重装下一脉冲。
- * 即使触发异常/中断晚到，也先停止转换，不跨周期拼接数据。 */
+/* CH3：TMR15应已自动停止，DMA应已循环重装。
+ * 正常路径不停止ADC、不等待、不关闭或重装DMA，只读两点、清标志、组帧。
+ * 异常脉冲丢弃并在安全窗口同步，避免跨周期使用旧数据。 */
 static void optical_adc_period_end(void)
 {
     uint32_t status;
-    uint32_t adc_status;
     uint32_t remaining;
-    uint32_t received;
-    uint32_t sum = 0U;
+    uint32_t sum;
+    uint16_t adc0, adc1;
     uint8_t slot;
-    uint8_t valid;
 
-    valid = (uint8_t)(optical_adc_armed && optical_adc_quiet_window());
-    optical_adc_armed = 0U;
-#if OPTICAL_ADC_CONT_DIAG_ENABLE
-    optical_adc_last_sample_count = 0U;
+#if OPTICAL_MEGA_RAW_RTT_ENABLE
+    /* 失败帧也计序号；不让数据分析误把不连续样本当连续样本。 */
+    if ((iot_app_data_optical_current_mode == IOT_APP_OPTICAL_MODE_MEGA) &&
+        (iot_app_optical_timer3_period_count == IOT_APP_OPTICAL_FRAME_SLOT_COUNT - 1U))
+        optical_mega_rtt_frame_seq++;
 #endif
 
-    if (!optical_adc_stop_and_wait())
+#if OPTICAL_ADC_CAPTURE_DIAG_ENABLE
+    optical_adc_last_sample_count = 0U;
+#endif
+    if (!optical_adc_quiet_window())
     {
         optical_adc_drop_pulse();
         return;
     }
 
-    /* ADC停止后再禁用DMA，避免在正常采集时停DMA造成过载。 */
-    DMA1_CHANNEL_1->CHCFG &= ~1UL;
-    if ((DMA1_CHANNEL_1->CHCFG & 1UL) != 0U)
+    if (TMR15->CTRL1_B.CNTEN)
+    {
+#if OPTICAL_ADC_CAPTURE_DIAG_ENABLE
+        optical_adc_tmr15_timeout_count++;
+#endif
+        optical_adc_drop_pulse();
+        return;
+    }
+
+    status = DMA1->INTSTS;
+    remaining = DMA1_CHANNEL_1->CHNDATA;
+#if OPTICAL_ADC_CAPTURE_DIAG_ENABLE
+    if (remaining <= OPTICAL_ADC_DMA_COUNT)
+    {
+        optical_adc_last_sample_count =
+            (uint16_t)(((status & DMA1_FLAG_TF1) && (remaining == OPTICAL_ADC_DMA_COUNT)) ?
+                OPTICAL_ADC_DMA_COUNT : (OPTICAL_ADC_DMA_COUNT - remaining));
+    }
+#endif
+    if (!optical_adc_armed ||
+        !(TMR15->STS & TMR_FLAG_UPDATE) ||
+        (remaining != OPTICAL_ADC_DMA_COUNT) ||
+        ((status & (DMA1_FLAG_TF1 | DMA1_FLAG_TE1)) != DMA1_FLAG_TF1) ||
+        (ADC->STS & ADC_FLAG_OVR))
     {
         optical_adc_drop_pulse();
+        if (optical_adc_quiet_window())
+            optical_adc_recover();
         return;
     }
 
     __DMB();
-    status = DMA1->INTSTS;
-    adc_status = ADC->STS;
-    remaining = DMA1_CHANNEL_1->CHNDATA;
-    received = (remaining <= OPTICAL_ADC_DMA_COUNT) ?
-               (OPTICAL_ADC_DMA_COUNT - remaining) : 0U;
+    adc0 = optical_adc_dma[0];
+    adc1 = optical_adc_dma[1];
+    sum = (uint32_t)adc0 + adc1;
 
-#if OPTICAL_ADC_CONT_DIAG_ENABLE
-    optical_adc_last_sample_count = (uint16_t)received;
-#endif
-
-    /* DMA满缓冲、传输错误、ADC过载、点数不足或越界，一律丢弃。 */
-    valid = (uint8_t)(valid &&
-                      (received > OPTICAL_ADC_POINT_2) &&
-                      (remaining != 0U) &&
-                      ((status & (OPT_HW_DMA_TC | OPT_HW_DMA_TE)) == 0U) &&
-                      ((adc_status & OPT_HW_ADC_OVR) == 0U) &&
-                      optical_adc_quiet_window());
-
-    if (valid)
-    {
-        /* 只使用指定的三个有效位置，不使用CH3后可能多扫到的点。 */
-        sum = (uint32_t)optical_adc_dma[OPTICAL_ADC_POINT_0] +
-              optical_adc_dma[OPTICAL_ADC_POINT_1] +
-              optical_adc_dma[OPTICAL_ADC_POINT_2];
-    }
-
-    /* 正常和异常脉冲共用重装流程；来不及重装时不发布旧数据。 */
-    if (!optical_adc_rearm())
-        valid = 0U;
-
-    if (!valid)
+    if (!optical_adc_quiet_window())
     {
         optical_adc_drop_pulse();
         return;
     }
+
+    /* 清本轮DMA完成/半传输标志及TMR15 UPDATE，下一轮重新验证。
+     * 正常路径使用SDK定义的位名直接清寄存器，节省中断开销。 */
+    DMA1->INTFCLR = DMA1_FLAG_AL1;
+    TMR15->STS = ~(uint32_t)TMR_FLAG_UPDATE;
 
     slot = iot_app_optical_timer3_period_count;
     if (slot == 0U)
@@ -319,13 +452,25 @@ static void optical_adc_period_end(void)
     if ((slot >= IOT_APP_OPTICAL_FRAME_SLOT_COUNT) || (slot != optical_adc_slot_count))
         return;
 
-    /* 三个指定ADC点四舍五入取均值；三次发射组成一帧，后续滤波保持原逻辑。 */
-    optical_adc_slots[slot] = (uint16_t)((sum + 1U) / 3U);
+    /* 各模式均保存两个原始点的和（0..8190），不提前取整。
+     * 完整帧含三个累加值，等价于保存六个ADC点后统一求平均。 */
+    optical_adc_slots[slot] = (uint16_t)sum;
+#if OPTICAL_MEGA_RAW_RTT_ENABLE
+    if (slot == 0U)
+        optical_mega_rtt_raw_mask = 0U;
+    if (iot_app_data_optical_current_mode == IOT_APP_OPTICAL_MODE_MEGA)
+    {
+        optical_mega_rtt_raw[2U * slot] = adc0;
+        optical_mega_rtt_raw[2U * slot + 1U] = adc1;
+        optical_mega_rtt_raw_mask |= (uint8_t)(1U << slot);
+    }
+    else
+        optical_mega_rtt_raw_mask = 0U;
+#endif
     optical_adc_slot_count = (uint8_t)(slot + 1U);
     if (optical_adc_slot_count == IOT_APP_OPTICAL_FRAME_SLOT_COUNT)
     {
         optical_adc_slot_count = 0U;
-        /* 前一帧若仍未取走，保留前一帧，避免覆盖正在复制的数据。 */
         if (!optical_adc_frame_ready)
         {
             optical_adc_pending[0] = optical_adc_slots[0];
@@ -335,6 +480,13 @@ static void optical_adc_period_end(void)
             optical_adc_frame_ready = 1U;
             NVIC_SetPendingIRQ(ADC1_COMP_IRQn);
         }
+#if OPTICAL_MEGA_RAW_RTT_ENABLE
+        /* 即使上一滤波帧仍pending，也可以独立记录本轮完整原始六点。 */
+        if ((iot_app_data_optical_current_mode == IOT_APP_OPTICAL_MODE_MEGA) &&
+            (optical_mega_rtt_raw_mask == 0x07U))
+            optical_mega_raw_rtt_push();
+        optical_mega_rtt_raw_mask = 0U;
+#endif
     }
 }
 
@@ -455,11 +607,12 @@ static void optical_adc_result_apply(uint32_t current_adc)
 *                                             FUNCTIONS
 **************************************************-*****************^******************************/
 
+
 /* ADC 不开单次转换中断。整帧就绪时由 CH3 软件挂起原 ADC 中断，
  * 保持原业务优先级，滤波和光强计算期间 TMR3/TMR14 仍可及时响应。 */
 IOT_APP_OPTICAL_ADC_INTERRUPT_FUNC()
 {
-    uint16_t frame[IOT_APP_OPTICAL_FRAME_SLOT_COUNT];
+    uint32_t sum;
     uint16_t frame_adc;
     uint32_t current_data;
 
@@ -470,64 +623,40 @@ IOT_APP_OPTICAL_ADC_INTERRUPT_FUNC()
     OPTICAL_ISR_TIME_HIGH();
 #endif
 
-//    __DMB();
-    frame[0] = optical_adc_pending[0];
-    frame[1] = optical_adc_pending[1];
-    frame[2] = optical_adc_pending[2];
-//    __DMB();
+    /* 读取三个脉冲的两点累加值，相当于一次累加六个原始ADC。
+     * 0..24570，使用32位计算，最后统一四舍五入。 */
+    __DMB();
+    sum = (uint32_t)optical_adc_pending[0] +
+          (uint32_t)optical_adc_pending[1] +
+          (uint32_t)optical_adc_pending[2];
+    __DMB();
     optical_adc_frame_ready = 0U;
 
+    frame_adc = (uint16_t)((sum + 3U) / 6U);
+
+    /* 保留原两个独立滤波分支，每个完整大周期只更新对应窗口一次。 */
     switch (iot_app_data_optical_current_mode)
     {
         case IOT_APP_OPTICAL_MODE_MEGA:
-        {
-            /* MEGA：点位滑动、中值及帧截尾。 */
-            current_data =
-                optical_adc_frame_filter_push(
-                    frame);
-
+            /* 六点平均 -> 24帧截尾；4 ADC死区在finalize中处理。 */
+            current_data = optical_adc_mega_filter_push(frame_adc);
             break;
-        }
 
         case IOT_APP_OPTICAL_MODE_SUPER:
         case IOT_APP_OPTICAL_MODE_FINE:
         case IOT_APP_OPTICAL_MODE_HIGH_SPEED:
-        {
-            /* 其他模式先对三个脉冲均值取平均，使用32位累加。 */
-            frame_adc =
-                (uint16_t)(
-                    ((uint32_t)frame[0] +
-                     (uint32_t)frame[1] +
-                     (uint32_t)frame[2] +
-                     1U) /
-                    3U);
-
-            /* 其他模式：一阶、滑动、截尾及死区。 */
-            current_data =
-                optical_adc_other_mode_filter_push(
-                    frame_adc);
-
+            /* 六点平均 -> 一阶 -> 24帧截尾 -> 3 ADC死区。 */
+            current_data = optical_adc_other_mode_filter_push(frame_adc);
             break;
-        }
 
         default:
-        {
-            /* 异常模式：直接输出三点平均。 */
-            frame_adc =
-                (uint16_t)(
-                    ((uint32_t)frame[0] +
-                     (uint32_t)frame[1] +
-                     (uint32_t)frame[2] +
-                     1U) /
-                    3U);
-
+            /* 保持原异常模式回退逻辑。 */
             current_data = frame_adc;
-
             break;
-        }
     }
 
     optical_adc_result_apply(current_data);
+
 #if (OPTICAL_ISR_TIME_TEST_MODE == 1U)
     OPTICAL_ISR_TIME_LOW();
 #endif
@@ -637,6 +766,7 @@ void iot_app_optical_timer_init_att_period(void)
         GPIO_ConfigPinAF(GPIOB, GPIO_PIN_SOURCE_0, GPIO_AF_PIN1);
 
         /* config TMR3 */
+        TMR_ConfigTimeBaseStruct(&TMR_TimeBaseStruct);
         TMR_TimeBaseStruct.clockDivision = TMR_CKD_DIV1;                    /* Set clockDivision = 1 */
         TMR_TimeBaseStruct.counterMode = TMR_COUNTER_MODE_UP;               /* Up-counter */
         TMR_TimeBaseStruct.div = 0;                                         /* 48 MHz，无预分频 */
@@ -644,7 +774,7 @@ void iot_app_optical_timer_init_att_period(void)
         TMR_TimeBaseStruct.repetitionCounter = 0;                           /* Repetition counter = 0x0 */
         TMR_ConfigTimeBase(TMR3, &TMR_TimeBaseStruct);
 
-        /* CH1内部OC1REF在CCR1上升，直接触发ADC连续转换。 */
+        /* CH1内部OC1REF在CCR1上升，硬件启动TMR15。 */
         TMR_OCConfigStructInit(&OCcongigStruct);
         OCcongigStruct.OC_Mode = TMR_OC_MODE_PWM2;
         OCcongigStruct.OC_OutputState = TMR_OUTPUT_STATE_ENABLE;        /* Enable CH1 ouput */
@@ -671,9 +801,9 @@ void iot_app_optical_timer_init_att_period(void)
 
         TMR_EnableMasterSlaveMode(TMR3);
         TMR_SelectOutputTrigger(TMR3, TMR_TRGOSOURCE_OC1REF);
-        /* TMR3直接触发ADC，不再初始化TMR15。 */
-        /* 装载CH1/2/3预装载值，保证第一轮就使用指定相位。 */
-        TMR3->CEG = 1U;
+        /* 装载CH1/2/3预装载值，再让TMR15等待TMR3触发。 */
+        TMR_GenerateEvent(TMR3, TMR_EVENT_UPDATE);
+        optical_adc_timer15_init();
 
         /* Enable PWM output */
         TMR_EnablePWMOutputs(TMR3);
@@ -702,6 +832,7 @@ void iot_app_optical_timer_init_att_pwm(void)
 
         RCM_EnableAPB1PeriphClock(RCM_APB1_PERIPH_TMR14);
 
+        TMR_ConfigTimeBaseStruct(&TMR_TimeBaseStruct);
         TMR_TimeBaseStruct.clockDivision = TMR_CKD_DIV1;                    /* Set clockDivision = 1 */
         TMR_TimeBaseStruct.counterMode = TMR_COUNTER_MODE_UP;               /* Up-counter */
         TMR_TimeBaseStruct.div = 0;                                         /* 48 MHz，无预分频 */
@@ -710,6 +841,7 @@ void iot_app_optical_timer_init_att_pwm(void)
         TMR_ConfigTimeBase(TMR14, &TMR_TimeBaseStruct);
 
         /* TMR14 CH1 */
+        TMR_OCConfigStructInit(&OCcongigStruct);
         OCcongigStruct.OC_Mode =  TMR_OC_MODE_PWM1;                 /* PWM1 mode */
         OCcongigStruct.OC_Idlestate  = TMR_OCIDLESTATE_RESET;       /* Idle State is reset */
         OCcongigStruct.OC_NIdlestate = TMR_OCNIDLESTATE_RESET;      /* NIdle State is reset */
@@ -895,6 +1027,8 @@ void iot_app_optical_adc_dma_init(void)
 
         /* Enable DMA clock */
         RCM_EnableAHBPeriphClock(RCM_AHB_PERIPH_DMA1);
+        DMA_Reset(DMA1_CHANNEL_1);
+        DMA_ConfigStructInit(&dmaConfig);
 
         /* Set Peripheral Address */
         dmaConfig.peripheralAddress = (uint32_t)(uintptr_t)&ADC->DATA;
@@ -912,15 +1046,13 @@ void iot_app_optical_adc_dma_init(void)
         dmaConfig.peripheralDataSize = DMA_PERIPHERAL_DATASIZE_HALFWORD;
         /* set memory Data Size */
         dmaConfig.memoryDataSize = DMA_MEMORY_DATASIZE_HALFWORD;
-        dmaConfig.circular = DMA_CIRCULAR_DISABLE;       /* DMA普通模式，每脉冲重装 */
+        dmaConfig.circular = DMA_CIRCULAR_ENABLE;        /* 两点循环，正常路径自动重装 */
         /* Disable M2M */
         dmaConfig.memoryTomemory = DMA_M2M_DISABLE;
         /* set priority */
         dmaConfig.priority = DMA_PRIORITY_LEVEL_HIGHT;
-        DMA1_CHANNEL_1->CHCFG = 0U; /* 停用通道，关闭所有 DMA 中断源 */
-        DMA1->INTFCLR = OPT_HW_DMA_ALL;
-
         DMA_Config(DMA1_CHANNEL_1, &dmaConfig);
+        DMA_ClearStatusFlag(DMA1_FLAG_AL1);
 
         DMA_Enable(DMA1_CHANNEL_1);
         optical_adc_armed = 0U; /* 等ADC进入等待外部触发状态后置1 */
@@ -953,8 +1085,8 @@ void iot_app_optical_adc_init(void)
         adcConfig.resolution  = ADC_RESOLUTION_12B;         /* Set resolution*/
         adcConfig.dataAlign   = ADC_DATA_ALIGN_RIGHT;       /* Set dataAlign*/
         adcConfig.scanDir     = ADC_SCAN_DIR_UPWARD;        /* Set scanDir*/
-        adcConfig.convMode    = ADC_CONVERSION_CONTINUOUS;  /* 每次触发后连续转换 */
-        adcConfig.extTrigConv = OPTICAL_ADC_TRIGGER_SOURCE; /* TMR3_TRGO */
+        adcConfig.convMode    = ADC_CONVERSION_SINGLE;      /* 每次硬件触发只转换一次 */
+        adcConfig.extTrigConv = ADC_EXT_TRIG_CONV_TRG4;     /* TMR15_TRGO */
         adcConfig.extTrigEdge = ADC_EXT_TRIG_EDGE_RISING;
 
         ADC_Config(&adcConfig);
@@ -962,10 +1094,11 @@ void iot_app_optical_adc_init(void)
 
         /* 校准时DMA尚未开启，避免校准数据影响首帧DMA索引。 */
         ADC_ReadCalibrationFactor();
-        ADC->STS = 0xffU;
+        ADC_ClearStatusFlag(ADC_FLAG_ADRDY | ADC_FLAG_CSMP | ADC_FLAG_CC |
+                            ADC_FLAG_CS | ADC_FLAG_OVR | ADC_FLAG_AWD);
         iot_app_optical_adc_dma_init();
         ADC_EnableDMA();
-        /* ADC侧持续产生DMA请求；DMA控制器本身仍是普通(非循环)模式。 */
+        /* ADC及DMA均配置循环请求/搬运，连续响应各次独立触发。 */
         ADC_DMARequestMode(ADC_DMA_MODE_CIRCULAR);
 
         /* Enable ADC*/
@@ -976,8 +1109,8 @@ void iot_app_optical_adc_init(void)
         /* 只启用 NVIC 向量，不使能 ADC EOC 或 DMA 传输中断。 */
         NVIC_ClearPendingIRQ(ADC1_COMP_IRQn);
         NVIC_EnableIRQRequest(ADC1_COMP_IRQn, 2);
-        ADC->CTRL_B.STARTCEN = BIT_SET;
-        optical_adc_armed = (uint8_t)((ADC->CTRL & OPT_HW_ADC_START) != 0U);
+        ADC_StartConversion();
+        optical_adc_armed = (uint8_t)(ADC_ReadStatusFlag(ADC_FLAG_ADCSTA) != 0U);
     }
 
 }
@@ -1133,6 +1266,9 @@ void iot_app_optical_poll(void)
             iot_app_data_optical_current_mode,
             iot_app_data_optical_auto_adjust_att);
     }
+#if OPTICAL_MEGA_RAW_RTT_ENABLE
+    optical_mega_raw_rtt_poll();
+#endif
 }
 
 /* 初始化光学模块及任务。 */
@@ -1155,7 +1291,7 @@ void iot_app_optical_init(uint8_t task_id)
     HAL_NPN_OUT_INIT();
 #if OPTICAL_ADC_ISR_TIME_TEST_ENABLE
     /* 测试引脚的空闲状态为低，先初始化再启动定时器。 */
-    OPTICAL_ISR_TIME_LOW();
+    HAL_NPN_OUT_OFF();
 #endif
 
     iot_app_optical_adc_init();
@@ -1177,6 +1313,12 @@ void iot_app_optical_init(uint8_t task_id)
     HalKeyCallbackRegister(iot_app_optical_key_callback);
 
     optical_adc_filter_init();
+
+#if OPTICAL_MEGA_RAW_RTT_ENABLE
+    /* 在启动发射前初始化RTT；运行时只由OSAL主循环写Channel0。 */
+    SEGGER_RTT_Init();
+    SEGGER_RTT_SetFlagsUpBuffer(0U, SEGGER_RTT_MODE_NO_BLOCK_SKIP);
+#endif
 
     /* 先完成模式、ATT 和滤波初始化，最后启动发射与同步采样。 */
     optical_adc_capture_reset();

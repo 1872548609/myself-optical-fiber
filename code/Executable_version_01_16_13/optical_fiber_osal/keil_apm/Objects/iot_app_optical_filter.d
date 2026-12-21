@@ -7,4 +7,3 @@
 .\objects\iot_app_optical_filter.o: ..\code\app\iot_app_optical_mapping.h
 .\objects\iot_app_optical_filter.o: ..\code\app\iot_app_optical_filter.h
 .\objects\iot_app_optical_filter.o: ..\code\components\Adcfilter\optical_composite_filter.h
-.\objects\iot_app_optical_filter.o: D:\long\Keil_v5\ARM\ARMCC\Bin\..\include\string.h

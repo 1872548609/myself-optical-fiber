@@ -194,7 +194,7 @@
 #define HAL_NIXIETUBE_SEGMENT_E_OFF()                               {HAL_NIXIETUBE_SEGMENT_E_PORT->BSC = HAL_NIXIETUBE_SEGMENT_E_PIN;}
 
 // 如果解除这个注释就会显示完整的数码管，因为这两个脚是用来下载程序的，我懒得等初始化就注释了
-#define IOT_DEBUG_PIN  1
+//#define IOT_DEBUG_PIN  1
 #ifndef IOT_DEBUG_PIN
 #define HAL_NIXIETUBE_SEGMENT_F_PORT                                GPIOA
 #define HAL_NIXIETUBE_SEGMENT_F_PIN                                 GPIO_PIN_13

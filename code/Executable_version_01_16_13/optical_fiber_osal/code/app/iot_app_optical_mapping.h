@@ -27,6 +27,8 @@ uint32_t Optical_ADC_To_Lux(uint32_t adc);
 
 /* 检查ADC范围并转换原始光强。 */
 uint16_t optical_delta_adc_to_lux_raw(uint32_t delta_adc);
+/* MEGA实验专用：输入为原始差值ADC的6倍；仅新MEGA分支调用。 */
+uint16_t optical_mega_delta_to_lux_x6(uint32_t delta_x6);
 
 /* 应用光强偏移及限幅。 */
 uint16_t optical_lux_limit_and_offset(uint16_t lux);

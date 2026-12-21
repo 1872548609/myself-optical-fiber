@@ -5,3 +5,4 @@
 .\objects\iot_app_optical_mapping.o: ..\code\app\iot_app_common_data.h
 .\objects\iot_app_optical_mapping.o: ..\code\app\iot_app_flash.h
 .\objects\iot_app_optical_mapping.o: ..\code\app\iot_app_optical_mapping.h
+.\objects\iot_app_optical_mapping.o: ..\code\app\iot_app_optical_filter.h
