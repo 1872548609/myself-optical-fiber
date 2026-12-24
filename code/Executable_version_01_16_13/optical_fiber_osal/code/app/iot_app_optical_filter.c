@@ -240,7 +240,7 @@ uint16_t optical_adc_other_mode_filter_push(uint16_t frame_adc)
     return (uint16_t)output;
 }
 
-#define OPTICAL_DISPLAY_ADC_DEADBAND      6U     /* 显示死区。 */
+#define OPTICAL_DISPLAY_ADC_DEADBAND      3U     /* 显示死区。 */
 #define OPTICAL_DISPLAY_ADC_FAST_BAND     24U    /* 快速跟随阈值。 */
 #define OPTICAL_DISPLAY_ADC_SLOW_DIV      4U     /* 慢速跟随除数。 */
 
